@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数学基础 · 讲解</title>
+<style>
+  :root {
+    --bg:#ffffff; --fg:#1f2328; --muted:#5b6470; --line:#d8dee4;
+    --code-bg:#f6f8fa; --accent:#0b5cad; --box:#f7f9fb;
+    --warn-bg:#fff8e6; --warn-line:#b7791f; --pf-bg:#f3f8fd; --pf-line:#0b5cad;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#16181c; --fg:#e6e6e6; --muted:#a2abb5; --line:#30363d;
+      --code-bg:#1f242b; --accent:#79b8ff; --box:#1b2026;
+      --warn-bg:#2a2413; --warn-line:#d6a84b; --pf-bg:#18232e; --pf-line:#79b8ff;
+    }
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0 auto; max-width:860px; padding:32px 20px 64px;
+    background:var(--bg); color:var(--fg);
+    font-size:16px; line-height:1.75;
+    font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  h1 { font-size:1.6rem; line-height:1.35; margin:0 0 .4em; }
+  h2 { font-size:1.3rem; margin-top:2.2em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+  h3 { font-size:1.1rem; margin-top:1.8em; }
+  h4 { font-size:1rem; margin-top:1.4em; }
+  p { margin:.7em 0; }
+  a { color:var(--accent); }
+  ul, ol { padding-left:1.8em; }
+  li { margin:.25em 0; }
+  .top {
+    background:var(--box); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:6px; padding:18px 20px; margin-bottom:22px;
+  }
+  .top p { color:var(--muted); margin:.2em 0; }
+  .toc {
+    background:var(--box); border:1px solid var(--line); border-radius:6px;
+    padding:12px 18px; margin:18px 0 26px;
+  }
+  .toc h2 { font-size:1rem; margin:0 0 .4em; border:none; padding:0; }
+  .toc ol { margin:.2em 0; }
+  .pg { color:var(--muted); font-weight:normal; }
+  .r { color:var(--accent); font-weight:700; }
+  .blk, .warn {
+    border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:6px; background:var(--box); padding:10px 14px; margin:16px 0;
+  }
+  .warn { border-left-color:var(--warn-line); background:var(--warn-bg); }
+  .blk .hd, .warn .hd { font-weight:700; margin-bottom:.2em; }
+  .blk .bd p, .warn .bd p { margin:.35em 0; }
+  .pf {
+    border:1px solid var(--line); border-left:4px solid var(--pf-line);
+    border-radius:6px; background:var(--pf-bg); padding:10px 14px; margin:16px 0;
+  }
+  .pf .lb { font-weight:700; color:var(--accent); margin-bottom:.2em; }
+  .pf p { margin:.45em 0; }
+  .td { text-align:center; overflow-x:auto; margin:14px 0; padding:2px 0; }
+  .fml { text-align:center; overflow-x:auto; margin:14px 0; }
+  pre {
+    background:var(--code-bg); border:1px solid var(--line); border-radius:6px;
+    padding:12px 14px; overflow-x:auto; line-height:1.55; font-size:1rem;
+  }
+  code, pre { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+  code { background:var(--code-bg); padding:.1em .3em; border-radius:4px; }
+  pre code { background:none; padding:0; white-space:pre; }
+  .tw { overflow-x:auto; margin:14px 0; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--box); }
+  .io { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin:10px 0 18px; }
+  .io > div { min-width:0; }
+  .io-lb { display:block; color:var(--muted); margin-bottom:2px; }
+  .io-pre {
+    margin:0; background:var(--code-bg); border:1px solid var(--line); border-radius:4px;
+    padding:8px 10px; overflow-x:auto; line-height:1.5;
+  }
+  .io-cx { grid-column:1 / -1; }
+  .foot { margin-top:48px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); }
+  .totop { font-size:1rem; }
+</style>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header class="top" id="top">
+  <h1>数学基础</h1>
+  <p class="sub">预备知识、筛法、gcd 与 exgcd、逆元、组合数基础</p>
+  
+</header>
+
+<main>
+
+<nav class="toc">
+  <p class="th">目录</p>
+  <ul>
+    <li><a href="#ch1">一、预备知识</a>：整除、同余、算术基本定理、约数个数与约数和、快速幂</li>
+    <li><a href="#ch2">二、素数、欧拉函数、素数筛法</a>：试除法、埃氏筛、线性筛、欧拉函数及其性质</li>
+    <li><a href="#ch3">三、最大公约数与欧几里得算法</a>：辗转相除、最小公倍数</li>
+    <li><a href="#ch4">四、扩展欧几里得算法</a>：裴蜀定理、推导、通解与应用</li>
+    <li><a href="#ch5">五、逆元</a>：定义、存在条件、三种求法与对比</li>
+    <li><a href="#ch6">六、组合数</a>：公式、四种求法、卡特兰数、斯特林数、隔板法</li>
+    <li><a href="#ch7">七、总结与速查</a>：速查表、常用模板组合、学习建议</li>
+  </ul>
+</nav>
+
+<section id="ch1">
+<h2>一、预备知识</h2>
+
+<h3>1.1 整数与整除 <span class="pg">（讲义第 4 页）</span></h3>
+
+<p>如果整数 <i>a</i> 除以整数 <i>b</i>（<i>b</i>  $\ne$  0）得到的商是整数、余数为 0，我们就说 <i>a</i> 能被 <i>b</i> 整除，记作 <i>b</i> | <i>a</i>。这个符号的方向很重要，它读作“<i>b</i> 整除 <i>a</i>”，左端是除数、右端是被除数，写反了意思就变了。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>3 | 12 表示 3 整除 12；4  $\nmid$  10 表示 4 不整除 10，因为 10 除以 4 余 2，余数不是 0。</p>
+</div></div>
+
+<p>整除最常用的一个推论叫“约数成对出现”：如果 <i>p</i> 能整除 <i>n</i>，那么 <i>n</i>/<i>p</i> 也一定能整除 <i>n</i>，这两个数就是一对约数，一个在  $\sqrt{n}$  以下、一个在  $\sqrt{n}$  以上。唯一的例外是 <i>p</i> = <i>n</i>/<i>p</i>，也就是 <i>n</i> 是完全平方数、这一对约数其实是同一个数，这时约数个数才会是奇数。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）约数成对出现。</b>设 $p\mid n$，即存在整数 $q$ 使 $n=pq$；由乘法交换律 $n=qp$，所以 $q=n/p$ 也整除 $n$。于是映射 $f:d\mapsto n/d$ 把 $n$ 的正因数集合 $D(n)$ 映到自身，而且 $f(f(d))=d$，即 $f$ 是一个对合。</p>
+<p>对合的意义是：除了不动点 $f(d)=d$ 之外，其余因数都两两配成一对 $(d,\ n/d)$。而不动点满足 $d=n/d$，即 $n=d^2$；一个正整数最多只有一个这样的 $d$，条件就是 $n$ 为完全平方数。</p>
+<p>因此 $|D(n)|$ 的奇偶性与不动点个数相同：$n$ 是完全平方数时约数个数为奇数，否则为偶数。同时 $\sqrt n$ 以下的因数与 $\sqrt n$ 以上的因数一一对应，所以只需枚举到 $\sqrt n$ 就能找全约数——这是 P1075 和 P1876 共同的依据。</p>
+<p><b>（二）整除的四条基本性质。</b>都直接由定义 $a\mid b\iff \exists k\in\mathbb{Z},\ b=ka$ 得到。</p>
+<p>1. 若 $a\mid b$，则 $a\mid bc$：由 $b=ka$ 得 $bc=(kc)a$。</p>
+<p>2. 若 $a\mid b$ 且 $b\mid c$，则 $a\mid c$：设 $b=ka$、$c=lb$，则 $c=(lk)a$。</p>
+<p>3. 若 $a\mid b$、$a\mid c$，则对任意整数 $x,y$ 有 $a\mid bx+cy$：设 $b=ka$、$c=la$，则 $bx+cy=(kx+ly)a$。</p>
+<p>4. 若 $a\mid b$ 且 $b\mid a$，则 $a=\pm b$：设 $b=ka$、$a=lb$，代入得 $a=lk\cdot a$；当 $a\ne0$ 时约去 $a$ 得 $lk=1$，整数解只有 $k=l=1$ 或 $k=l=-1$。</p>
+</div>
+
+<p>这个结论看起来很不起眼，但本讲后面有两道题都靠它：P1075 靠它知道较小的质因数一定不超过  $\sqrt{n}$ ，P1876 靠它知道只有完全平方数编号的灯最后是亮的。</p>
+
+<h3>1.2 同余 <span class="pg">（讲义第 5 页）</span></h3>
+
+<p>如果两个整数 <i>a</i> 和 <i>b</i> 除以同一个数 <i>m</i> 之后得到的余数相同，我们就说 <i>a</i> 和 <i>b</i> 模 <i>m</i> 同余，记作 <i>a</i>  $\equiv$  <i>b</i> (mod <i>m</i>)。注意 <i>m</i> 不一定要求是质数，只要是正整数就可以。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>17  $\equiv$  5 (mod 12) 成立，因为 17  $\div$  12 = 1 余 5，而 5  $\div$  12 = 0 余 5，两边余数都是 5。</p>
+</div></div>
+
+<p>同余还有一个等价的说法：<i>a</i>  $\equiv$  <i>b</i> (mod <i>m</i>) 当且仅当 <i>m</i> 能整除 <i>a</i>  -  <i>b</i>，也就是两数之差是 <i>m</i> 的整数倍。做题时这个说法往往更方便，因为它把“余数相等”变成了“差能被整除”，不用真的去做除法。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设带余除法给出 $a=q_1m+r_1$、$b=q_2m+r_2$，其中 $0\le r_1,r_2&lt;m$。两式相减：</p>
+$$a-b=(q_1-q_2)m+(r_1-r_2)$$
+<p>若 $r_1=r_2$，右边第二项为 0，于是 $a-b$ 是 $m$ 的整数倍，即 $m\mid a-b$。</p>
+<p>反过来，若 $m\mid a-b$，由上式得 $m\mid (r_1-r_2)$。但 $0\le r_1,r_2&lt;m$ 意味着 $-m&lt;r_1-r_2&lt;m$，开区间 $(-m,m)$ 内唯一的 $m$ 的倍数是 0，所以 $r_1=r_2$。</p>
+<p>两个方向合起来就得到：$a\equiv b\pmod m\iff m\mid a-b$。这个等价说法把“比余数”换成了“比差的整除性”，后面所有同余推导都以它为起点。</p>
+</div>
+
+<h3>1.3 同余的基本性质 <span class="pg">（讲义第 6 页）</span></h3>
+
+<p>同余之所以好用，是因为它和等号的性质几乎一样：只要 <i>a</i>  $\equiv$  <i>b</i> (mod <i>m</i>)，那么两边同时加一个数、减一个数、乘一个数，同余关系都不受影响。</p>
+
+<div class="blk"><div class="hd">同余的三条基本性质</div><div class="bd">
+<ul>
+<li>加法：<i>a</i> + <i>c</i>  $\equiv$  <i>b</i> + <i>c</i> (mod <i>m</i>)</li>
+<li>减法：<i>a</i>  -  <i>c</i>  $\equiv$  <i>b</i>  -  <i>c</i> (mod <i>m</i>)</li>
+<li>乘法：<i>a</i>  $\times$  <i>c</i>  $\equiv$  <i>b</i>  $\times$  <i>c</i> (mod <i>m</i>)</li>
+</ul>
+</div></div>
+<div class="pf"><div class="lb">证明</div>
+<p>由 1.2 节的等价说法，$a\equiv b\pmod m$ 就是 $m\mid a-b$。</p>
+<p>加法：$(a+c)-(b+c)=a-b$ 仍是 $m$ 的倍数，所以 $a+c\equiv b+c\pmod m$。减法同理，因为 $(a-c)-(b-c)=a-b$。</p>
+<p>乘法：$ac-bc=c(a-b)$，由整除性质一（$m\mid a-b\Rightarrow m\mid c(a-b)$）得 $ac\equiv bc\pmod m$。</p>
+<p>由此还能得到两条常用推论：</p>
+<p><b>传递性：</b>若 $a\equiv b$、$b\equiv c$，则 $a-c=(a-b)+(b-c)$ 被 $m$ 整除，所以 $a\equiv c$。</p>
+<p><b>可乘性：</b>若 $a\equiv b$、$c\equiv d$，则</p>
+$$ac-bd=a(c-d)+d(a-b)$$
+<p>右边两项都被 $m$ 整除，所以 $ac\equiv bd\pmod m$。这条性质让“把同余式当成等式来乘”有了依据，快速幂和后面的所有推导都依赖它。</p>
+</div>
+
+<p>但是<span class="r">除法一般不成立</span>，也就是说 <i>a</i>  $\div$  <i>c</i> 和 <i>b</i>  $\div$  <i>c</i> 模 <i>m</i> 不一定还同余。举个具体的例子：6  $\equiv$  12 (mod 6) 是成立的，因为两边除以 6 的余数都是 0；可是两边同时除以 3 以后得到 2  $\equiv$  4 (mod 6)，这个式子却是错的，因为 2 除以 6 余 2、4 除以 6 余 4，余数并不相同。</p>
+
+<p>原因是“除以 <i>c</i>”本身要求 <i>c</i> 在模 <i>m</i> 意义下可以被抵消掉，而大多数情况下做不到。所以模意义下的除法不能随手用，必须先换一个工具。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>把反例写成一般形式：由 $ca\equiv cb\pmod m$ 只能推出 $m\mid c(a-b)$，推不出 $m\mid a-b$。原因是 $c$ 可能替 $a-b$ 分担掉一部分 $m$ 的质因子。取 $m=6=2\cdot3$、$c=3$：$a-b=-6$ 提供了因子 2 和 3，$c=3$ 又提供了因子 3，乘积 $-18$ 是 6 的倍数；但除掉 $c$ 之后剩下 $-2$，而 $6\nmid 2$，就不再是倍数了。</p>
+<p>能保证消去的情形是 $\gcd(c,m)=1$：此时 $m$ 的每个质因子都不在 $c$ 里，$c$ 分担不了任何因子，只能由 $a-b$ 自己承担，于是 $m\mid a-b$。严格证明放在 1.4 节末尾（用“素数整除乘积”的引理）；用逆元的看法更直接——$c$ 有逆元时，两边同乘 $c^{-1}$ 就把除法换成了乘法，这是第五章的内容。</p>
+<p>所以“同余意义下的除法”不是永远能用，也不是永远不能用：能不能除，取决于 $c$ 与模数 $m$ 是否互质。</p>
+</div>
+
+<div class="warn"><div class="hd">注意</div><div class="bd">
+<p>同余意义下的除法需要用到逆元，这是后面第五章的核心内容。可以先把它理解成“给模运算补上除法”，有了逆元之后，除以一个数就变成乘上它的逆元。</p>
+</div></div>
+
+<h3>1.4 算术基本定理 <span class="pg">（讲义第 7 页）</span></h3>
+
+<p>算术基本定理说的是：任意大于 1 的正整数 <i>N</i>，都能被写成若干质数的幂的乘积，而且这种写法在不考虑顺序的情况下是唯一的。比如 360 =  $2^3$   $\times$   $3^2$   $\times$  5，除了把 2、3、5 换个先后顺序，没有别的分解方式。</p>
+
+<p>这个定理的价值在于，它把“一个整数”翻译成了“每个质数拿了多少个”这样一串指数，于是很多关于约数的问题就变成了对指数做组合计数的问题，1.5 和 1.6 两个公式都是这么来的。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）存在性。</b>对 $N$ 作强归纳。若 $N$ 是素数，分解就是它自己。若 $N$ 是合数，则由定义可写 $N=ab$，其中 $1&lt;a,b&lt;N$；由归纳假设 $a$、$b$ 都能写成素数乘积，把它们乘起来就得到 $N$ 的分解。</p>
+<p><b>（二）引理（素数整除乘积）。</b>若 $p$ 是素数且 $p\mid ab$，则 $p\mid a$ 或 $p\mid b$。</p>
+<p>证明：若 $p\mid a$ 则结论已成立，下设 $p\nmid a$。对 $p$ 与 $a$ 做辗转相除，得余数序列 $r_0=p$、$r_1=a$、$r_{i-2}=q_i r_{i-1}+r_i$，也就是 $r_i=r_{i-2}-q_i r_{i-1}$。从 $r_0=p$、$r_1=a$ 出发归纳可知，每个余数都能写成整系数组合 $r_i=px_i+ay_i$。</p>
+<p>因为 $p$ 是素数且 $p\nmid a$，$p$ 与 $a$ 的公约数只能是 $\pm1$，所以带余除法最后停在绝对值 1 上：存在整数 $x,y$ 使 $px+ay=1$。两边乘 $b$：</p>
+$$b=pbx+aby$$
+<p>右边 $pbx$ 显然被 $p$ 整除，$aby$ 被 $p$ 整除是因为 $p\mid ab$，所以 $p\mid b$。</p>
+<p><b>（三）唯一性。</b>反设存在两种不同的分解，取其中最小的 $N$：</p>
+$$N=p_1p_2\cdots p_r=q_1q_2\cdots q_s$$
+<p>其中 $p_i$、$q_j$ 都是素数，且两边的素数排列起来也不相同。因为 $p_1\mid N$，所以 $p_1\mid q_1q_2\cdots q_s$；反复使用引理，$p_1$ 必然整除某个 $q_j$，而两个都是素数，故 $p_1=q_j$。</p>
+<p>把两边各删去一个 $p_1$ 与 $q_j$，剩下 $N/p_1$ 的两组分解。若剩下的分解完全相同，把 $p_1=q_j$ 补回去就与“$N$ 有两种不同分解”矛盾；若两边都删空了，则 $N=p_1$ 是素数，同样不可能有两种分解。两种情形都说明 $N/p_1&lt;N$ 是更小的反例，与 $N$ 的最小性矛盾。</p>
+<p><b>（四）推论（同余的消去律）。</b>若 $m\mid c(a-b)$ 且 $\gcd(c,m)=1$，则 $m\mid a-b$。</p>
+<p>证明：设 $m=p_1^{e_1}\cdots p_t^{e_t}$，由 $\gcd(c,m)=1$ 知每个 $p_i\nmid c$。对 $e_i$ 归纳：$e_i=1$ 时，由 $p_i\mid c(a-b)$ 和引理得 $p_i\mid a-b$；若已有 $p_i^{e}\mid a-b$，写 $a-b=p_i u$，由 $p_i^{e+1}\mid c(a-b)$ 得 $p_i^{e}\mid cu$，再用一次引理得 $p_i^{e}\mid u$，即 $p_i^{e+1}\mid a-b$。于是每个 $p_i^{e_i}$ 都整除 $a-b$；它们两两互质且乘积为 $m$，所以 $m\mid a-b$。</p>
+</div>
+
+<h3>1.5 约数个数定理 <span class="pg">（讲义第 8 页）</span></h3>
+
+<p>设大于 1 的整数 <i>N</i> =   $p_{1}^{\alpha_{1}}$  ·   $p_{2}^{\alpha_{2}}$  ·  $\cdots$  ·   $p_{n}^{\alpha_{n}}$ ，其中  $p_{1}$  &lt;  $p_{2}$  &lt;  $\cdots$  &lt;  $p_{n}$  都是质数、  $\alpha_{i}$  都是正整数，那么 <i>N</i> 的正因数个数为</p>
+
+$$d(N)=(\alpha_1+1)(\alpha_2+1)\cdots(\alpha_n+1)$$
+
+<p>为什么是这样？因为 <i>N</i> 的任意一个约数都可以写成   $p_{1}^{\beta_{1}}$  ·   $p_{2}^{\beta_{2}}$  ·  $\cdots$  的形式，其中每个   $\beta_{i}$  只要不超过对应的   $\alpha_{i}$  就行，也就是   $\beta_{i}$  有   $\alpha_{i}$  + 1 种取法（从 0 取到   $\alpha_{i}$ ）。各个质因子的指数是互相独立的，用乘法原理把选择数乘起来，就是上面的公式。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>由 1.4 的唯一分解定理，$N$ 的每个正因数 $d$ 的质因子都在 $\{p_1,\dots,p_n\}$ 之中，并且由唯一性，$d$ 写成 $d=p_1^{\beta_1}\cdots p_n^{\beta_n}$ 的方式唯一确定，其中 $0\le\beta_i\le\alpha_i$。</p>
+<p>反过来，任意一组满足 $0\le\beta_i\le\alpha_i$ 的指数，乘起来得到的整数一定整除 $N$：因为每一项指数都不超过对应的 $\alpha_i$，可以做逐项除法</p>
+$$N/d=p_1^{\alpha_1-\beta_1}\cdots p_n^{\alpha_n-\beta_n}\in\mathbb{Z}$$
+<p>于是“约数”与“指数组”之间是一一对应：不同的指数组给出不同的约数（唯一性），每个约数也唯一对应一个指数组（上面的论证）。指数组在每一维独立地取 $\alpha_i+1$ 种值，由乘法原理，约数总数为</p>
+$$d(N)=(\alpha_1+1)(\alpha_2+1)\cdots(\alpha_n+1)$$
+<p>这里两次用到唯一分解：一次保证“约数的指数不超过 $\alpha_i$”，一次保证“不同指数组对应不同约数”。没有唯一性，这个公式就只能算“可能的分解方式数”，不能算约数个数。</p>
+</div>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>12 =  $2^2$   $\times$  3，所以 d(12) = (2 + 1)  $\times$  (1 + 1) = 6，这 6 个约数是 1、2、3、4、6、12。</p>
+<p>840 =  $2^3$   $\times$  3  $\times$  5  $\times$  7，所以 d(840) = 4  $\times$  2  $\times$  2  $\times$  2 = 32，这正是习题 P1463 里“1000 以内约数最多的数”的来源。</p>
+</div></div>
+
+<h3>1.6 约数和定理 <span class="pg">（讲义第 9 页）</span></h3>
+
+<p>同样设 <i>N</i> =   $p_{1}^{\alpha_{1}}$    $p_{2}^{\alpha_{2}}$   $\cdots$    $p_{n}^{\alpha_{n}}$ ，那么 <i>N</i> 的所有正因数之和为</p>
+
+$$\sigma(N)=(1+p_1+p_1^2+\cdots+p_1^{\alpha_1})(1+p_2+\cdots+p_2^{\alpha_2})\cdots(1+p_n+\cdots+p_n^{\alpha_n})$$
+
+<p>道理和约数个数定理一样：把每个括号乘开，任意挑一个   $p_{i}^{\beta_{i}}$  出来，乘起来正好得到 <i>N</i> 的一个约数，而每个约数也恰好被挑中一次，所以乘开之后就是全部约数之和。每个括号内部是一个等比数列。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>把每个括号展开再相乘，得到的是所有“每个质数各挑一个指数”的组合之和：</p>
+$$\prod_{i=1}^{n}\left(1+p_i+p_i^2+\cdots+p_i^{\alpha_i}\right)=\sum_{\beta_1=0}^{\alpha_1}\cdots\sum_{\beta_n=0}^{\alpha_n}p_1^{\beta_1}\cdots p_n^{\beta_n}$$
+<p>求和共 $(\alpha_1+1)\cdots(\alpha_n+1)$ 项，每一项都是 $N$ 的约数。由唯一分解，不同指数组给出不同的数；反过来每个约数也唯一对应一组指数（同 1.5 的论证）。所以右边恰好把全部约数各数了一次，右边的和就是“所有约数之和”。</p>
+<p>每个括号是首项为 1、公比为 $p_i$ 的等比数列，求和公式为</p>
+$$1+p+p^2+\cdots+p^{a}=\frac{p^{a+1}-1}{p-1}\qquad(p\ne1)$$
+<p>代回即得 $\sigma(N)=\prod_{i=1}^{n}\frac{p_i^{\alpha_i+1}-1}{p_i-1}$。取 $N=12=2^2\cdot3$ 验证：$(1+2+4)(1+3)=7\cdot4=28$，与逐个相加一致。</p>
+</div>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>12 =  $2^2$   $\times$  3， $\sigma$ (12) = (1 + 2 + 4)  $\times$  (1 + 3) = 7  $\times$  4 = 28；直接加起来 1 + 2 + 3 + 4 + 6 + 12 = 28，两边一致。</p>
+</div></div>
+
+<h3>1.7 快速幂 <span class="pg">（讲义第 10 页）</span></h3>
+
+<p>快速幂可以在 O(log <i>k</i>) 的时间复杂度之内求出  $a^{k}$  mod <i>p</i> 的结果。暴力的做法是把 <i>a</i> 连乘 <i>k</i> 次，复杂度是 O(<i>k</i>)；快速幂把指数 <i>k</i> 看成二进制，一边把底数不断平方、一边看当前最低位是不是 1，是 1 就把当前的底数乘进答案。</p>
+
+<p>下面这张表是讲义没有展开的手算过程：求  $2^{10}$  mod 1000。因为 10 的二进制是 1010，所以一共只做 4 轮，每轮处理最低一位，然后把 <i>k</i> 右移、把 <i>a</i> 平方。</p>
+
+<div class="tw"><table>
+<thead><tr><th>轮次</th><th><i>k</i> 的二进制</th><th>最低位</th><th>乘之前 res</th><th>乘之后 res</th><th><i>a</i> 的变化</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1010</td><td>0</td><td>1</td><td>1</td><td>2  $\to$  4</td></tr>
+<tr><td>2</td><td>0101</td><td>1</td><td>1</td><td>4</td><td>4  $\to$  16</td></tr>
+<tr><td>3</td><td>0010</td><td>0</td><td>4</td><td>4</td><td>16  $\to$  256</td></tr>
+<tr><td>4</td><td>0001</td><td>1</td><td>4</td><td>1024</td><td>256  $\to$  536</td></tr>
+<tr><td>结束</td><td>0</td><td>—</td><td>—</td><td>1024 mod 1000 = 24</td><td>—</td></tr>
+</tbody>
+</table></div>
+
+<p>最后 <i>a</i> 变成  $256^2$  = 65536，对 1000 取模得 536；而  $2^{10}$  真的等于 1024，取模得 24，两边对得上。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：一次引入 cin、cout 等常用组件
+using namespace std;              // 展开 std 名字空间，后面写 cin、cout 不必加 std::
+
+long long qmi(long long a, long long k, long long p) { // 计算 a 的 k 次方对 p 取模
+    long long res = 1 % p;        // 答案初值为 1；p = 1 时 1 % 1 = 0，边界也正确
+    a %= p;                       // 底数先取模，保证后面相乘的两个数都小于 p
+    while (k &gt; 0) {               // 按指数的二进制位从低到高逐位处理
+        if (k &amp; 1)                // 当前最低位是 1，说明这一位的 a^(2^i) 要乘进答案
+            res = res * a % p;    // 两个小于 p 的数相乘，用 long long 不会溢出
+        a = a * a % p;            // 底数平方，得到下一位对应的 a^(2^(i+1))
+        k &gt;&gt;= 1;                  // 指数右移一位，准备处理下一位
+    }
+    return res;                   // 返回 a^k mod p
+}
+
+int main() {
+    long long a, k, p;            // 底数、指数、模数都可能接近 2 * 10^9
+    cin &gt;&gt; a &gt;&gt; k &gt;&gt; p;           // 从标准输入读入三个数
+    cout &lt;&lt; qmi(a, k, p) &lt;&lt; endl; // 输出快速幂的结果
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">2 10 1000</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">24</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log k)，k 是指数</div>
+</div>
+
+<p>这段代码有三处容易写错：一是 <code>res</code> 必须初始化为 1 而不是 0；二是乘法要强制转成 <code>long long</code> 再取模，否则 <i>a</i> 和 <code>res</code> 都接近 <i>p</i> 时会溢出；三是 <code>k</code> 可以为 0，此时循环一次都不进，直接返回 1，这正好是对的。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设某一轮开始时，答案变量是 $r$、还没处理的指数是 $k$、当前底数是 $A$，已经处理过 $i$ 位。断言如下不变量恒成立：</p>
+$$r\cdot A^{k}\equiv a^{k_0}\pmod p,\qquad A\equiv a^{2^{i}}\pmod p$$
+<p>其中 $k_0$ 是初始指数。初始时 $r=1$、$A=a$、$k=k_0$，两边相等，不变量成立。</p>
+<p>每一轮把 $k$ 写成 $k=2q+b$，其中 $b=k\bmod 2$、$q=\lfloor k/2\rfloor$。若 $b=1$ 则执行 $r\leftarrow rA$，否则 $r$ 不变；随后 $k\leftarrow q$、$A\leftarrow A^2$。新一轮的乘积为</p>
+$$r\cdot A^{b}\cdot\left(A^{2}\right)^{q}=r\cdot A^{b+2q}=r\cdot A^{k}\equiv a^{k_0}\pmod p$$
+<p>这里用到 $(A^2)^q=A^{2q}$ 与乘法同余性质。所以每轮结束后不变量仍然成立。</p>
+<p>当 $k=0$ 时，不变量给出 $r\cdot A^0=r\equiv a^{k_0}\pmod p$，而 $A^0=1$ 对任何底数成立，所以返回值正确；当初始 $k_0=0$ 时循环一次也不进，直接返回 $r=1=a^0$，同样正确。</p>
+<p>又每轮 $k$ 至少减半，循环至多 $\lfloor\log_2 k_0\rfloor+1$ 轮，每轮只做常数次乘法与取模，所以复杂度是 $O(\log k)$。</p>
+</div>
+
+<h3>习题：洛谷 P1075 质因数分解 <span class="pg">（讲义第 11–12 页）</span></h3>
+
+<p>题目已知正整数 <i>n</i> 是两个不同质数的乘积，要求输出其中较大的那个质数，数据范围 1  $\le$  <i>n</i>  $\le$  2  $\times$   $10^{9}$ ，样例 21 对应答案 7（因为 21 = 3  $\times$  7）。</p>
+
+<p>思路的关键是把“约数成对出现”用起来。设 <i>n</i> = <i>p</i>  $\times$  <i>q</i> 且 <i>p</i> &lt; <i>q</i>，那么 <i>p</i> 一定不超过  $\sqrt{n}$ ，<i>q</i> 一定大于  $\sqrt{n}$ 。于是从 2 开始正着枚举 <i>i</i>，第一个能整除 <i>n</i> 的 <i>i</i> 就一定是那个较小的质因数 <i>p</i>，答案直接输出 <i>n</i>/<i>i</i> 就行，连判素数都不用做。</p>
+
+<p>反过来从 <i>n</i> 往前倒着找最大约数是不可行的：倒序枚举第一个遇到的往往是 <i>n</i> 本身附近的数，要试很多次；而正序最坏也只试到  $\sqrt{n}$ ，复杂度是 O( $\sqrt{n}$ )，<i>n</i> 取到 2  $\times$   $10^{9}$  时也只要四万多次试除。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    long long n;                  // n 是两个不同质数的乘积，最大到 2 * 10^9
+    cin &gt;&gt; n;                     // 读入 n
+    for (long long i = 2; i &lt;= n / i; i++) { // 从小到大枚举较小的质因数，只枚举到 sqrtn
+        if (n % i == 0) {         // 第一个能整除 n 的 i 就是较小的质因数
+            cout &lt;&lt; n / i &lt;&lt; endl; // 较大的质因数就是 n 除以 i
+            return 0;             // 找到答案，直接结束程序
+        }
+    }
+    return 0;                     // 题目保证 n 是合数，正常不会走到这里
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">21</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">7</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O( $\sqrt{n}$ )，n 是待分解的数</div>
+</div>
+
+<h3>习题：洛谷 P11371 糖果 <span class="pg">（讲义第 13–14 页）</span></h3>
+
+<p>题目给出 <i>n</i> 个小朋友各自的糖果数  $a_{i}$ ，老师每次可以选一个小朋友给他 <i>k</i> 颗糖，操作次数不限，问能否让所有人的糖果数变得相同；若能，输出 YES 和最少操作次数，否则输出 NO。</p>
+
+<p>第一步先确定目标值。糖果只增不减，所以最终每个人手里的数不可能小于原来的最大值 <i>m</i>；而取 <i>m</i> 时每个人要补的糖最少，操作次数自然也最少，所以目标值一定就是 <i>m</i>。</p>
+
+<p>第二步做整除判定。第 <i>i</i> 个人需要补 <i>m</i>  -   $a_{i}$  颗，而每次只能加 <i>k</i> 颗，所以只要存在某个 <i>m</i>  -   $a_{i}$  不能被 <i>k</i> 整除，这个人就永远补不平，直接输出 NO。如果所有人都能补平，那么最少操作次数就是把每个人需要的次数加起来，也就是  $\sum$ (<i>m</i>  -   $a_{i}$ )/<i>k</i>。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>输入 3 2 和 9 1 5：最大值 <i>m</i> = 9，三个人分别要补 0、8、4 颗，都能被 2 整除，所以答案是 YES，次数 = 0 + 4 + 2 = 6。</p>
+<p>输入 6 3 和 1 1 4 5 1 4：最大值 <i>m</i> = 5，要补的是 4、4、1、0、4、1，其中 1 不能被 3 整除，所以答案是 NO。</p>
+</div></div>
+
+<p>答案可能很大，累加时要用 <code>long long</code>，这是这道题唯一的坑。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector、max_element 等组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int n;                        // 小朋友人数
+    long long k;                  // 每次可以加的糖果数
+    cin &gt;&gt; n &gt;&gt; k;                // 读入人数和每次加的颗数
+    vector&lt;long long&gt; a(n);       // 存每个小朋友当前的糖果数
+    long long m = 0;              // 目标值：所有糖果数里的最大值
+    for (int i = 0; i &lt; n; i++) { // 逐个读入每个小朋友的糖果数
+        cin &gt;&gt; a[i];              // 读入第 i 个小朋友的糖果数
+        m = max(m, a[i]);         // 更新最大值，最终 m 就是目标值
+    }
+    long long sum = 0;            // 累加最少操作次数，答案可能很大
+    for (int i = 0; i &lt; n; i++) { // 再扫一遍，检查每个人能不能补平
+        long long d = m - a[i];   // 第 i 个人还差多少颗糖
+        if (d % k != 0) {         // 差的数量不能被 k 整除，就永远补不平
+            cout &lt;&lt; "NO" &lt;&lt; endl; // 输出 NO
+            return 0;             // 直接结束
+        }
+        sum += d / k;             // 补得平，累加需要操作的次数
+    }
+    cout &lt;&lt; "YES " &lt;&lt; sum &lt;&lt; endl; // 所有人都能补平，输出 YES 和总次数
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 2
+9 1 5</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">YES 6</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是人数</div>
+</div>
+
+</section>
+<section id="ch2">
+<h2>二、素数、欧拉函数与筛法</h2>
+
+<h3>2.1 素数的定义 <span class="pg">（讲义第 16 页）</span></h3>
+
+<p>素数是大于 1、并且只能被 1 和它本身整除的整数；不是素数的整数（除了 1 以外）都叫合数。判断一个数是不是素数，本质上就是看它除了 1 和它自己还有没有别的因数。</p>
+
+<div class="blk"><div class="hd">素数</div><div class="bd">
+<p>2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97 $\ldots$ </p>
+</div></div>
+
+<div class="blk"><div class="hd">合数</div><div class="bd">
+<p>4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25, 26, 27, 28, 30, 32, 33, 34, 35, 36, 38, 39, 40 $\ldots$ </p>
+</div></div>
+
+<div class="warn"><div class="hd">注意</div><div class="bd">
+<p>1 既不是素数也不是合数，写判定函数时必须单独把 <i>n</i> &lt; 2 的情况拦掉。另外 2 是唯一的偶素数，所有其他偶数都是合数，这一点在筛法和构造题里经常被用到。</p>
+</div></div>
+
+<h3>2.2 试除法判素数 <span class="pg">（讲义第 17 页）</span></h3>
+
+<p>最直接的办法是从 2 开始，把每个可能的因数都试一遍：只要有一个能整除 <i>n</i>，<i>n</i> 就是合数；全都除不尽，<i>n</i> 就是素数。但这样最坏要试到 <i>n</i>  -  1，非常慢，于是有一个关键的优化：只需要试除到  $\sqrt{n}$ 。</p>
+
+<div class="blk"><div class="hd">定理</div><div class="bd">
+<p>如果 <i>n</i> 是合数，那么它一定有一个不超过 $\sqrt n$ 的因数。</p>
+</div></div>
+
+<div class="pf"><div class="lb">证明</div>
+<p>因为 <i>n</i> 是合数，所以存在整数 <i>a</i>、<i>b</i> 满足 <i>n</i> = <i>a</i><i>b</i>（把较小的因数记作 <i>a</i>，另一个记作 <i>b</i>），并且 $1\lt a\le b\lt n$。我们证明较小的那个因数 <i>a</i> 一定不超过 $\sqrt n$。</p>
+<p>反设 $a\gt \sqrt n$。由 $b\ge a$ 得 $b\gt \sqrt n$，两式相乘得到 $ab\gt n$，也就是 $n\gt n$，矛盾。因此 $a\le\sqrt n$，即 <i>n</i> 有一个不超过 $\sqrt n$ 的因数。</p>
+</div>
+
+<p>反过来，当 $n\ge2$ 时，如果从 2 一直试到  $\sqrt{n}$  都没有找到因数，那么 <i>n</i> 一定是素数。这个优化把单次判定的复杂度从 O(<i>n</i>) 降到了 O( $\sqrt{n}$ )，判断一个  $10^{9}$  以内的数只需要大约 3 万次循环。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+bool isPrime(long long n) {       // 判断 n 是否为素数
+    if (n &lt; 2) return false;      // 0、1 和负数都不是素数
+    for (long long i = 2; i &lt;= n / i; i++) // 只试除到 sqrtn，写 n / i 防止 i * i 溢出
+        if (n % i == 0) return false; // 找到一个因数，n 一定是合数
+    return true;                  // 一个因数都没找到，n 是素数
+}
+
+int main() {
+    long long n;                  // 待判断的数，可能接近 2 * 10^9
+    cin &gt;&gt; n;                     // 读入 n
+    cout &lt;&lt; (isPrime(n) ? "YES" : "NO") &lt;&lt; endl; // 按判定结果输出 YES 或 NO
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">97</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">YES</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O( $\sqrt{n}$ )，n 是待判断的数</div>
+</div>
+
+<p>注意循环条件写成 <code>i &lt;= n / i</code> 而不是 <code>i * i &lt;= n</code>，因为 <i>n</i> 接近 2  $\times$   $10^{9}$  时 <code>i * i</code> 会超出 <code>int</code> 的范围变成负数，循环就乱了。这个习惯值得从第一天就养成。</p>
+
+<p>试除法判单个数的效率很高，但如果要判断 1 到 <i>n</i> 里的每一个数是否素数，总复杂度是 O(<i>n</i> $\sqrt{n}$ )，<i>n</i> 取  $10^{6}$  时已经超过  $10^{9}$  次运算，必须换成筛法。筛法的思路是不再单独判断每个数，而是一次性把合数全部“筛”掉。</p>
+
+<h3>2.3.1 埃拉托斯特尼筛法 <span class="pg">（讲义第 18–19 页）</span></h3>
+
+<p>埃氏筛的思想很朴素：2 是素数，那么 2 的倍数 4、6、8、10 $\ldots$  全是合数；3 是素数，那么 3 的倍数 6、9、12、15 $\ldots$  全是合数；接下来如果 4 已经被筛掉了，说明它是合数，就不用再拿它的倍数去筛；5 还没被筛掉，说明 5 是素数，再把 5 的倍数全部筛掉。一直做到 <i>n</i> 为止，剩下的没被筛掉的数就是素数。</p>
+
+<p>换句话说，一个数如果没被任何比它小的素数筛掉，它自己就一定是素数。这就是筛法正确性的全部依据。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const int MAXN = 10000005;        // 筛法上限，按题目数据范围开数组
+bool isPrime[MAXN];               // isPrime[i] 表示 i 是否仍可能是素数
+
+int main() {
+    int n;                        // 需要筛出 2 到 n 之间的所有素数
+    cin &gt;&gt; n;                     // 读入 n
+    for (int i = 2; i &lt;= n; i++)  // 一开始把 2 到 n 都当成素数
+        isPrime[i] = true;        // 标记为 true
+    for (int i = 2; i &lt;= n / i; i++) // 外层只需枚举到 sqrtn
+        if (isPrime[i])           // i 没被更小的素数筛掉，说明 i 是素数
+            for (int j = i * i; j &lt;= n; j += i) // 从 i^2 开始，把 i 的倍数全标成合数
+                isPrime[j] = false; // j 含有因子 i，不是素数
+    for (int i = 2; i &lt;= n; i++)  // 按从小到大顺序输出所有素数
+        if (isPrime[i])           // 最后仍为 true 的就是素数
+            cout &lt;&lt; i &lt;&lt; " ";     // 输出这个素数和一个空格
+    cout &lt;&lt; endl;                 // 输出换行
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">30</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">2 3 5 7 11 13 17 19 23 29</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n log log n)，n 是筛法上限</div>
+</div>
+
+<p>代码里有两个容易看不懂的地方。第一个是内层为什么从 <code>i * i</code> 开始：因为 <i>i</i>  $\times$  2、<i>i</i>  $\times$  3、 $\ldots$ 、<i>i</i>  $\times$  (<i>i</i>  -  1) 这些数都含有一个比 <i>i</i> 小的质因子，在外层枚举到那个小质因子时早就被筛掉了，再从 <i>i</i>  $\times$  2 开始只是重复劳动。</p>
+
+<p>第二个是外层为什么只到  $\sqrt{n}$ ：当 <i>i</i> &gt;  $\sqrt{n}$  时， $i^{2}$  &gt; <i>n</i>，内层循环的起点已经超出范围，一次都不会执行；而所有合数在 <i>i</i>  $\le$   $\sqrt{n}$  时就已经被它最小的质因子筛掉了。所以外层停在  $\sqrt{n}$  完全不影响正确性。</p>
+
+<p>埃氏筛的总复杂度是 O(<i>n</i> log log <i>n</i>)，实现短、常数小，<i>n</i> 在  $10^{7}$  以内用起来非常舒服。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）被标记的一定是合数。</b>内层标记的数是 $i^2,i^2+i,i^2+2i,\dots$，它们都形如 $i\cdot j$ 且 $i\ge2$、$j\ge i\ge2$，即有一个既不是 1 也不是它本身的因数，所以都是合数。标记不会把素数冤枉掉。</p>
+<p><b>（二）没被标记的一定是素数。</b>反设合数 $m\le n$ 没有被标记。取 $m$ 的最小质因子 $p$，则 $m=p\cdot\frac mp$ 中两个因数都不小于 $p$（否则 $m$ 会有更小的质因子），所以 $m\ge p^2$，从而 $p\le\sqrt m\le\sqrt n$。又 $p$ 是素数，不会被更小的素数筛掉，外层一定会走到 $i=p$；内层从 $p^2$ 起步、步长 $p$ 地扫过所有 $p$ 的倍数，因为 $m\ge p^2$，它一定会被扫到并标记，矛盾。</p>
+<p><b>（三）外层到 $\sqrt n$ 就够。</b>若 $i&gt;\sqrt n$，则 $i^2&gt;n$，内层循环的起点已经越界、一步都不执行；而（二）的论证里用到的素数总满足 $p\le\sqrt n$，所以外层提前结束不会漏掉任何合数。</p>
+<p><b>（四）复杂度。</b>外层枚举到 $\sqrt n$，对每个素数 $p$，内层大约标记 $\frac np$ 次，于是总标记次数不超过</p>
+$$\sum_{p\le\sqrt n}\frac np\le n\sum_{p\le\sqrt n}\frac1p=O(n\log\log n)$$
+<p>最后一步用了素数倒数和 $\sum_{p\le x}\frac1p=\ln\ln x+O(1)$ 这个经典估计。所以在同样规模下，埃氏筛比逐个试除的 $O(n\sqrt n)$ 快得多。</p>
+</div>
+
+<div class="warn"><div class="hd">埃氏筛的缺点</div><div class="bd">
+<p>同一个合数会被它所有的质因子各自筛一次，造成重复标记。例如 30 = 2  $\times$  3  $\times$  5，它会在 <i>i</i> = 2 时被标一次、在 <i>i</i> = 3 时被标一次、在 <i>i</i> = 5 时又被标一次，一共标了 3 次。数据规模越大，这种重复就越多，这是埃氏筛没能做到线性的原因。</p>
+</div></div>
+
+<h3>2.3.2 线性筛（欧拉筛） <span class="pg">（讲义第 20–21 页）</span></h3>
+
+<p>线性筛要解决的问题就是上面的重复标记：它规定每个合数只被它最小的质因子标记一次。这样一来，每个合数恰好被标记一次，总标记次数就是合数的个数，复杂度是严格的 O(<i>n</i>)。</p>
+
+<p>具体做法是维护一张素数表：枚举 <i>i</i> 从 2 到 <i>n</i>，如果 <i>i</i> 还没被标记，就把它放进素数表；然后拿 <i>i</i> 依次去乘素数表里的每个素数，把乘积标记成合数；一旦发现 <i>i</i> 能被当前这个素数整除，就立刻停止这一轮。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector 等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int n;                        // 需要筛出 2 到 n 之间的所有素数
+    cin &gt;&gt; n;                     // 读入 n
+    vector&lt;int&gt; primes;           // primes 按顺序存已经找到的素数
+    vector&lt;bool&gt; comp(n + 1, false); // comp[i] 表示 i 是否已经被标记为合数
+    for (int i = 2; i &lt;= n; i++) { // 从小到大枚举每个数
+        if (!comp[i])             // i 还没被标记，说明 i 是素数
+            primes.push_back(i);  // 把 i 加入素数表
+        for (int p : primes) {    // 用 i 依次乘素数表里的每个素数
+            if ((long long)i * p &gt; n) break; // 乘积超过 n 就不用再标记了
+            comp[i * p] = true;   // i * p 是合数，标记掉
+            if (i % p == 0) break; // p 是 i 的最小质因子，再往后会重复标记
+        }
+    }
+    for (int p : primes)          // 按素数表顺序输出
+        cout &lt;&lt; p &lt;&lt; " ";         // 输出这个素数和一个空格
+    cout &lt;&lt; endl;                 // 输出换行
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">30</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">2 3 5 7 11 13 17 19 23 29</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是筛法上限</div>
+</div>
+
+<p>关键在最后那一句 <code>break</code>。设 <i>i</i> = <i>p</i>  $\times$  <i>k</i>，其中 <i>p</i> 是 <i>i</i> 的最小质因子。当素数表枚举到 <i>p</i> 时停下，意味着后面比 <i>p</i> 大的质数 <i>p</i>' 不会再被拿来乘 <i>i</i>；如果继续用 <i>p</i>' 乘，得到的 <i>i</i>  $\times$  <i>p</i>' 的最小质因子仍然是 <i>p</i> 而不是 <i>p</i>'，它应该在后面被 <i>p</i> 标记，在这里标记就重复了。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>30 = 2  $\times$  3  $\times$  5，它只在 <i>i</i> = 15、<i>p</i> = 2 时被标记一次，而 2 正好是 30 的最小质因子；15 能被 3 整除，如果不停，3 之后还会拿 5 去乘 15 得到 75，那就是重复。</p>
+<p>75 = 3  $\times$  5  $\times$  5，它只在 <i>i</i> = 25、<i>p</i> = 3 时被标记一次；<i>i</i> = 15 这一轮在 <i>p</i> = 3 时就已经 <code>break</code> 了，根本走不到 <i>p</i> = 5，所以 75 不会被 5 重复标记。</p>
+</div></div>
+
+<p>把 <i>n</i> = 10 的手算过程完整写出来，就能看清楚每个合数是谁标记的：</p>
+
+<div class="tw"><table>
+<thead><tr><th><i>i</i></th><th><i>i</i> 是素数吗</th><th>本轮标记的合数</th><th>这一轮怎么结束</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>是，素数表变成 {2}</td><td>4</td><td>2 % 2 = 0，<code>break</code></td></tr>
+<tr><td>3</td><td>是，素数表变成 {2, 3}</td><td>6、9</td><td>3 % 3 = 0，<code>break</code></td></tr>
+<tr><td>4</td><td>否（已被标记）</td><td>8</td><td>4 % 2 = 0，<code>break</code></td></tr>
+<tr><td>5</td><td>是，素数表变成 {2, 3, 5}</td><td>10</td><td>5  $\times$  3 = 15 &gt; 10，循环条件不满足</td></tr>
+<tr><td>6</td><td>否</td><td>无（6  $\times$  2 = 12 &gt; 10）</td><td>循环条件不满足</td></tr>
+<tr><td>7</td><td>是，素数表变成 {2, 3, 5, 7}</td><td>无（7  $\times$  2 = 14 &gt; 10）</td><td>循环条件不满足</td></tr>
+<tr><td>8、9、10</td><td>否</td><td>无</td><td>循环条件不满足</td></tr>
+</tbody>
+</table></div>
+
+<p>最后素数表是 {2, 3, 5, 7}，而 4、6、8、9、10 各被标记了一次，没有重复也没有遗漏。当 <i>n</i> 很大时，内层循环的总执行次数正好等于合数的个数，所以总体是 O(<i>n</i>)。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>记 $\operatorname{spf}(x)$ 为 $x$ 的最小质因子。</p>
+<p><b>（一）每个合数都会被标记。</b>设 $c$ 是合数，令 $p=\operatorname{spf}(c)$、$i=c/p$，则 $i&lt;c$。外层枚举到 $i$ 时 $p$ 已经在素数表里：$p\le i$，若 $p=i$ 说明 $i$ 是素数，会在内层循环之前入表。内层按素数从小到大枚举，遇到第一个整除 $i$ 的素数才 break，而 $i$ 的所有质因子都不小于 $p$，所以枚举到 $p$ 时还没有 break，$c=i\cdot p$ 会被标记。</p>
+<p><b>（二）每个合数只被标记一次。</b>考察标记 $c=i\cdot p$ 时 $p$ 与 $c$ 的关系：若 $p\nmid i$，则 $p&lt;\operatorname{spf}(i)$，所以 $p=\operatorname{spf}(c)$；若 $p\mid i$，则 $p=\operatorname{spf}(i)$（内层在遇到更小的质因子时就 break 了），同样 $p=\operatorname{spf}(c)$。总之被标记的数的最小质因子就是标记它的那个素数 $p$，于是 $i=c/p$ 被 $c$ 唯一确定。一个 $c$ 只可能出现在“$i=c/\operatorname{spf}(c)$、$p=\operatorname{spf}(c)$”这一对里，所以不会重复。</p>
+<p>（一）（二）合起来：每个合数恰好被标记一次。</p>
+<p><b>（三）复杂度是 O(n)。</b>每次内层迭代都标记一个互不相同的合数，合数总数不到 $n$，所以内层的总迭代次数不超过 $n$；外层 $n$ 次、每次常数开销，合计 $O(n)$。</p>
+</div>
+
+<h3>2.4.1 欧拉函数 <span class="pg">（讲义第 22–23 页）</span></h3>
+
+<p>欧拉函数  $\varphi$ (<i>n</i>) 表示 1 到 <i>n</i> 之间与 <i>n</i> 互质的数的个数，其中 1 也算进去，所以规定  $\varphi$ (1) = 1。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p> $\varphi$ (12) = 4，因为 1 到 12 中与 12 互质的数是 1、5、7、11 这 4 个。</p>
+</div></div>
+
+<p>若 <i>n</i> =   $p_{1}^{\alpha_{1}}$    $p_{2}^{\alpha_{2}}$   $\cdots$    $p_{k}^{\alpha_{k}}$ （ $p_{i}$  都是质数），那么</p>
+
+$$\varphi(n)=n\left(1-\frac1{p_1}\right)\left(1-\frac1{p_2}\right)\cdots\left(1-\frac1{p_k}\right)$$
+
+<p>这个公式可以用容斥原理推出来。先把 1 到 <i>n</i> 的 <i>n</i> 个数全部算上，然后去掉是  $p_{1}$  的倍数的数（<i>n</i>/ $p_{1}$  个）、去掉是  $p_{2}$  的倍数的数（<i>n</i>/ $p_{2}$  个） $\ldots$ ；但是同时是  $p_{1}$  和  $p_{2}$  的倍数的数被减了两次，要加回来（<i>n</i>/( $p_{1}$  $p_{2}$ ) 个） $\ldots$ 一直交替加减下去，最后把 <i>n</i> 提出来，正好就是上面每个括号乘起来的形式。</p>
+
+<p>举个例子验算：12 =  $2^{2}$   $\times$  3，所以  $\varphi$ (12) = 12  $\times$  (1  -  1/2)  $\times$  (1  -  1/3) = 12  $\times$  1/2  $\times$  2/3 = 4，和枚举的结果一致。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设 $n$ 的不同质因子是 $p_1,\dots,p_k$（$\alpha_i$ 的幂次不影响“是否互质”）。记 $A_i$ 为 $1..n$ 中能被 $p_i$ 整除的数组成的集合。因为 $m$ 与 $n$ 不互质当且仅当它们有公共质因子，也就是某个 $p_i\mid m$，所以</p>
+$$\varphi(n)=n-\left|A_1\cup A_2\cup\cdots\cup A_k\right|$$
+<p>容斥原理给出</p>
+$$\left|\bigcup_{i=1}^{k}A_i\right|=\sum_i|A_i|-\sum_{i&lt;j}|A_i\cap A_j|+\cdots+(-1)^{k+1}\left|A_1\cap\cdots\cap A_k\right|$$
+<p>而若干个 $A_i$ 的交是被这些素数乘积整除的数的集合：</p>
+$$\left|A_{i_1}\cap\cdots\cap A_{i_r}\right|=\left|\{m\le n:\ p_{i_1}\cdots p_{i_r}\mid m\}\right|=\frac{n}{p_{i_1}\cdots p_{i_r}}$$
+<p>式中的“乘积整除等价于各个素数分别整除”用的是唯一分解。把每一项代进去：</p>
+$$\varphi(n)=n\sum_{S\subseteq\{1,\dots,k\}}(-1)^{|S|}\frac{1}{\prod_{i\in S}p_i}=n\prod_{i=1}^{k}\left(1-\frac{1}{p_i}\right)$$
+<p>最后一步是把和式按“每个 $p_i$ 选或不选”展开，恰好是 $k$ 个 $\left(1-\frac1{p_i}\right)$ 相乘。</p>
+<p>容斥原理本身可以对 $k$ 归纳证明：把并集写成 $(A_1\cup\cdots\cup A_{k-1})\cup A_k$，用两集合的公式 $|X\cup Y|=|X|+|Y|-|X\cap Y|$ 和归纳假设展开即可。代码里 $res=res/i*(i-1)$ 就是乘上 $\left(1-\frac1i\right)$，先除后乘保证每一步都是整除。</p>
+</div>
+
+<p>实际写代码时只需要对 <i>n</i> 做质因数分解，每分解出一个质因子 <i>p</i>，就把答案乘上 (<i>p</i>  -  1) 并除以 <i>p</i>。注意要先除后乘：写成 <code>res / i * (i - 1)</code> 可以保证每一步都是整除，不会出现小数。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    long long n;                  // 要求欧拉函数的数
+    cin &gt;&gt; n;                     // 读入 n
+    long long res = n;            // 答案先设成 n 本身
+    for (long long i = 2; i &lt;= n / i; i++) { // 只需试除到 sqrtn
+        if (n % i == 0) {         // i 是 n 的一个质因子
+            res = res / i * (i - 1); // 先除后乘，保证每一步都是整数
+            while (n % i == 0) n /= i; // 把 i 这个质因子全部除干净
+        }
+    }
+    if (n &gt; 1) res = res / n * (n - 1); // 剩下的 n 本身也是质因子
+    cout &lt;&lt; res &lt;&lt; endl;          // 输出 phi(n)
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">4</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O( $\sqrt{n}$ )，n 是待求的数</div>
+</div>
+
+<h3>2.4.2 欧拉函数的六条性质 <span class="pg">（讲义第 24–26 页）</span></h3>
+
+<p><b>性质一：</b><i>p</i> 是素数，当且仅当  $\varphi$ (<i>p</i>) = <i>p</i>  -  1。因为 1 到 <i>p</i>  -  1 之间的每一个数都跟 <i>p</i> 互质（1 也互质），一共正好 <i>p</i>  -  1 个。这条性质把一个判定问题变成了一个等式，在很多推导里用来“认出素数”。</p>
+
+<p><b>性质二：</b> $\varphi$ ( $p^{a}$ ) =  $p^{a}$   -   $p^{a-1}$ 。在 1 到  $p^{a}$  之间，与  $p^{a}$  不互质的数恰好都是 <i>p</i> 的倍数，一共有  $p^{a-1}$  个，减掉它们就得到结果。例如  $\varphi$ (8) = 8  -  4 = 4， $\varphi$ (9) = 9  -  3 = 6。</p>
+
+<p><b>性质三（积性）：</b>若 gcd(<i>n</i>, <i>m</i>) = 1，则  $\varphi$ (<i>n</i>  $\times$  <i>m</i>) =  $\varphi$ (<i>n</i>)  $\times$   $\varphi$ (<i>m</i>)。因为 <i>n</i> 和 <i>m</i> 互质，它们的质因子集合完全不重叠，代进公式时两边各乘各的括号，乘起来正好是  $\varphi$ (<i>nm</i>)。这条性质是线性筛能顺便求出  $\varphi$  的原因。</p>
+
+<p><b>性质四：</b>若 <i>n</i> 是奇数，则  $\varphi$ (2<i>n</i>) =  $\varphi$ (<i>n</i>)。因为 <i>n</i> 是奇数，2 不是它的质因子，所以  $\varphi$ (2<i>n</i>) = 2<i>n</i>  $\times$  (1  -  1/2)  $\times$   $\prod$ (1  -  1/ $p_{i}$ ) = <i>n</i>  $\times$   $\prod$ (1  -  1/ $p_{i}$ ) =  $\varphi$ (<i>n</i>)。例如  $\varphi$ (10) = 4，而  $\varphi$ (5) = 4。</p>
+
+<p><b>性质五：</b>  $\sum_{d | n}$   $\varphi$ (<i>d</i>) = <i>n</i>，也就是 <i>n</i> 的所有约数的欧拉函数之和等于 <i>n</i>。证明的思路是把 1 到 <i>n</i> 的 <i>n</i> 个数按 gcd(<i>k</i>, <i>n</i>) = <i>d</i> 分组：满足 gcd(<i>k</i>, <i>n</i>) = <i>d</i> 的 <i>k</i> 一共有  $\varphi$ (<i>n</i>/<i>d</i>) 个，把所有组的个数加起来就是 <i>n</i>，换个写法就是   $\sum_{d | n}$   $\varphi$ (<i>d</i>) = <i>n</i>。以 <i>n</i> = 12 验算：约数是 1、2、3、4、6、12， $\varphi$  值分别是 1、1、2、2、2、4，加起来正好 12。这条性质在 P2398 里会直接把一个二层求和变成一层。</p>
+
+<p><b>性质六（递推）：</b>设 <i>p</i> 是 <i>n</i> 的质因子。若  $p^{2}$  也整除 <i>n</i>，那么  $\varphi$ (<i>n</i>) =  $\varphi$ (<i>n</i>/<i>p</i>)  $\times$  <i>p</i>；若  $p^{2}$  不整除 <i>n</i>，那么  $\varphi$ (<i>n</i>) =  $\varphi$ (<i>n</i>/<i>p</i>)  $\times$  (<i>p</i>  -  1)。原因在公式里看得很清楚：第一种情况下 <i>n</i> 与 <i>n</i>/<i>p</i> 的质因子集合相同、只是指数多了 1，所以  $\varphi$  正好变成 <i>p</i> 倍；第二种情况下 <i>n</i> 比 <i>n</i>/<i>p</i> 多出一个全新的质因子 <i>p</i>，要额外乘上 (<i>p</i>  -  1)/<i>p</i>，也就是总共乘 (<i>p</i>  -  1)。这条性质就是 2.5 节线性筛求  $\varphi$  的两个转移的由来。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>下面逐条证明。前几条把 2.4.1 的公式 $\varphi(n)=n\prod_{p\mid n}\left(1-\frac1p\right)$ 当作已知。</p>
+<p><b>性质一。</b>若 $p$ 是素数，则 $1,2,\dots,p-1$ 中每个数都与 $p$ 互质：若 $d&gt;1$ 同时整除 $k$（$k&lt;p$）和 $p$，则 $d$ 是 $p$ 的真因数，与素数定义矛盾。而 $p$ 本身与 $p$ 不互质，所以 $\varphi(p)=p-1$。</p>
+<p>反过来，若 $\varphi(p)=p-1$，说明 $1..p$ 中只有 $p$ 本身不与 $p$ 互质。假若 $p$ 是合数，取真因数 $1&lt;d&lt;p$，则 $d$ 与 $p$ 有公因数 $d$、不与 $p$ 互质，就多出了一个不合要求的数，矛盾。所以 $p$ 必须是素数。这条“充要”关系正是很多推导里用来“认出素数”的工具。</p>
+<p><b>性质二。</b>$1..p^a$ 中与 $p^a$ 不互质的数恰好是 $p$ 的倍数：$p,2p,3p,\dots,p^{a-1}p$，一共 $p^{a-1}$ 个。所以</p>
+$$\varphi(p^a)=p^a-p^{a-1}=p^{a-1}(p-1)$$
+<p><b>性质三（积性）。</b>若 $\gcd(n,m)=1$，则 $n$ 与 $m$ 没有公共质因子，两份质因子集合的无交并就是 $nm$ 的质因子集合。由 2.4.1 的公式，把乘积按因子拆开：</p>
+$$\varphi(nm)=nm\prod_{p\mid nm}\left(1-\frac1p\right)=\left[n\prod_{p\mid n}\left(1-\frac1p\right)\right]\left[m\prod_{p\mid m}\left(1-\frac1p\right)\right]=\varphi(n)\varphi(m)$$
+<p>注意这里必须要求互质：若 $n$、$m$ 有公共质因子，同一个括号会被算两次，等式就不成立（例如 $\varphi(2)=1$、$\varphi(2\cdot2)=2\ne1$）。</p>
+<p><b>性质四。</b>若 $n$ 是奇数，则 $2\nmid n$，所以 2 不是 $n$ 的质因子，而 $2n$ 的质因子集合是 $\{2\}\cup(n\text{ 的质因子})$。代入公式：</p>
+$$\varphi(2n)=2n\cdot\frac12\cdot\prod_{p\mid n}\left(1-\frac1p\right)=n\prod_{p\mid n}\left(1-\frac1p\right)=\varphi(n)$$
+<p><b>性质五。</b>把 $1,2,\dots,n$ 按 $\gcd(k,n)$ 分组。对 $n$ 的每个约数 $d$，满足 $\gcd(k,n)=d$ 的 $k$ 一定形如 $k=dj$，其中 $1\le j\le n/d$ 且</p>
+$$\gcd(dj,n)=d\iff\gcd\left(j,\frac nd\right)=1$$
+<p>后一个条件正是“在 $1$ 到 $n/d$ 里与 $n/d$ 互质”，有 $\varphi\left(\frac nd\right)$ 个。每一组互不重叠、合起来覆盖全部 $n$ 个数，于是</p>
+$$n=\sum_{d\mid n}\varphi\left(\frac nd\right)=\sum_{d\mid n}\varphi(d)$$
+<p>最后一步只是把求和下标 $d$ 换成 $n/d$（约数成对）。以 $n=12$ 验算：$\varphi(1)+\varphi(2)+\varphi(3)+\varphi(4)+\varphi(6)+\varphi(12)=1+1+2+2+2+4=12$。</p>
+<p><b>性质六。</b>设 $p$ 是 $n$ 的质因子。</p>
+<p>第一种情形 $p^2\mid n$：此时 $n$ 与 $n/p$ 的质因子集合完全相同（指数只差 1），所以</p>
+$$\varphi(n)=n\prod_{q\mid n}\left(1-\frac1q\right)=p\cdot\frac np\cdot\prod_{q\mid n/p}\left(1-\frac1q\right)=p\,\varphi\left(\frac np\right)$$
+<p>第二种情形 $p^2\nmid n$：此时 $n/p$ 的质因子集合少了 $p$，于是</p>
+$$\varphi(n)=n\prod_{q\mid n}\left(1-\frac1q\right)=p\cdot\frac np\cdot\left(1-\frac1p\right)\prod_{q\mid n/p}\left(1-\frac1q\right)=(p-1)\,\varphi\left(\frac np\right)$$
+<p>这两种转移就是 2.5 节线性筛中根据 $i\bmod p$ 是否为 0 分别执行的两行代码。</p>
+</div>
+
+<h3>2.5 线性筛求欧拉函数 <span class="pg">（讲义第 27 页）</span></h3>
+
+<p>把线性筛和性质六结合起来，就能在 O(<i>n</i>) 的时间里一次求出 1 到 <i>n</i> 所有数的欧拉函数。枚举到 <i>i</i> 时，用素数 <i>p</i> 去筛 <i>i</i>  $\times$  <i>p</i>：如果 <i>i</i> 能被 <i>p</i> 整除，说明 <i>p</i> 已经是 <i>i</i> 的最小质因子，走第一种转移；否则 <i>p</i> 是 <i>i</i>  $\times$  <i>p</i> 里新出现的质因子，走第二种转移。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector 等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int n;                        // 要求 1 到 n 所有数的欧拉函数
+    cin &gt;&gt; n;                     // 读入 n
+    vector&lt;int&gt; phi(n + 1), primes; // phi 存欧拉函数，primes 存素数表
+    vector&lt;bool&gt; vis(n + 1, false); // vis[i] 表示 i 是否已被筛掉
+    phi[1] = 1;                   // 规定 phi(1) = 1
+    for (int i = 2; i &lt;= n; i++) { // 线性筛，同时求 phi
+        if (!vis[i]) {            // i 没被筛掉，说明 i 是素数
+            primes.push_back(i);  // 把 i 加入素数表
+            phi[i] = i - 1;       // 素数的欧拉函数是 i - 1
+        }
+        for (int p : primes) {    // 用 i 乘素数表里的每个素数
+            if ((long long)i * p &gt; n) break; // 乘积超过 n 就停止
+            vis[i * p] = true;    // i * p 被筛掉
+            if (i % p == 0) {     // p 是 i 的最小质因子
+                phi[i * p] = phi[i] * p; // 第一种转移：多乘一个 p
+                break;            // 每个合数只被最小质因子筛一次
+            } else {
+                phi[i * p] = phi[i] * (p - 1); // 第二种转移：p 是新质因子
+            }
+        }
+    }
+    for (int i = 1; i &lt;= n; i++)  // 按顺序输出 phi(1) 到 phi(n)
+        cout &lt;&lt; phi[i] &lt;&lt; " ";    // 输出当前欧拉函数值
+    cout &lt;&lt; endl;                 // 输出换行
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">1 1 2 2 4 2 6 4 6 4</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是上限</div>
+</div>
+
+<p>用两个具体数字验证两种转移：<i>i</i> = 4、<i>p</i> = 2 时 4 % 2 = 0，走第一种， $\varphi$ (8) =  $\varphi$ (4)  $\times$  2 = 2  $\times$  2 = 4，和自己算的  $\varphi$ (8) = 4 一致；<i>i</i> = 3、<i>p</i> = 2 时 3 % 2  $\ne$  0，走第二种， $\varphi$ (6) =  $\varphi$ (3)  $\times$  (2  -  1) = 2  $\times$  1 = 2，而 1 到 6 中与 6 互质的是 1 和 5，确实是 2 个。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>要说明两件事：每个 $m$ 都被赋了正确的 $\varphi(m)$，且只被赋值一次。</p>
+<p><b>（一）赋值时机。</b>由线性筛的结论（2.3.2 节），每个合数 $m$ 恰好以 $m=i\cdot p$（$p=\operatorname{spf}(m)$）的形式被处理一次；素数则在枚举到自身时被赋值。所以每个 $m$ 都恰好被赋值一次。</p>
+<p><b>（二）赋值正确。</b>对 $m$ 从小到大归纳。素数 $p$：代码执行 $phi[p]=p-1$，与性质一一致。合数 $m=i\cdot p$：此时 $i&lt;m$，由归纳假设 $\varphi(i)$ 已经是正确值。分两种情形：</p>
+<p>若 $i\bmod p=0$，则 $p\mid i$，于是 $p^2\mid i\cdot p=m$；由性质六第一种情形，$\varphi(m)=p\cdot\varphi(i)$，正是代码 $phi[i]*p$。</p>
+<p>若 $i\bmod p\ne0$，则 $p\nmid i$，$\gcd(i,p)=1$；由性质三的积性，$\varphi(m)=\varphi(i)\varphi(p)=\varphi(i)(p-1)$，正是代码 $phi[i]*(p-1)$。</p>
+<p>归纳完成，整张表都正确。</p>
+</div>
+
+<h3>习题：洛谷 P1876 开灯 <span class="pg">（讲义第 28–29 页）</span></h3>
+
+<p>题目有 <i>n</i> 盏灯，初始全是关的，第 <i>i</i> 轮把所有编号是 <i>i</i> 的倍数的灯状态翻转一次，问最后哪些灯是亮的。</p>
+
+<p>第 <i>j</i> 盏灯被翻转的次数，正好等于 <i>j</i> 的约数个数 <i>d</i>(<i>j</i>)，因为只有编号能整除 <i>j</i> 的那些轮才会碰它。翻转偶数次回到关，翻转奇数次才是亮，所以问题变成：哪些数的约数个数是奇数？</p>
+
+<p>回到 1.1 节的“约数成对出现”：约数总是一对一对出现的，只有当 <i>j</i> 是完全平方数、有一对约数其实是同一个数  $\sqrt{j}$  时，配对数才会出现一个“单着”的，约数个数才为奇数。所以答案就是从 1 开始的完全平方数：1、4、9、16、25 $\ldots$ </p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    long long n;                  // 灯的总数
+    cin &gt;&gt; n;                     // 读入 n
+    for (long long i = 1; i * i &lt;= n; i++) // 完全平方数编号的灯最后是亮的
+        cout &lt;&lt; i * i &lt;&lt; " ";     // 从小到大输出这些编号
+    cout &lt;&lt; endl;                 // 输出换行
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">6</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">1 4</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O( $\sqrt{n}$ )，n 是灯的总数</div>
+</div>
+
+<p>循环变量要用 <code>long long</code>，因为 <i>n</i> 很大时 <code>i * i</code> 会溢出 <code>int</code>。</p>
+
+<h3>习题：洛谷 P3383 线性筛素数 <span class="pg">（讲义第 30–31 页）</span></h3>
+
+<p>给出 <i>n</i> 和 <i>q</i> 次询问，每次问第 <i>k</i> 小的素数是多少，<i>n</i> 最大到  $10^{8}$  级别，这就是一道模板题，把 2.3.2 的线性筛抄上去，输出 <code>primes[k - 1]</code> 即可（素数表从 0 开始存，所以要减 1）。</p>
+
+<p>如果用的是埃氏筛，在  $10^{8}$  这个量级上会明显变慢；如果用的是试除法，直接就超时了。这道题的意义就是让你把线性筛写熟，后面很多题（包括 P2398）都要在它的基础上再加工。</p>
+
+<h3>习题：洛谷 P1304 哥德巴赫猜想 <span class="pg">（讲义第 32–33 页）</span></h3>
+
+<p>题目给出偶数 <i>N</i>，要求把它拆成两个素数之和，并按 <code>N = a + b</code> 的格式输出，其中 <i>a</i> 要尽量小。</p>
+
+<p>先用筛法把 2 到 <i>N</i> 的素数全部标记出来，然后对每个偶数 <i>i</i>（从 4 开始、每次加 2），从 2 开始从小到大枚举 <i>j</i>，只要 <i>j</i> 和 <i>i</i>  -  <i>j</i> 都是素数，就输出并换下一个偶数。因为 <i>j</i> 是从小到大枚举的，所以第一个找到的 <i>j</i> 一定就是最小的那个 <i>a</i>。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const int MAXN = 10005;           // 筛法上限，N 最大到 10000
+bool isPrime[MAXN];               // isPrime[i] 表示 i 是否为素数
+
+int main() {
+    int N;                        // 要验证哥德巴赫猜想的偶数上限
+    cin &gt;&gt; N;                     // 读入 N
+    for (int i = 2; i &lt;= N; i++)  // 先把 2 到 N 都当成素数
+        isPrime[i] = true;        // 标记为 true
+    for (int i = 2; i &lt;= N / i; i++) // 埃氏筛，只枚举到 sqrtN
+        if (isPrime[i])           // i 是素数
+            for (int j = i * i; j &lt;= N; j += i) // 把 i 的倍数标成合数
+                isPrime[j] = false; // j 不是素数
+    for (int i = 4; i &lt;= N; i += 2) { // 从 4 开始逐个处理偶数
+        for (int j = 2; j &lt;= i / 2; j++) { // j 从小到大枚举，保证答案的 a 最小
+            if (isPrime[j] &amp;&amp; isPrime[i - j]) { // 两个加数都是素数
+                cout &lt;&lt; i &lt;&lt; "=" &lt;&lt; j &lt;&lt; "+" &lt;&lt; i - j &lt;&lt; endl; // 按题目格式输出
+                break;            // 找到一组就换下一个偶数
+            }
+        }
+    }
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">4=2+2
+6=3+3
+8=3+5
+10=3+7</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(N log log N)，N 是偶数上限</div>
+</div>
+
+<h3>习题：洛谷 P1463 反素数 <span class="pg">（讲义第 34–35 页）</span></h3>
+
+<p>反素数的定义是：一个数比它之前的所有数的约数个数都多。题目要在 1 到 <i>n</i> 之间找约数个数最多的数，如果有多个就输出最小的那个。</p>
+
+<p>直接枚举肯定不行，要从约数个数定理出发搜索。由 <i>d</i>(<i>N</i>) = (  $\alpha_{1}$  + 1)(  $\alpha_{2}$  + 1)  $\cdots$  (  $\alpha_{t}$  + 1) 可知，只要确定了每个质因子分到的指数，约数个数就确定了。有两个关键剪枝：</p>
+
+<ul>
+<li>指数必须非严格递减，也就是先给小的质数大的指数。否则把两个质数的指数交换一下，约数个数不变，但得到的数更小，说明原来那个数不可能是答案。</li>
+<li>质因子只要考虑前 10 个左右就够了，因为 2  $\times$  3  $\times$  5  $\times$  7  $\times$  11  $\times$  13  $\times$  17  $\times$  19  $\times$  23  $\times$  29 已经超过 2  $\times$   $10^{9}$ ，再加质因子就超范围了。</li>
+</ul>
+
+<div class="pf"><div class="lb">证明</div>
+<p><b>指数非增。</b>设 $N=p_1^{\alpha_1}\cdots p_t^{\alpha_t}$，其中 $p_1\lt \cdots\lt p_t$。若存在 $i\lt j$ 使 $\alpha_i\lt \alpha_j$，交换这两个指数得到 $N'$。交换后约数个数不变，但</p>
+$$N'=N\cdot\frac{p_i^{\alpha_j}p_j^{\alpha_i}}{p_i^{\alpha_i}p_j^{\alpha_j}}=N\cdot\left(\frac{p_i}{p_j}\right)^{\alpha_j-\alpha_i}\lt N,$$
+<p>因为 $p_i\lt p_j$ 且 $\alpha_j-\alpha_i\gt 0$。这与 $N$ 是“约数个数相同的最小数”矛盾，所以必须有 $\alpha_1\ge\alpha_2\ge\cdots\ge\alpha_t$。</p>
+<p><b>只需考虑前若干个小素数。</b>对固定的指数集合，把质因子换成更小的质因子会让整个数变小，而约数个数不变。因此，约数个数固定的最小数一定使用从 2 开始的前 $t$ 个素数。前 10 个素数的乘积</p>
+$$2\cdot3\cdot5\cdot7\cdot11\cdot13\cdot17\cdot19\cdot23\cdot29=6469693230\gt 2\times10^9,$$
+<p>所以 $t\le9$，搜索时考虑前 10 个素数已经足够，不会漏掉答案。</p>
+</div>
+<p>于是可以写一个 DFS，参数是当前乘出来的数、当前约数个数、枚举到第几个素数、这个素数最多能取多少次方；每到一个状态就更新最优答案，然后继续往更大的指数或更多的质因子上扩展。</p>
+
+<h3>习题：洛谷 P1835 素数密度 <span class="pg">（讲义第 36–37 页）</span></h3>
+
+<p>题目给出区间 [<i>l</i>, <i>r</i>]，要统计区间内有几个素数，而 <i>r</i> 可以到  $2^{31}$  附近，显然开不下这么大的数组。但是区间长度 <i>r</i>  -  <i>l</i> 最多只有  $10^{6}$ ，这就是突破口。</p>
+
+<p>做法是“偏移数组 + 区间筛”：开一个长度  $10^{6}$  的布尔数组 <code>vis[i]</code> 表示区间里第 <i>i</i> 个数（也就是 <i>l</i> + <i>i</i>）是不是合数。先用普通筛法求出  $\sqrt{r}$  以内的所有素数，然后对每个这样的素数 <i>p</i>，把区间内 <i>p</i> 的倍数全部标记成合数，起点取 max( $p^{2}$ ,  $\lceil l/p\rceil$   $\times$  <i>p</i>)，也就是“至少是  $p^{2}$ ，并且不小于 <i>l</i>”。最后统计没被标记的个数，注意要把 1 和小于 2 的情况排除掉。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设区间是 $[l,r]$，$p$ 是筛出来的素数，且 $p\le\sqrt r$。</p>
+<p><b>区间内的合数一定会被标记。</b>设 $x\in[l,r]$ 是合数，取它的最小质因子 $p$。因为 $x$ 是合数，$x=pm$ 且 $m\ge p$，所以 $p\le\sqrt x\le\sqrt r$，$p$ 一定在素数表里；同时 $x\ge p^2$，并且 $x$ 是 $p$ 的倍数。标记的起点取 $\max(p^2,\lceil l/p\rceil p)$，步长为 $p$，一定会经过 $x$，所以 $x$ 被标记。</p>
+<p><b>区间内的素数不会被误标。</b>若素数 $x\in[l,r]$ 被某个 $p$ 标记，则 $p\mid x$ 且 $p\lt x$，这与 $x$ 是素数矛盾。所以素数不会被标记。</p>
+<p>最后把 1 和小于 2 的数单独排除，剩下的未标记数就正好是区间内的素数。</p>
+</div>
+
+<h3>习题：洛谷 P2398 GCD SUM <span class="pg">（讲义第 38–39 页）</span></h3>
+
+<p>题目要求计算    $\sum_{i=1}^{n}$     $\sum_{j=1}^{n}$  gcd(<i>i</i>, <i>j</i>)，也就是 1 到 <i>n</i> 两两配对的最大公约数之和，<i>n</i> 最大到  $10^{5}$  级别，直接两层循环加 <code>gcd</code> 是 O( $n^{2}$  log <i>n</i>)，过不了。</p>
+
+<p>突破口是 2.4.2 节的性质五：  $\sum_{d | n}$   $\varphi$ (<i>d</i>) = <i>n</i>。把这里的 <i>n</i> 换成 gcd(<i>i</i>, <i>j</i>)，就有 gcd(<i>i</i>, <i>j</i>) =   $\sum_{d | gcd(i, j)}$   $\varphi$ (<i>d</i>)，也就是说每个 gcd 都可以展开成若干个  $\varphi$  的和。</p>
+
+<p>把这个式子代回原来的双层求和，再把求和顺序交换：先枚举 <i>d</i>，再看有多少对 (<i>i</i>, <i>j</i>) 满足 <i>d</i> 同时整除 <i>i</i> 和 <i>j</i>。1 到 <i>n</i> 中是 <i>d</i> 的倍数的数一共有  $\lfloor n/d\rfloor$  个，所以这样的数对有   $\lfloor n/d\rfloor^{2}$  个，于是</p>
+
+$$\sum_{i=1}^{n}\sum_{j=1}^{n}\gcd(i,j)=\sum_{d=1}^{n}\varphi(d)\left\lfloor\frac nd\right\rfloor^2$$
+
+<div class="pf"><div class="lb">证明</div>
+<p>由 2.4.2 节性质五，对任意正整数 <i>m</i> 有 $m=\sum_{d\mid m}\varphi(d)$。取 $m=\gcd(i,j)$，得</p>
+$$\gcd(i,j)=\sum_{d\mid\gcd(i,j)}\varphi(d).$$
+<p>代入原式并交换求和顺序（都是有限和，可以交换）：</p>
+$$\sum_{i=1}^{n}\sum_{j=1}^{n}\gcd(i,j)=\sum_{d=1}^{n}\varphi(d)\sum_{i=1}^{n}\sum_{j=1}^{n}[d\mid i][d\mid j].$$
+<p>内层中，$1\le i\le n$ 且 $d\mid i$ 的 <i>i</i> 有 $\lfloor n/d\rfloor$ 个；<i>j</i> 同理也有 $\lfloor n/d\rfloor$ 个。两者独立，所以内层等于 $\lfloor n/d\rfloor^2$，即</p>
+$$\sum_{i=1}^{n}\sum_{j=1}^{n}\gcd(i,j)=\sum_{d=1}^{n}\varphi(d)\left\lfloor\frac nd\right\rfloor^2.$$
+</div>
+<p>以 <i>n</i> = 2 验算： $\varphi$ (1)  $\times$   $2^{2}$  +  $\varphi$ (2)  $\times$   $1^{2}$  = 1  $\times$  4 + 1  $\times$  1 = 5，而 gcd(1,1) + gcd(1,2) + gcd(2,1) + gcd(2,2) = 1 + 1 + 1 + 2 = 5，一致。复杂度从 O( $n^{2}$ ) 降到 O(<i>n</i>)，实现上先用线性筛把 1 到 <i>n</i> 的  $\varphi$  全部求出来，再扫一遍累加即可。</p>
+
+</section>
+<section id="ch3">
+<h2>三、最大公约数与欧几里得算法</h2>
+
+<h3>3.1 最大公约数 <span class="pg">（讲义第 41 页）</span></h3>
+
+<p>两个整数 <i>a</i> 和 <i>b</i> 的最大公约数，就是所有同时能整除 <i>a</i> 和 <i>b</i> 的数里最大的那一个，记作 gcd(<i>a</i>, <i>b</i>)。如果两个数的最大公约数是 1，就说它们互质。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>12 的约数是 1、2、3、4、6、12，18 的约数是 1、2、3、6、9、18，公共的约数是 1、2、3、6，所以 gcd(12, 18) = 6。</p>
+</div></div>
+
+<p>如果直接按定义求，就要把两个数的约数全部枚举出来，复杂度很高。欧几里得算法（也叫辗转相除法）用一条恒等式把它变成了几乎瞬时的操作。</p>
+
+<h3>3.2 辗转相除法 <span class="pg">（讲义第 42–44 页）</span></h3>
+
+<div class="blk"><div class="hd">定理</div><div class="bd">
+<p>对任意整数 <i>a</i> 和 <i>b</i>（<i>b</i>  $\ne$  0），都有 gcd(<i>a</i>, <i>b</i>) = gcd(<i>b</i>, <i>a</i> mod <i>b</i>)。</p>
+</div></div>
+
+<p>证明的思路是把 <i>a</i> 写成 <i>a</i> = <i>q</i>  $\times$  <i>b</i> + <i>r</i>，其中 <i>r</i> = <i>a</i> mod <i>b</i>。若某个数 <i>d</i> 同时整除 <i>a</i> 和 <i>b</i>，那么它也整除 <i>r</i> = <i>a</i>  -  <i>q</i>  $\times$  <i>b</i>；反过来，若 <i>d</i> 同时整除 <i>b</i> 和 <i>r</i>，那么它也整除 <i>a</i> = <i>q</i>  $\times$  <i>b</i> + <i>r</i>。也就是说 (<i>a</i>, <i>b</i>) 的公约数集合和 (<i>b</i>, <i>r</i>) 的公约数集合完全一样，两个集合相同，最大值当然也相同，所以两边的最大公约数相等。</p>
+
+<p>用这条等式就可以一路把问题缩小：gcd(48, 18) = gcd(18, 12) = gcd(12, 6) = gcd(6, 0)。最后为什么会停在 gcd(<i>a</i>, 0)？因为任何整数都和 0 有公约数，其中最大的就是 <i>a</i> 本身，所以 gcd(<i>a</i>, 0) = <i>a</i>，这就是递归的边界。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）公约数集合不变。</b>对任意整数 $q$，记 $S(a,b)$ 为同时整除 $a$ 和 $b$ 的整数集合。若 $d\in S(a,b)$，则 $d\mid a$ 且 $d\mid b$，由整除性质三得 $d\mid (a-qb)$，所以 $d\in S(b,a-qb)$。</p>
+<p>反过来，若 $d\in S(b,a-qb)$，则 $d\mid b$ 且 $d\mid(a-qb)$；由 $a=(a-qb)+qb$ 与整除性质三得 $d\mid a$，所以 $d\in S(a,b)$。两个方向合起来，$S(a,b)=S(b,a-qb)$。</p>
+<p><b>（二）递归式。</b>取 $q=\lfloor a/b\rfloor$，则 $a-qb=a\bmod b$，于是两组公约数集合相同。最大公约数是这个集合里的最大元素，集合相同，最大值当然相同：</p>
+$$\gcd(a,b)=\gcd(b,\,a\bmod b)$$
+<p><b>（三）终止性与边界。</b>$0\le a\bmod b&lt;b$，所以二元组 $(a,b)\mapsto(b,a\bmod b)$ 的第二个分量严格变小，最终必然出现 $b=0$。此时 $S(a,0)$ 就是 $a$ 的全部约数，最大的是 $|a|$，即 $\gcd(a,0)=|a|$。算法终止时返回的正是这个值，且每一步都与上一步等价，所以返回值就是原来的 gcd。</p>
+<p><b>（四）复杂度。</b>设当前两个数是 $a\ge b&gt;0$。若 $b\le a/2$，下一步的两个数是 $(b,\,a\bmod b)$，最大元已经不超过 $a/2$；若 $b&gt;a/2$，则 $a\bmod b=a-b&lt;a/2$，再下一步的最大元也不超过 $a/2$。所以每两步最大元至少减半，总步数是 $O(\log\min(a,b))$。</p>
+</div>
+
+<div class="tw"><table>
+<thead><tr><th>步骤</th><th><i>a</i></th><th><i>b</i></th><th><i>a</i> mod <i>b</i></th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>48</td><td>18</td><td>12</td><td>换成 gcd(18, 12)</td></tr>
+<tr><td>2</td><td>18</td><td>12</td><td>6</td><td>换成 gcd(12, 6)</td></tr>
+<tr><td>3</td><td>12</td><td>6</td><td>0</td><td>换成 gcd(6, 0)</td></tr>
+<tr><td>4</td><td>6</td><td>0</td><td>—</td><td><i>b</i> = 0，返回 <i>a</i> = 6</td></tr>
+</tbody>
+</table></div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long gcd(long long a, long long b) { // 辗转相除法求最大公约数
+    if (b == 0) return a;         // 边界：gcd(a, 0) 就是 a
+    return gcd(b, a % b);         // 换成 (b, a mod b)，两边的公约数集合相同
+}
+
+long long lcm(long long a, long long b) { // 求最小公倍数
+    return a / gcd(a, b) * b;     // 先除后乘，避免 a * b 先溢出
+}
+
+int main() {
+    long long a, b;               // 两个待求的数
+    cin &gt;&gt; a &gt;&gt; b;                // 读入 a 和 b
+    cout &lt;&lt; gcd(a, b) &lt;&lt; " " &lt;&lt; lcm(a, b) &lt;&lt; endl; // 输出 gcd 和 lcm
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">12 18</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">6 36</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log min(a,b))，a、b 是两个数</div>
+</div>
+
+
+
+
+
+<p>复杂度是 O(log min(<i>a</i>, <i>b</i>))，因为每两步之后较小的那个数至少会减半，<i>a</i>、<i>b</i> 在  $10^{9}$  范围内几十步就能算完。另有一条常用结论 gcd(<i>a</i>, <i>b</i>)  $\times$  lcm(<i>a</i>, <i>b</i>) = <i>a</i>  $\times$  <i>b</i>，它把最大公约数和最小公倍数联系在了一起。</p>
+
+<h3>3.3 最小公倍数 <span class="pg">（讲义第 45 页）</span></h3>
+
+<p>最小公倍数 lcm(<i>a</i>, <i>b</i>) 是所有同时是 <i>a</i> 和 <i>b</i> 的倍数的数里最小的那一个。利用上面的乘积恒等式，可以把它表示成 lcm(<i>a</i>, <i>b</i>) = <i>a</i>  $\times$  <i>b</i> / gcd(<i>a</i>, <i>b</i>)，这样求最小公倍数就变成了求最大公约数。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设 $a=\prod_p p^{\alpha_p}$、$b=\prod_p p^{\beta_p}$，其中 $p$ 取遍所有素数，没出现的指数记为 0（这是唯一的写法）。</p>
+<p><b>（一）最大公约数。</b>$d$ 同时整除 $a$ 和 $b$，当且仅当 $d=\prod_p p^{\gamma_p}$ 且对每个 $p$ 有 $\gamma_p\le\alpha_p$、$\gamma_p\le\beta_p$，即 $\gamma_p\le\min(\alpha_p,\beta_p)$。要让 $d$ 最大，每个指数都应取到上限，所以</p>
+$$\gcd(a,b)=\prod_p p^{\min(\alpha_p,\beta_p)}$$
+<p><b>（二）最小公倍数。</b>$M$ 同时是 $a$、$b$ 的倍数，当且仅当对每个 $p$ 有 $p^{\alpha_p}\mid M$ 且 $p^{\beta_p}\mid M$，即 $M$ 含 $p$ 的指数不少于 $\max(\alpha_p,\beta_p)$。要让 $M$ 最小，每个指数都取到下限，所以</p>
+$$\operatorname{lcm}(a,b)=\prod_p p^{\max(\alpha_p,\beta_p)}$$
+<p><b>（三）乘积公式。</b>把两个式子的指数相加：</p>
+$$\gcd(a,b)\cdot\operatorname{lcm}(a,b)=\prod_p p^{\min+\max}=\prod_p p^{\alpha_p+\beta_p}=a\cdot b$$
+<p>最后一个等号用了 $\min(\alpha,\beta)+\max(\alpha,\beta)=\alpha+\beta$。两边同除 $\gcd$ 就得到 $\operatorname{lcm}(a,b)=\frac{ab}{\gcd(a,b)}$；代码里先算 $a/g$ 再乘 $b$，中间结果正是 lcm 本身，不会溢出。</p>
+</div>
+
+<p>上面 3.2 的完整程序里已经包含 <code>lcm</code> 函数，写法就是先除以 <code>gcd</code> 再乘 <code>b</code>，这样中间结果不会溢出。</p>
+
+<p>乘法顺序很关键：如果写成 <code>a * b / gcd(a, b)</code>，<i>a</i> 和 <i>b</i> 都在  $10^{9}$  附近时 <i>a</i>  $\times$  <i>b</i> 会先溢出，得到的结果就是错的。先除以 gcd 再做乘法，中间结果最多就是答案本身，不会溢出。</p>
+
+<h3>习题：洛谷 P1888 三角函数 <span class="pg">（讲义第 46–47 页）</span></h3>
+
+<p>题目给出直角三角形的三条边，要求输出较小锐角的正弦值，并且要约分成最简分数。正弦等于对边比斜边，在三条边里，较小的锐角对应的对边一定是最短边，斜边一定是最长边，所以这个正弦值就是“最短边 / 最长边”。</p>
+
+<p>做法很简单：读入三个数之后先排序，再对最短边和最长边求最大公约数，两边同时除以它，就得到了既约分数。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 sort、gcd 等组件
+using namespace std;              // 展开 std 名字空间
+
+int gcd(int a, int b) {           // 辗转相除法求最大公约数
+    return b == 0 ? a : gcd(b, a % b); // b 为 0 时返回 a，否则继续递归
+}
+
+int main() {
+    int a[3];                     // 存直角三角形的三条边
+    cin &gt;&gt; a[0] &gt;&gt; a[1] &gt;&gt; a[2];  // 读入三条边
+    sort(a, a + 3);               // 排序后 a[0] 最短、a[2] 最长
+    int g = gcd(a[0], a[2]);      // 最短边和最长边的最大公约数
+    cout &lt;&lt; a[0] / g &lt;&lt; "/" &lt;&lt; a[2] / g &lt;&lt; endl; // 约分后输出正弦值
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 5 4</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">3/5</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(1)，只处理三个数</div>
+</div>
+
+<p>样例 3 5 4 排序后是 3 4 5，最短边 3、最长边 5，gcd(3, 5) = 1，所以输出 3/5。</p>
+
+<h3>习题：洛谷 P5436 最大公约数与最小公倍数 <span class="pg">（讲义第 48–49 页）</span></h3>
+
+<p>题目有 <i>T</i> 组数据，每组给出一个 <i>n</i>，要在 1 到 <i>n</i> 之间挑两个数（可以相同），使它们的最小公倍数尽量大，输出这个最大值。先看 $n\ge2$ 的情况。由 lcm(<i>a</i>, <i>b</i>) = <i>a</i>  $\times$  <i>b</i> / gcd(<i>a</i>, <i>b</i>) 可知，lcm 一定不超过 <i>a</i>  $\times$  <i>b</i>。如果两个数相同，lcm 不超过 <i>n</i>，而 <i>n</i>  $\le$  <i>n</i>  $\times$  (<i>n</i>  -  1)，所以也不超过 <i>n</i>  $\times$  (<i>n</i>  -  1)；如果两个数不同，乘积最大是 <i>n</i>  $\times$  (<i>n</i>  -  1)，lcm 更不会超过它。因此 $n\ge2$ 时，无论哪种情况，lcm 都不会超过 <i>n</i>  $\times$  (<i>n</i>  -  1)；而 <i>n</i> 和 <i>n</i>  -  1 是相邻的整数，一定互质，gcd 等于 1，所以取这两个数时 lcm 恰好就是 <i>n</i>  $\times$  (<i>n</i>  -  1)，这个上界是能取到的。样例 <i>n</i> = 3 时答案就是 3  $\times$  2 = 6，正好是 lcm(2, 3)。</p>
+
+<p>唯一要特判的是 <i>n</i> = 1，这时只有一个数可挑，答案就是 1。数据范围是 <i>T</i>  $\le$  100、<i>n</i>  $\le$   $10^{9}$ ，结果可能到  $10^{18}$ ，所以乘积要用 <code>long long</code> 来存。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int T;                        // 数据组数
+    cin &gt;&gt; T;                     // 读入组数
+    while (T--) {                 // 逐组处理
+        long long n;              // 每组给出的 n
+        cin &gt;&gt; n;                 // 读入 n
+        if (n == 1)               // n = 1 时只能选 1 和 1
+            cout &lt;&lt; 1 &lt;&lt; endl;    // 答案是 1
+        else                      // n &gt;= 2 时选 n 和 n - 1
+            cout &lt;&lt; n * (n - 1) &lt;&lt; endl; // 两个数互质，lcm 就是乘积
+    }
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">1
+3</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">6</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(T)，T 是数据组数</div>
+</div>
+
+</section>
+
+<section id="ch4">
+<h2>四、扩展欧几里得算法</h2>
+
+<h3>4.1 问题与裴蜀定理 <span class="pg">（讲义第 51 页）</span></h3>
+
+<p>扩展欧几里得算法（exgcd）解决的是这样一个问题：给定 <i>a</i> 和 <i>b</i>，求出一组整数解 (<i>x</i>, <i>y</i>)，使得 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = gcd(<i>a</i>, <i>b</i>)。普通 gcd 只告诉你最大公约数是多少，exgcd 还会顺便告诉你“怎么用 <i>a</i> 和 <i>b</i> 凑出这个数”。</p>
+
+<div class="blk"><div class="hd">裴蜀等式</div><div class="bd">
+<p>对任意整数 <i>a</i>、<i>b</i>，存在整数 <i>x</i>、<i>y</i> 使得 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = gcd(<i>a</i>, <i>b</i>)。更一般地，方程 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = <i>c</i> 有整数解，当且仅当 gcd(<i>a</i>, <i>b</i>) 能整除 <i>c</i>。</p>
+</div></div>
+
+<p>这条定理说明 <i>a</i> 和 <i>b</i> 能凑出来的数，恰好就是 gcd(<i>a</i>, <i>b</i>) 的所有倍数，中间没有别的数。它也顺便回答了“同余方程什么时候有解”这个问题，因为 <i>a</i>  $\times$  <i>x</i>  $\equiv$  <i>c</i> (mod <i>b</i>) 等价于存在 <i>y</i> 使 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = <i>c</i>。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>记 $d=\gcd(a,b)$。</p>
+<p><b>（一）存在性：$ax+by=d$ 一定有整数解。</b>对 $a$、$b$ 做辗转相除，得余数序列 $r_0=a$、$r_1=b$、$r_i=r_{i-2}-q_i r_{i-1}$。每个余数都是 $a$、$b$ 的整系数组合（对 $i$ 归纳：$r_0$、$r_1$ 显然，之后两个整系数组合的差仍是整系数组合）。由 3.2 节，最后一个非零余数就是 $d$，所以 $d=ax+by$ 对某组整数 $(x,y)$ 成立。</p>
+<p><b>（二）必要条件：若 $ax+by=c$ 有解，则 $d\mid c$。</b>因为 $d\mid a$、$d\mid b$，由整除性质三得 $d\mid(ax+by)=c$。</p>
+<p><b>（三）充分条件：若 $d\mid c$，则方程有解。</b>写 $c=kd$，把（一）的解整体乘 $k$：$a(kx)+b(ky)=kd=c$，所以 $(kx,ky)$ 就是一组解。</p>
+<p><b>（四）整系数组合恰好是 d 的倍数。</b>由（一）知每个 $d$ 的倍数都能凑出来；由（二）知凑出来的数必是 $d$ 的倍数。所以 $\{ax+by:x,y\in\mathbb{Z}\}=d\mathbb{Z}$。这也是“同余方程 $ax\equiv c\pmod b$ 有解当且仅当 $\gcd(a,b)\mid c$”的根据：同余式等价于存在 $y$ 使 $ax+by=c$。</p>
+</div>
+
+<h3>4.2 从 gcd 到 exgcd 的推导 <span class="pg">（讲义第 52 页）</span></h3>
+
+<p>递归的结构和普通 gcd 一模一样，只是要多带回一组解。假设已经递归求出 <i>b</i>  $\times$   $x_{1}$  + (<i>a</i> mod <i>b</i>)  $\times$   $y_{1}$  = <i>d</i>，其中 <i>d</i> = gcd(<i>a</i>, <i>b</i>) = gcd(<i>b</i>, <i>a</i> mod <i>b</i>)。把 <i>a</i> mod <i>b</i> = <i>a</i>  -   $\lfloor a/b\rfloor$   $\times$  <i>b</i> 代进去，得到</p>
+
+$$b x_1+\left(a-\left\lfloor\frac ab\right\rfloor b\right)y_1=a y_1+b\left(x_1-\left\lfloor\frac ab\right\rfloor y_1\right)=d$$
+
+<p>把它和 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = <i>d</i> 对照，就知道这一层的解是 <i>x</i> =  $y_{1}$ ，<i>y</i> =  $x_{1}$   -   $\lfloor a/b\rfloor$   $\times$   $y_{1}$ 。也就是说，递归得到下层的一组解之后，只要做一次交换和一次减法，就能换算成本层的解。</p>
+
+<p>递归的边界是 <i>b</i> = 0：这时方程变成 <i>a</i>  $\times$  <i>x</i> + 0  $\times$  <i>y</i> = <i>a</i>，取 <i>x</i> = 1、<i>y</i> = 0 就满足，同时返回 <i>d</i> = <i>a</i>。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>对递归深度归纳，证明每次调用返回的 $(x,y,d)$ 都满足 $ax+by=d=\gcd(a,b)$。</p>
+<p><b>（一）边界 b = 0。</b>代码返回 $x=1$、$y=0$、$d=a$，而 $a\cdot1+0\cdot0=a=\gcd(a,0)$，成立。</p>
+<p><b>（二）归纳步。</b>设 $b\ne0$，记 $r=a\bmod b$、$q=\lfloor a/b\rfloor$，并假设递归调用 $\operatorname{exgcd}(b,r,x_1,y_1)$ 返回的 $x_1,y_1$ 满足 $bx_1+ry_1=d$。代码在这一层执行 $x=y_1$、$y=x_1-qy_1$，代入计算：</p>
+$$ax+by=ay_1+b(x_1-qy_1)=bx_1+(a-qb)y_1=bx_1+ry_1=d$$
+<p>其中用了 $a-qb=a\bmod b=r$，以及 3.2 节的 $\gcd(a,b)=\gcd(b,r)=d$。所以这一层也返回了正确的解与 gcd。</p>
+<p><b>（三）终止性。</b>递归的形态与普通 gcd 完全相同（每层第二参数变成 $a\bmod b&lt;b$），最终一定到达 $b=0$，不会无限递归。</p>
+<p>实现上要注意：$x$、$y$ 以引用传入，递归返回时它们已经变成了下层的解 $x_1,y_1$，所以代码先用 $x_1$、$y_1$ 保存下层的解，再写 $x=y_1$、$y=x_1-(a/b)y_1$，顺序写反就会算错。</p>
+</div>
+
+<h3>4.3 代码实现与手算过程 <span class="pg">（讲义第 53 页）</span></h3>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long exgcd(long long a, long long b, long long &amp;x, long long &amp;y) { // 求 ax + by = gcd(a,b)
+    if (b == 0) {                 // 递归边界：b = 0 时
+        x = 1;                    // 取 x = 1
+        y = 0;                    // 取 y = 0
+        return a;                 // 此时 a * 1 + 0 * 0 = a
+    }
+    long long x1, y1;             // 保存下一层递归解出的系数
+    long long g = exgcd(b, a % b, x1, y1); // 先解 b * x1 + (a mod b) * y1 = g
+    x = y1;                       // 由推导，当前层的 x 等于下一层的 y1
+    y = x1 - (a / b) * y1;        // 当前层的 y 等于 x1 减去 floor(a/b) * y1
+    return g;                     // 返回最大公约数
+}
+
+int main() {
+    long long a, b, x, y;         // 输入两个数和两个解
+    cin &gt;&gt; a &gt;&gt; b;                // 读入 a 和 b
+    long long g = exgcd(a, b, x, y); // 解出一组 (x, y)
+    cout &lt;&lt; g &lt;&lt; " " &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; endl; // 输出 gcd 和这组解
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">1 -3 1</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log min(a,b))，a、b 是两个数</div>
+</div>
+
+<p>以 exgcd(3, 10) 为例走一遍，这是讲义里求 3 在模 10 意义下的逆元时用的那组数据：</p>
+
+<div class="tw"><table>
+<thead><tr><th>步骤</th><th>当前调用</th><th>返回后的 <i>x</i></th><th>返回后的 <i>y</i></th><th>验证</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>exgcd(3, 10)</td><td>—</td><td>—</td><td>先往下递归</td></tr>
+<tr><td>2</td><td>exgcd(10, 3)</td><td>—</td><td>—</td><td>先往下递归</td></tr>
+<tr><td>3</td><td>exgcd(3, 1)</td><td>—</td><td>—</td><td>先往下递归</td></tr>
+<tr><td>4</td><td>exgcd(1, 0)</td><td>1</td><td>0</td><td><i>b</i> = 0，边界，返回 <i>d</i> = 1</td></tr>
+<tr><td>5</td><td>回到 (3, 1)</td><td>0</td><td>1</td><td>3  $\times$  0 + 1  $\times$  1 = 1</td></tr>
+<tr><td>6</td><td>回到 (10, 3)</td><td>1</td><td> - 3</td><td>10  $\times$  1 + 3  $\times$  ( - 3) = 1</td></tr>
+<tr><td>7</td><td>回到 (3, 10)</td><td> - 3</td><td>1</td><td>3  $\times$  ( - 3) + 10  $\times$  1 = 1</td></tr>
+</tbody>
+</table></div>
+
+<p>最后得到 3  $\times$  ( - 3) + 10  $\times$  1 = 1，所以 <i>x</i> =  - 3。把  - 3 调整到 0 到 9 之间就是 7，验证 3  $\times$  7 = 21 = 2  $\times$  10 + 1，确实模 10 等于 1，所以 3 的逆元是 7。这组数据在第五章还会再出现一次。</p>
+
+<h3>4.4 通解 <span class="pg">（讲义第 54 页）</span></h3>
+
+<p>exgcd 只给出了一组特解，但实际题目经常需要所有解，或者需要最小的正整数解。设求出的特解是 ( $x_{0}$ ,  $y_{0}$ )，<i>d</i> = gcd(<i>a</i>, <i>b</i>)，那么所有整数解都可以写成</p>
+
+$$x=x_0+k\frac bd,\qquad y=y_0-k\frac ad,\qquad k\in\mathbb Z$$
+
+<p>为什么加的是 <i>b</i>/<i>d</i> 而不是 <i>b</i>？因为 <i>a</i>  $\times$  (<i>x</i> +  $\Delta$ <i>x</i>) + <i>b</i>  $\times$  (<i>y</i> +  $\Delta$ <i>y</i>) 要保持不变，必须有 <i>a</i>  $\times$   $\Delta$ <i>x</i> + <i>b</i>  $\times$   $\Delta$ <i>y</i> = 0，最小的正整数解就是  $\Delta$ <i>x</i> = <i>b</i>/<i>d</i>、 $\Delta$ <i>y</i> =  - <i>a</i>/<i>d</i>。求最小正整数解时，把  $x_{0}$  对 <i>b</i>/<i>d</i> 取模调整到正数范围即可。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设 $(x_0,y_0)$ 是 $ax+by=c$ 的一组解，$(x,y)$ 是任意一组解。两式相减：</p>
+$$a(x-x_0)+b(y-y_0)=0\iff a(x-x_0)=-b(y-y_0)$$
+<p>记 $d=\gcd(a,b)$、$a'=a/d$、$b'=b/d$，则 $\gcd(a',b')=1$。两边同除 $d$ 得 $a'(x-x_0)=-b'(y-y_0)$。于是 $b'\mid a'(x-x_0)$，而 $\gcd(b',a')=1$，由 1.4 节末尾的消去律得</p>
+$$b'\mid(x-x_0)\ \Longrightarrow\ x=x_0+k\,b'$$
+<p>代回 $a'(x-x_0)=-b'(y-y_0)$，两边约去 $b'$ 得 $a'k=-(y-y_0)$，即 $y=y_0-k\,a'$。</p>
+<p>反过来，对任意整数 $k$，把 $x=x_0+kb'$、$y=y_0-ka'$ 代回原方程，多出来的部分是 $a k b'-b k a'=k(ab'-ba')=0$，所以它确实也是解。因此这组式子给出了全部整数解。</p>
+<p>要求最小正整数解时，只要把 $x_0$ 换成 $x_0\bmod b'$ 再调整到正数区间，同样的 $k$ 对应唯一的答案。</p>
+</div>
+
+<h3>4.5 应用场景 <span class="pg">（讲义第 55 页）</span></h3>
+
+<ul>
+<li>解一次同余方程 <i>a</i>  $\times$  <i>x</i>  $\equiv$  <i>c</i> (mod <i>b</i>)：把它改写成 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = <i>c</i> 再用 exgcd，判定条件是 gcd(<i>a</i>, <i>b</i>) 整除 <i>c</i>。</li>
+<li>求乘法逆元：<i>a</i>  $\times$  <i>x</i>  $\equiv$  1 (mod <i>p</i>) 就是 <i>a</i>  $\times$  <i>x</i> + <i>p</i>  $\times$  <i>y</i> = 1，解出的 <i>x</i> 就是逆元，这是第五章的第一种求法。</li>
+<li>解二元一次不定方程 <i>a</i>  $\times$  <i>x</i> + <i>b</i>  $\times$  <i>y</i> = <i>c</i>：先用 exgcd 解出等于 gcd 的那一组，再整体乘 <i>c</i>/gcd(<i>a</i>, <i>b</i>) 就得到一组特解，最后套通解公式。</li>
+</ul>
+
+<div class="warn"><div class="hd">注意</div><div class="bd">
+<p>exgcd 的返回值和系数都可能很大，实现时建议把 <i>a</i>、<i>b</i>、<i>x</i>、<i>y</i> 都用 <code>long long</code>，避免中途乘法溢出。另外传入的 <i>a</i>、<i>b</i> 为负数时取模的结果可能为负，需要先取绝对值或者做一次调整。</p>
+</div></div>
+
+<h3>习题：洛谷 P1082 同余方程 <span class="pg">（讲义第 56–57 页）</span></h3>
+
+<p>题目给 <i>a</i> 和 <i>p</i>，要求 <i>a</i>  $\times$  <i>x</i>  $\equiv$  1 (mod <i>p</i>) 的最小正整数解，样例 3 10 对应答案 7，正是 4.3 节手算过的那组数据。做法是直接调用 exgcd(3, 10)，得到 <i>x</i> =  - 3，再用 (<i>x</i> % <i>p</i> + <i>p</i>) % <i>p</i> 调整到 0 到 <i>p</i>  -  1 之间，得到 7。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long exgcd(long long a, long long b, long long &amp;x, long long &amp;y) { // 扩展欧几里得
+    if (b == 0) {                 // 递归边界
+        x = 1;                    // 特解 x = 1
+        y = 0;                    // 特解 y = 0
+        return a;                 // 返回 gcd
+    }
+    long long x1, y1;             // 下一层的解
+    long long g = exgcd(b, a % b, x1, y1); // 递归求解
+    x = y1;                       // 当前层 x 的递推
+    y = x1 - (a / b) * y1;        // 当前层 y 的递推
+    return g;                     // 返回 gcd
+}
+
+int main() {
+    long long a, p, x, y;         // 要求 a * x == 1 (mod p)
+    cin &gt;&gt; a &gt;&gt; p;                // 读入 a 和 p，题目保证 gcd(a,p) = 1
+    exgcd(a, p, x, y);            // 解 a * x + p * y = 1
+    x = (x % p + p) % p;          // 把 x 调整到 0 到 p - 1 之间
+    cout &lt;&lt; x &lt;&lt; endl;            // 输出最小正整数解
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">7</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log p)，p 是模数</div>
+</div>
+
+<h3>习题：洛谷 P1516 青蛙的约会 <span class="pg">（讲义第 58–59 页）</span></h3>
+
+<p>两只青蛙在长度为 <i>L</i> 的环形跑道上，起点分别是 <i>x</i> 和 <i>y</i>，每单位时间分别跳 <i>m</i> 和 <i>n</i> 米，问最少几单位时间后它们在同一位置。设经过 <i>t</i> 时间后相遇，相遇意味着两者走过的距离之差是跑道长度的整数倍：</p>
+
+$$(m-n)t\equiv y-x\pmod L$$
+
+<p>这就是一个标准的一次同余方程 <i>A</i>  $\times$  <i>t</i>  $\equiv$  <i>C</i> (mod <i>L</i>)，其中 <i>A</i> = <i>m</i>  -  <i>n</i>、<i>C</i> = <i>y</i>  -  <i>x</i>。把它改成 <i>A</i>  $\times$  <i>t</i> + <i>L</i>  $\times$  <i>k</i> = <i>C</i>，先用 exgcd 求出 <i>A</i>  $\times$  <i>t</i> + <i>L</i>  $\times$  <i>k</i> = gcd 的一组解，两边乘上 <i>C</i>/gcd，再按 4.4 节的通解求最小正整数解。若 gcd(<i>A</i>, <i>L</i>) 不能整除 <i>C</i>，就说明永远追不上，输出 Impossible。</p>
+
+<p>样例 1 2 3 4 5 的答案是 4：两只青蛙的起始差是 1，速度差是  - 1，5 是跑道长度，代入后解出 <i>t</i> 的最小正整数解正好是 4。要注意 <i>m</i>  -  <i>n</i> 和 <i>y</i>  -  <i>x</i> 都可能是负数，所以所有量都要用 <code>long long</code>，并且算完之后要调整正负。</p>
+
+</section>
+
+<section id="ch5">
+<h2>五、逆元</h2>
+
+<h3>5.1 逆元的定义 <span class="pg">（讲义第 61 页）</span></h3>
+
+<p>在模 <i>p</i> 的意义下，如果整数 <i>a</i> 和 <i>x</i> 满足 <i>a</i>  $\times$  <i>x</i>  $\equiv$  1 (mod <i>p</i>)，就称 <i>x</i> 是 <i>a</i> 在模 <i>p</i> 意义下的乘法逆元，记作  $a^{-1}$ 。它扮演的角色和普通乘法里的“倒数”完全一样：除以 <i>a</i> 就等价于乘上  $a^{-1}$ 。</p>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>3  $\times$  5 = 15  $\equiv$  1 (mod 7)，所以 3 在模 7 下的逆元是 5，5 的逆元也是 3。同理 4  $\times$  2 = 8  $\equiv$  1 (mod 7)，4 的逆元是 2。</p>
+</div></div>
+
+<p>有了逆元，1.3 节里“除法不成立”的问题就有了解法：在模 <i>p</i> 下要算 <i>c</i> / <i>a</i>，不再真的去除，而是算 <i>c</i>  $\times$   $a^{-1}$  mod <i>p</i>。所以后面所有涉及除法的取模式子，比如组合数公式里的除法，都要先换成乘逆元。</p>
+
+<h3>5.2 逆元存在的条件 <span class="pg">（讲义第 62 页）</span></h3>
+
+<p><i>a</i> 在模 <i>p</i> 下有逆元，当且仅当 gcd(<i>a</i>, <i>p</i>) = 1。推导只有一行：<i>a</i>  $\times$  <i>x</i>  $\equiv$  1 (mod <i>p</i>) 等价于存在整数 <i>y</i> 使 <i>a</i>  $\times$  <i>x</i> + <i>p</i>  $\times$  <i>y</i> = 1，由裴蜀定理，这个方程有解当且仅当 gcd(<i>a</i>, <i>p</i>) 能整除 1，也就是 gcd(<i>a</i>, <i>p</i>) = 1。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）必要性。</b>若 $ax\equiv1\pmod p$，即 $p\mid(ax-1)$，则存在整数 $y$ 使 $ax+py=1$。由 4.1 节，$\gcd(a,p)$ 整除左边的每一项，所以整除 1，只能等于 1。</p>
+<p><b>（二）充分性。</b>若 $\gcd(a,p)=1$，由裴蜀定理（4.1 节）存在整数 $x,y$ 使 $ax+py=1$，即 $ax\equiv1\pmod p$，这个 $x$ 就是 $a$ 的逆元。</p>
+<p><b>（三）唯一性。</b>若 $x$、$x'$ 都满足 $ax\equiv ax'\equiv1$，则 $a(x-x')\equiv0\pmod p$，即 $p\mid a(x-x')$。由 $\gcd(a,p)=1$ 和 1.4 节的消去律，$p\mid(x-x')$，所以 $x\equiv x'\pmod p$：逆元在模 $p$ 意义下只有一个。</p>
+<p>由此也能看出为什么模数要选大素数：$p$ 是素数时，只有 $p$ 的倍数没有逆元，其余数都有；而模数若是合数，“没有逆元”的数就会多得多。</p>
+</div>
+
+<div class="warn"><div class="hd">注意</div><div class="bd">
+<p>如果 gcd(<i>a</i>, <i>p</i>) &gt; 1，逆元根本不存在，这时候代码算出来的东西是错的，所以取模运算前要先保证 <i>a</i> 和模数互质。实际题目里模数 <i>p</i> 通常取一个很大的素数，这时只要 <i>a</i> 不是 <i>p</i> 的倍数就一定有逆元，条件非常好满足，这也是为什么竞赛里到处都在用  $10^{9}$  + 7 这样的素数当模数。</p>
+</div></div>
+
+<h3>5.3.1 求法一：扩展欧几里得 <span class="pg">（讲义第 63 页）</span></h3>
+
+<p>把 <i>a</i>  $\times$  <i>x</i>  $\equiv$  1 (mod <i>p</i>) 改写成 <i>a</i>  $\times$  <i>x</i> + <i>p</i>  $\times$  <i>y</i> = 1，用 exgcd 解出的 <i>x</i> 就是逆元，最后把它调整到 0 到 <i>p</i>  -  1 之间。</p>
+
+<div class="pf"><div class="lb">证明</div>
+<p>因为 $\gcd(a,p)=1$，由 4.1 节的裴蜀定理，存在整数 $x,y$ 使 $ax+py=1$。两边对 $p$ 取模，$py$ 这一项变成 0，得到 $ax\equiv1\pmod p$，所以 $x$ 就是 <i>a</i> 在模 <i>p</i> 下的逆元。exgcd 返回的正是这样一组系数；把 $x$ 换成 $x\bmod p$ 不改变同余类，所以最后调整到 $0$ 到 $p-1$ 之间仍然正确。</p>
+</div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long exgcd(long long a, long long b, long long &amp;x, long long &amp;y) { // 扩展欧几里得
+    if (b == 0) {                 // 递归边界
+        x = 1;                    // 特解
+        y = 0;                    // 特解
+        return a;                 // 返回 gcd
+    }
+    long long x1, y1;             // 下一层的解
+    long long g = exgcd(b, a % b, x1, y1); // 递归求解
+    x = y1;                       // 当前层 x 的递推
+    y = x1 - (a / b) * y1;        // 当前层 y 的递推
+    return g;                     // 返回 gcd
+}
+
+long long inv(long long a, long long p) { // 求 a 在模 p 下的逆元
+    long long x, y;               // 接收 exgcd 解出的系数
+    exgcd(a, p, x, y);            // 解 a * x + p * y = 1
+    return (x % p + p) % p;       // 调整到 0 到 p - 1 之间
+}
+
+int main() {
+    long long a, p;               // 要求 a 在模 p 下的逆元
+    cin &gt;&gt; a &gt;&gt; p;                // 读入 a 和 p，要求 gcd(a,p) = 1
+    cout &lt;&lt; inv(a, p) &lt;&lt; endl;    // 输出逆元
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 10</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">7</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log p)，p 是模数</div>
+</div>
+
+<p>这种方法的优点是什么模数都能用，只要 gcd(<i>a</i>, <i>p</i>) = 1，不要求 <i>p</i> 是素数；缺点是常数比费马小定理稍大，而且写起来更长。</p>
+
+<h3>5.3.2 求法二：费马小定理 <span class="pg">（讲义第 64 页）</span></h3>
+
+<div class="blk"><div class="hd">费马小定理</div><div class="bd">
+<p>若 <i>p</i> 是素数，且 <i>p</i> 不整除 <i>a</i>，则  $a^{p-1}$   $\equiv$  1 (mod <i>p</i>)。</p>
+</div></div>
+
+<p>下面先证明定理，再说明怎样用它求逆元。</p>
+
+<p>把费马小定理里的素数换成一般的模数，就是欧拉定理：若 gcd(<i>a</i>, <i>n</i>) = 1，则  $a^{\varphi(n)}$   $\equiv$  1 (mod <i>n</i>)。当 <i>n</i> 是素数时  $\varphi$ (<i>n</i>) = <i>n</i>  -  1，正好退化成费马小定理。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）费马小定理。</b>设 $p\nmid a$，考察 $a,2a,3a,\dots,(p-1)a$ 这 $p-1$ 个数。</p>
+<p>它们模 $p$ 的余数两两不同：若 $ia\equiv ja\pmod p$，则 $p\mid(i-j)a$；由 $p\nmid a$ 和 1.4 节的消去律得 $p\mid(i-j)$，而 $1\le i,j\le p-1$ 使 $|i-j|&lt;p$，只能 $i=j$。所以这 $p-1$ 个余数互不相同，又都落在 $1..p-1$ 里（没有 0，因为 $p\nmid ia$），因此恰好是 $1,2,\dots,p-1$ 的一个排列。</p>
+<p>把两边所有数乘起来，利用“余数集合相同”：</p>
+$$a^{p-1}(p-1)!\equiv(p-1)!\pmod p$$
+<p>又 $\gcd((p-1)!,p)=1$（$p$ 是素数且大于其中每个因子），由消去律约去 $(p-1)!$，得 $a^{p-1}\equiv1\pmod p$。由 $p\nmid a$ 知 $a$ 在模 $p$ 下有逆元 $a^{-1}$，两边同乘它，就得到逆元公式 $a^{p-2}\equiv a^{-1}\pmod p$。</p>
+<p><b>（二）欧拉定理。</b>把 $1..n$ 中与 $n$ 互质的数记作 $r_1,\dots,r_{\varphi(n)}$。因为 $\gcd(a,n)=1$，每个 $ar_i\bmod n$ 仍与 $n$ 互质；且它们两两不同（若 $ar_i\equiv ar_j\pmod n$，由消去律得 $n\mid(r_i-r_j)$，但两者都在 $1..n$ 之间，只能相等）。所以 $\varphi(n)$ 个 $ar_i\bmod n$ 也是那 $\varphi(n)$ 个数的一个排列。</p>
+<p>两边相乘：$a^{\varphi(n)}\prod r_i\equiv\prod r_i\pmod n$。而 $\gcd(\prod r_i,n)=1$（每个 $r_i$ 都与 $n$ 互质），由消去律得</p>
+$$a^{\varphi(n)}\equiv1\pmod n$$
+<p>$n=p$ 为素数时 $\varphi(p)=p-1$，正好就是费马小定理。所以费马小定理是欧拉定理的特例，两者的证明是同一套“排列 + 相乘 + 消去”的思路。</p>
+</div>
+
+<p>证明的最后一步给出了 $a^{-1}\equiv a^{p-2}\pmod p$，所以求逆元就是算一次快速幂，复杂度 $O(\log p)$。这正是下面代码里 <code>inv</code> 函数只调用 <code>qmi(a, p - 2, p)</code> 的原因。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long qmi(long long a, long long k, long long p) { // 快速幂
+    long long res = 1 % p;        // 答案初值
+    a %= p;                       // 底数取模
+    while (k &gt; 0) {               // 逐位处理指数
+        if (k &amp; 1) res = res * a % p; // 当前位为 1，乘进答案
+        a = a * a % p;            // 底数平方
+        k &gt;&gt;= 1;                  // 指数右移
+    }
+    return res;                   // 返回 a^k mod p
+}
+
+long long inv(long long a, long long p) { // 费马小定理求逆元，p 必须是素数
+    return qmi(a, p - 2, p);      // a^(p-2) 就是 a 的逆元
+}
+
+int main() {
+    long long a, p;               // 要求 a 在模素数 p 下的逆元
+    cin &gt;&gt; a &gt;&gt; p;                // 读入 a 和素数 p
+    cout &lt;&lt; inv(a, p) &lt;&lt; endl;    // 输出逆元
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3 13</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">9</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(log p)，p 是素数模数</div>
+</div>
+
+<p>这种写法最短，也最快，但要求 <i>p</i> 必须是素数。题目里只要说“模  $10^{9}$  + 7”或者“<i>p</i> 是质数”，就可以放心用。</p>
+
+<h3>5.3.3 求法三：线性递推求 1 到 n 的逆元 <span class="pg">（讲义第 65 页）</span></h3>
+
+<p>如果要求的是 1 到 <i>n</i> 每一个数在模 <i>p</i> 下的逆元（<i>p</i> 是素数，且 <i>n</i> &lt; <i>p</i>），可以从小到大递推，做到 O(<i>n</i>)。设 <i>p</i> = <i>k</i>  $\times$  <i>i</i> + <i>r</i>，其中 <i>k</i> =  $\lfloor p/i\rfloor$ 、<i>r</i> = <i>p</i> mod <i>i</i>，两边对 <i>p</i> 取模得到 <i>k</i>  $\times$  <i>i</i> + <i>r</i>  $\equiv$  0；两边同乘  $i^{-1}$   $\times$   $r^{-1}$ ，就解出</p>
+
+$$\mathrm{inv}[i]=-\left\lfloor\frac pi\right\rfloor\cdot\mathrm{inv}[p\bmod i]\bmod p$$
+
+<p>因为 <i>p</i> mod <i>i</i> &lt; <i>i</i>，所以计算 inv[<i>i</i>] 时它右边的 inv[<i>p</i> mod <i>i</i>] 一定已经算好了，可以直接按 <i>i</i> 从小到大的顺序推。取负号时要注意负数取模，写成 <code>p - (long long)(p / i) * inv[p % i] % p</code> 就自动落在正数范围里。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>设 $1\le i&lt;p$，写带余除法 $p=ki+r$，其中 $k=\lfloor p/i\rfloor$、$r=p\bmod i$。因为 $p$ 是素数且 $i&lt;p$，所以 $i\nmid p$，即 $r\ne0$，故 $0&lt;r&lt;i$。</p>
+<p>在模 $p$ 意义下 $ki+r\equiv0$。两边同乘 $i^{-1}r^{-1}$（两者存在，因为 $i,r$ 都小于素数 $p$）：</p>
+$$k\,r^{-1}+i^{-1}\equiv0\iff i^{-1}\equiv-k\cdot r^{-1}\pmod p$$
+<p>写成取模就是 $inv[i]=\left(p-\left\lfloor\frac pi\right\rfloor\cdot inv[r]\right)\bmod p$，与代码一致。</p>
+<p><b>顺序与边界。</b>因为 $r&lt;i$，计算 $inv[i]$ 时 $inv[r]$ 已经算好（$i$ 从小到大），所以递推是合法的；边界 $inv[1]=1$ 显然成立。由归纳，从 $i=2$ 到 $n$ 每一项都正确。</p>
+<p>用 $p=13$ 验算：$inv[2]=13-6\cdot inv[1]=13-6=7$；$inv[3]=13-4\cdot inv[1]=9$；$inv[4]=13-3\cdot inv[1]=10$；$inv[5]=13-2\cdot inv[3]=13-18\equiv8\pmod{13}$，与 5.3.3 节的表一致。</p>
+</div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector 等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int n;                        // 要求 1 到 n 的逆元
+    long long p;                  // 模数，必须是素数且 n &lt; p
+    cin &gt;&gt; n &gt;&gt; p;                // 读入 n 和 p
+    vector&lt;long long&gt; inv(n + 1); // inv[i] 存 i 在模 p 下的逆元
+    inv[1] = 1;                   // 1 的逆元永远是 1
+    for (int i = 2; i &lt;= n; i++)  // 从小到大递推
+        inv[i] = (p - p / i) * inv[p % i] % p; // 按 inv[i] 的递推式计算
+    for (int i = 1; i &lt;= n; i++)  // 按顺序输出
+        cout &lt;&lt; inv[i] &lt;&lt; " ";    // 输出 i 的逆元
+    cout &lt;&lt; endl;                 // 输出换行
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">10 13</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">1 7 9 10 8 11 2 5 3 4</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是要求逆元的个数</div>
+</div>
+
+<p>以 <i>p</i> = 13 验算前几个：inv[1] = 1；inv[2] = 13  -  6  $\times$  inv[1] mod 13 = 13  -  6 = 7；inv[3] = 13  -  4  $\times$  inv[1] = 9；inv[4] = 13  -  3  $\times$  inv[1] = 10；inv[5] = 13  -  2  $\times$  inv[3] mod 13 = 13  -  18 mod 13 = 8。逐个验证：3  $\times$  9 = 27 = 2  $\times$  13 + 1、4  $\times$  10 = 40 = 3  $\times$  13 + 1、5  $\times$  8 = 40 = 3  $\times$  13 + 1，全都对得上。</p>
+
+<div class="tw"><table>
+<thead><tr><th><i>i</i></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
+<tbody>
+<tr><td>inv[<i>i</i>] mod 13</td><td>1</td><td>7</td><td>9</td><td>10</td><td>8</td><td>11</td><td>2</td><td>5</td><td>3</td><td>4</td></tr>
+</tbody>
+</table></div>
+
+<h3>5.4 三种求法的对比 <span class="pg">（讲义第 66 页）</span></h3>
+
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>适用场景</th><th>复杂度</th><th>对模数的要求</th></tr></thead>
+<tbody>
+<tr><td>扩展欧几里得</td><td>只求单个逆元</td><td>O(log <i>p</i>)</td><td>只要 gcd(<i>a</i>, <i>p</i>) = 1 即可，<i>p</i> 不必是素数</td></tr>
+<tr><td>费马小定理 + 快速幂</td><td>只求单个逆元，代码最短</td><td>O(log <i>p</i>)</td><td><i>p</i> 必须是素数</td></tr>
+<tr><td>线性递推</td><td>要求 1 到 <i>n</i> 的全部逆元</td><td>O(<i>n</i>)</td><td><i>p</i> 必须是素数，且 <i>n</i> &lt; <i>p</i></td></tr>
+</tbody>
+</table></div>
+
+<p>选择的时候看需求：只要一个逆元，用费马小定理最快最省事；模数不是素数，只能用 exgcd；要一整张逆元表，用线性递推，否则对每个数单独求一遍会变成 O(<i>n</i> log <i>p</i>)。</p>
+
+<h3>习题：洛谷 P3811 模意义下的乘法逆元 <span class="pg">（讲义第 67–68 页）</span></h3>
+
+<p>题目要求输出 1 到 <i>n</i> 中每个数在模质数 <i>p</i> 下的逆元，<i>n</i> 可以到 3  $\times$   $10^{6}$ 。样例 10 13 输出的正是 1 7 9 10 8 11 2 5 3 4，和 5.3.3 节的表格逐项一致。</p>
+
+<p>这道题必须用线性递推：如果用费马小定理对每个数各求一次，复杂度是 O(<i>n</i> log <i>p</i>)，3  $\times$   $10^{6}$   $\times$  24 次乘法已经偏慢；线性递推每个数只做一次乘法，跑起来很轻松。注意 <code>inv</code> 数组和中间乘积都要开 <code>long long</code>，<i>p</i> 到  $10^{9}$  时 <code>p / i * inv[p % i]</code> 会超过 <code>int</code>。</p>
+
+</section>
+<section id="ch6">
+<h2>六、组合数</h2>
+
+<h3>6.1 组合数的定义 <span class="pg">（讲义第 72 页）</span></h3>
+
+<p>从 <i>n</i> 个不同的元素里选出 <i>m</i> 个，不考虑选出来的顺序，这样的方案数叫做组合数，记作 C(<i>n</i>, <i>m</i>)，也写成   $C_{n}^{m}$  或者 ( <i>n</i> 在上、<i>m</i> 在下 )。它的公式是</p>
+
+$$C(n,m)=\frac{n!}{m!\,(n-m)!}=\frac{n(n-1)\cdots(n-m+1)}{m!}$$
+
+<p>第一条式子的意思是：先把 <i>n</i> 个元素排成一列，有 <i>n</i>! 种排法，这就算上了顺序；而选出 <i>m</i> 个元素以后，这 <i>m</i> 个元素的顺序有 <i>m</i>! 种、剩下 <i>n</i>  -  <i>m</i> 个元素的顺序有 (<i>n</i>  -  <i>m</i>)! 种，这些都不该算进方案里，所以要把它们除掉。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>先数“选出 $m$ 个再排成一列”的方案：第一个位置有 $n$ 种选法，第二个位置有 $n-1$ 种 $\ldots$ 第 $m$ 个位置有 $n-m+1$ 种，由乘法原理</p>
+$$A(n,m)=n(n-1)\cdots(n-m+1)=\frac{n!}{(n-m)!}$$
+<p>另一方面，任何一个排列都可以分成两步完成：第一步，从 $n$ 个元素里选出参与排列的 $m$ 个（不管顺序，方案数记为 $C(n,m)$）；第二步，把这 $m$ 个元素排成一列（$m!$ 种）。每个排列恰好对应一条“先选后排”的路径，且反过来也唯一，于是</p>
+$$A(n,m)=C(n,m)\cdot m!$$
+<p>所以 $C(n,m)=\frac{A(n,m)}{m!}=\frac{n!}{m!\,(n-m)!}$。这就是“阶乘除以 $m!$ 和 $(n-m)!$”的由来：$m!$ 除掉选出元素内部的顺序，$(n-m)!$ 除掉剩下元素内部的顺序。</p>
+<p>由公式立即得到边界：$C(n,0)=C(n,n)=1$；当 $m&gt;n$ 或 $m&lt;0$ 时公式无意义，直接规定为 0（选不出来）。</p>
+</div>
+
+<div class="blk"><div class="hd">例子</div><div class="bd">
+<p>C(4, 2) = 4! / (2!  $\times$  2!) = 6，这 6 种方案分别是 12、13、14、23、24、34。注意 12 和 21 算同一种，因为组合不管顺序。</p>
+</div></div>
+
+<p>有两个规定要记住：C(<i>n</i>, 0) = C(<i>n</i>, <i>n</i>) = 1（一个都不选或者全选，都只有 1 种方案）；当 <i>m</i> &gt; <i>n</i> 或 <i>m</i> &lt; 0 时规定 C(<i>n</i>, <i>m</i>) = 0（选不出来，或没有意义）；这样帕斯卡递推在边界上也成立。这两个规定在写递推和查表时大量出现，漏掉就会在边界上出错。</p>
+
+<div class="warn"><div class="hd">组合数与排列数</div><div class="bd">
+<p>排列数 A(<i>n</i>, <i>m</i>) = <i>n</i>! / (<i>n</i>  -  <i>m</i>)! 是管顺序的，组合数 C(<i>n</i>, <i>m</i>) 是不管顺序的，两者之间正好差 <i>m</i>! 倍：A(<i>n</i>, <i>m</i>) = C(<i>n</i>, <i>m</i>)  $\times$  <i>m</i>!。很多计数题的做法就是“先按组合选出元素，再乘上这些元素的排列方式”，看到题目问“排成一列”还是“选出若干个”就能分清该乘不乘这个 <i>m</i>!。</p>
+</div></div>
+
+<h3>6.2 组合数的基本性质 <span class="pg">（讲义第 73 页）</span></h3>
+
+<div class="blk"><div class="hd">定理（二项式定理）</div><div class="bd">
+<p>对任意非负整数 <i>n</i>，有</p>
+$$(x+y)^n=\sum_{i=0}^{n}\binom{n}{i}x^i y^{n-i}.$$
+</div></div>
+
+<div class="pf"><div class="lb">证明</div>
+<p>把 $(x+y)^n$ 写成 <i>n</i> 个因子 $(x+y)$ 的乘积。展开时，每个因子都要么贡献 <i>x</i>、要么贡献 <i>y</i>，所以每一项都形如 $x^iy^{n-i}$。</p>
+<p>固定 <i>i</i>：要得到 $x^iy^{n-i}$，必须恰好有 <i>i</i> 个因子选 <i>x</i>，其余 $n-i$ 个因子选 <i>y</i>。从 <i>n</i> 个因子中选出这 <i>i</i> 个因子的方案数是 $\binom ni$，因此 $x^iy^{n-i}$ 的系数就是 $\binom ni$。把所有 $i=0,1,\dots,n$ 加起来，就得到上面的展开式。</p>
+<p>取 $x=y=1$ 就得到 $\sum_{i=0}^{n}\binom ni=2^n$；取 $x=1,y=-1$ 就得到交错和 $\sum_{i=0}^{n}(-1)^i\binom ni=0$（$n\ge1$）。</p>
+</div>
+<p><b>对称性：</b>C(<i>n</i>, <i>m</i>) = C(<i>n</i>, <i>n</i>  -  <i>m</i>)。选出 <i>m</i> 个元素，等价于决定留下 <i>n</i>  -  <i>m</i> 个元素，方案数当然一样。这条性质在 <i>m</i> 比 <i>n</i>/2 大时特别有用，可以把 <i>m</i> 换成 <i>n</i>  -  <i>m</i>，减少计算量。</p>
+
+<p><b>帕斯卡恒等式：</b>C(<i>n</i>, <i>m</i>) = C(<i>n</i>  -  1, <i>m</i>) + C(<i>n</i>  -  1, <i>m</i>  -  1)。按“最后一个元素选不选”分类：不选它，就是从剩下的 <i>n</i>  -  1 个里选 <i>m</i> 个；选它，就是从前 <i>n</i>  -  1 个里再选 <i>m</i>  -  1 个。两类互不重叠、合起来就是全部方案。它给出了递推式，也就是下一节杨辉三角的依据。</p>
+
+<p><b>吸收恒等式：</b><i>m</i>  $\times$  C(<i>n</i>, <i>m</i>) = <i>n</i>  $\times$  C(<i>n</i>  -  1, <i>m</i>  -  1)。把两边都用阶乘展开就能验证，它的用处是把系数里的 <i>m</i> “吸”进组合数里，很多求和的题靠它化简。</p>
+
+<p><b>求和恒等式：</b>   $\sum_{i=0}^{n}$  C(<i>n</i>, <i>i</i>) =  $2^{n}$ 。因为每个元素都有“选”和“不选”两种状态，总的方案数就是  $2^{n}$ ，按选了几个分成 <i>n</i> + 1 类，每类就是 C(<i>n</i>, <i>i</i>)。</p>
+
+<p><b>平方和恒等式：</b>   $\sum_{i=0}^{n}$   $C(n, i)^{2}$  = C(2<i>n</i>, <i>n</i>)。它可以用“从 <i>n</i> 个男生和 <i>n</i> 个女生里选 <i>n</i> 个人，枚举选了几个男生”来解释，也可以用范德蒙德卷积推出来。</p>
+
+<p>用 <i>n</i> = 4 把这几条都验算一遍： $\sum$  C(4, <i>i</i>) = 1 + 4 + 6 + 4 + 1 = 16 =  $2^{4}$ ； $\sum$   $C(4, i)^{2}$  = 1 + 16 + 36 + 16 + 1 = 70，而 C(8, 4) = 70； $\sum$  <i>i</i>  $\times$  C(4, <i>i</i>) = 0 + 4 + 12 + 12 + 4 = 32 = 4  $\times$   $2^{3}$ ，正好符合吸收恒等式。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>下面的代数证明统一用 6.1 的公式 $C(n,m)=\frac{n!}{m!(n-m)!}$；组合解释见正文。</p>
+<p><b>对称：</b>右边 $C(n,n-m)=\frac{n!}{(n-m)!\,m!}$，与左边只差分母中两个因子的书写顺序，由乘法交换律相等。</p>
+<p><b>帕斯卡恒等式：</b></p>
+$$\begin{aligned}C(n-1,m)+C(n-1,m-1)&amp;=\frac{(n-1)!}{m!\,(n-1-m)!}+\frac{(n-1)!}{(m-1)!\,(n-m)!}\\&amp;=\frac{(n-1)!\left((n-m)+m\right)}{m!\,(n-m)!}=\frac{n!}{m!\,(n-m)!}=C(n,m)\end{aligned}$$
+<p>中间一步把两项通分：第一项分子分母同乘 $(n-m)$、第二项同乘 $m$，恰好凑出 $(n-1)!\cdot n=n!$。</p>
+<p><b>吸收恒等式：</b></p>
+$$\begin{aligned}m\,C(n,m)&amp;=\frac{m\cdot n!}{m!\,(n-m)!}=\frac{n!}{(m-1)!\,(n-m)!}\\&amp;=n\cdot\frac{(n-1)!}{(m-1)!\,(n-m)!}=n\,C(n-1,m-1)\end{aligned}$$
+<p><b>求和恒等式：</b>由二项式定理 $(x+y)^n=\sum_{i=0}^{n}C(n,i)x^iy^{n-i}$ 取 $x=y=1$，得 $2^n=\sum_i C(n,i)$。组合解释是：每个元素独立决定“选”或“不选”，共 $2^n$ 种，按选了几个分成 $n+1$ 类。</p>
+<p><b>平方和恒等式：</b>考虑 $(1+x)^n(1+x)^n=(1+x)^{2n}$，比较两边 $x^n$ 的系数。左边 $x^n$ 只能由 $C(n,i)x^i$ 与 $C(n,n-i)x^{n-i}$ 配对相乘得到，所以</p>
+$$\sum_{i=0}^{n}C(n,i)\,C(n,n-i)=\sum_{i=0}^{n}C(n,i)^2$$
+<p>右边 $x^n$ 的系数是 $C(2n,n)$，两边相等即得。组合解释是“$n$ 男 $n$ 女里选 $n$ 个人，按选了几个男性分类”。</p>
+</div>
+
+<h3>6.3.1 求法一：公式法（不取模） <span class="pg">（讲义第 74 页）</span></h3>
+
+<p>如果题目只要一个组合数的精确值、不要求取模，可以直接按定义算，但要小心 <code>long long</code> 的范围：C(60, 30) 大约是 1.18  $\times$   $10^{17}$ ，还在范围内，<i>n</i> 再大就会溢出。</p>
+
+<p>计算时不要先算 <i>n</i>! 再算 <i>m</i>!，那样中间结果太大了。正确做法是边乘边除：第 <i>i</i> 步把分子乘上 (<i>n</i>  -  <i>m</i> + <i>i</i>)、再除以 <i>i</i>，每一步都能整除，结果始终是组合数本身。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long C(int n, int m) {       // 直接算 C(n,m) 的精确值
+    if (m &gt; n - m) m = n - m;     // 利用对称性，让 m 取较小的那个
+    long long res = 1;            // 结果从 1 开始
+    for (int i = 1; i &lt;= m; i++)  // 一共乘除 m 步
+        res = res * (n - m + i) / i; // 先乘后除，每一步都能整除
+    return res;                   // 返回 C(n,m)
+}
+
+int main() {
+    int n, m;                     // 组合数的两个参数
+    cin &gt;&gt; n &gt;&gt; m;                // 读入 n 和 m
+    cout &lt;&lt; C(n, m) &lt;&lt; endl;      // 输出精确值
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">5 2</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">10</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(m)，m 是较小的那个参数</div>
+</div>
+
+<p>以 C(5, 2) 为例：第一步 res = 1  $\times$  4 / 1 = 4，第二步 res = 4  $\times$  5 / 2 = 10，而 C(5, 2) 确实是 10。注意“先乘后除”和“先除后乘”在这里正好相反：这里必须先乘再除，因为分子不一定能被分母整除；而前面 lcm 那里必须先除再乘，因为乘法会溢出，两个场景要分开记。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>断言：循环执行完第 $i$ 步之后 $res_i=C(n-m+i,\,i)$，特别地每一步的 $res_i$ 都是整数，所以“先乘后除”不会丢精度。</p>
+<p>归纳证明。$i=0$ 时 $res_0=1=C(n-m,0)$。设 $res_{i-1}=C(n-m+i-1,i-1)$，则</p>
+$$\begin{aligned}res_i&amp;=\frac{res_{i-1}\,(n-m+i)}{i}=\frac{(n-m+i-1)!}{(i-1)!\,(n-m)!}\cdot\frac{n-m+i}{i}\\&amp;=\frac{(n-m+i)!}{i!\,(n-m)!}=C(n-m+i,\,i)\end{aligned}$$
+<p>归纳完成。循环做到 $i=m$ 时，$res_m=C(n-m+m,m)=C(n,m)$，正是所求。</p>
+<p>由于 $res_i$ 恒为整数，代码中的除法 $res*(n-m+i)/i$ 每一步都恰好整除；这也解释了为什么这里必须先乘后除，而 lcm 那里必须先除后乘——前者中间结果是组合数，后者中间结果是 lcm 的倍数。</p>
+</div>
+
+<h3>6.3.2 求法二：杨辉三角递推 <span class="pg">（讲义第 75 页）</span></h3>
+
+<p>由帕斯卡恒等式 C(<i>i</i>, <i>j</i>) = C(<i>i</i>  -  1, <i>j</i>) + C(<i>i</i>  -  1, <i>j</i>  -  1)，可以像搭三角形一样一行一行推，每行两端是 1，中间每个数是上一行相邻两个数之和。因为递推只用加法，所以可以边推边取模；下面只求一个 C(<i>n</i>, <i>m</i>)，因此只保留当前这一行，用一维数组滚动更新。</p>
+
+<div class="tw"><table>
+<thead><tr><th><i>n</i> \ <i>m</i></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>1</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td>1</td><td>2</td><td>1</td><td></td><td></td></tr>
+<tr><td>3</td><td>1</td><td>3</td><td>3</td><td>1</td><td></td></tr>
+<tr><td>4</td><td>1</td><td>4</td><td>6</td><td>4</td><td>1</td></tr>
+</tbody>
+</table></div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const int MAXN = 5005;            // n 的上限，按题目 n &lt;= 5000 开数组
+const long long MOD = 1000000007; // 组合数可能很大，统一对 1e9+7 取模
+long long C[MAXN];                // 只保留当前这一行的组合数
+
+int main() {
+    int n, m;                     // 要求 C(n,m) mod MOD
+    cin &gt;&gt; n &gt;&gt; m;                // 读入 n 和 m
+    if (m &lt; 0 || m &gt; n) {         // 越界时按组合数定义返回 0
+        cout &lt;&lt; 0 &lt;&lt; endl;        // 选不出 m 个
+        return 0;                 // 直接结束
+    }
+    C[0] = 1;                     // 第 0 行只有一个 1
+    for (int i = 1; i &lt;= n; i++) { // 从第 1 行开始逐行推
+        for (int j = i; j &gt;= 1; j--) // 从右往左更新，避免覆盖上一行的值
+            C[j] = (C[j] + C[j - 1]) % MOD; // C(i,j)=C(i-1,j)+C(i-1,j-1)
+        C[0] = 1;                 // 每行最左边的 1 保持不变
+    }
+    cout &lt;&lt; C[m] % MOD &lt;&lt; endl;   // 输出 C(n,m) mod MOD
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">5 2</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">10</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O($n^2$)，空间 O($n$)，n 是最大行号</div>
+</div>
+
+<p>这种做法的时间是 O( $n^{2}$ )，空间用一维滚动数组降到了 O( $n$ )。代码里固定对 $10^{9}+7$ 取模，因为组合数增长极快，不取模的话 <code>long long</code> 很快就会溢出；如果要把整张表都存下来，空间才是 O( $n^{2}$ )，<i>n</i> 到 5000 时约 100MB，通常不这么做。它最大的好处是只用到加法，不要求模数是素数。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>对行号 <i>i</i> 归纳，证明每推完一行，数组 <code>C</code> 的前 <i>i</i>+1 个位置正好是第 <i>i</i> 行的组合数，后面的位置仍是 0。</p>
+<p><b>基础：</b><i>i</i>=0 时 <code>C[0]=1</code>，其余为 0，正是第 0 行。</p>
+<p><b>归纳：</b>设第 <i>i</i>-1 行已经正确。更新第 <i>i</i> 行时 <i>j</i> 从 <i>i</i> 递减到 1；因为是从右往左，<code>C[j-1]</code> 还没有被这一行改写，仍是 <code>C(i-1,j-1)</code>，而 <code>C[j]</code> 是 <code>C(i-1,j)</code>（<i>j</i>=<i>i</i> 时它是 0）。于是</p>
+$$C[j]\leftarrow C[j]+C[j-1]=C(i-1,j)+C(i-1,j-1)=C(i,j)\pmod{\mathrm{MOD}}$$
+<p>由帕斯卡恒等式，更新后的 <code>C[j]</code> 正是 <code>C(i,j)</code>。循环结束后再令 <code>C[0]=1</code>，就补上了每行最左边的 1；<i>j</i>&gt;<i>i</i> 的位置没有动，仍是 0。归纳完成。</p>
+<p><b>答案：</b>推完第 <i>n</i> 行后，<code>C[m]</code> 就是 $C(n,m)\bmod \mathrm{MOD}$。越界时提前返回 0，和组合数的定义一致。</p>
+<p><b>复杂度：</b>第 <i>i</i> 行更新 <i>i</i> 个位置，总更新次数 $\sum_{i=1}^{n}i=\Theta(n^2)$，每次常数次加法，所以时间 $O(n^2)$；数组只开了一行，空间 $O(n)$。</p>
+</div>
+<h3>6.3.3 求法三：阶乘 + 逆元（最常用） <span class="pg">（讲义第 76 页）</span></h3>
+
+<p>先把 0! 到 <i>n</i>! 全部预处理出来，再预处理它们的逆元，那么每次查询 C(<i>n</i>, <i>m</i>) 就只要乘三次、除两次（乘法代替除法），是 O(1) 的。前提是模数必须是素数，而且 <i>n</i> 要小于模数，不然阶乘会在模数处变成 0，逆元就不存在了。</p>
+
+<p>逆元的递推只需要算一次：先求 <i>n</i>! 的逆元（用费马小定理），然后从后往前推，因为 invFac[<i>i</i>] = invFac[<i>i</i> + 1]  $\times$  (<i>i</i> + 1)，理由是 (<i>i</i> + 1)! 的逆元乘上 (<i>i</i> + 1) 正好等于 <i>i</i>! 的逆元。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>记 $f_i=i!$。由 $f_{i+1}=(i+1)f_i$，两边在模 $p$ 下取逆元（前提是 $i+1$ 与 $p$ 互质）：</p>
+$$f_{i+1}^{-1}=(i+1)^{-1}f_i^{-1}\ \Longrightarrow\ f_i^{-1}=(i+1)f_{i+1}^{-1}$$
+<p>这正是代码里的倒推式 $invFac[i]=invFac[i+1]*(i+1)$。已知 $invFac[n]=f_n^{-1}$ 由费马小定理求得（$p$ 是素数、$n&lt;p$ 保证 $p\nmid n!$），由上面的等式从 $i=n-1$ 一路倒推，归纳可知每个 $invFac[i]$ 都等于 $i!^{-1}$。</p>
+<p>于是对 $0\le m\le n&lt;p$，$m!$ 与 $(n-m)!$ 都不被 $p$ 整除、逆元存在，</p>
+$$C(n,m)=\frac{n!}{m!\,(n-m)!}\equiv f_n\cdot f_m^{-1}\cdot f_{n-m}^{-1}\pmod p$$
+<p>两边同乘 $f_mf_{n-m}$ 即可验证这个同余式。条件 $n&lt;p$ 不能去掉：一旦 $n\ge p$，阶乘里就会出现因子 $p$，模 $p$ 变成 0，逆元不存在。</p>
+</div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector 等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const long long MOD = 1000000007; // 模数必须是素数，逆元才一定存在
+const int MAXN = 1000005;         // 预处理上限
+long long fac[MAXN], invFac[MAXN]; // 阶乘和阶乘的逆元
+
+long long qmi(long long a, long long k) { // 快速幂，模 MOD
+    long long res = 1;            // 答案初值
+    while (k &gt; 0) {               // 逐位处理指数
+        if (k &amp; 1) res = res * a % MOD; // 当前位为 1，乘进答案
+        a = a * a % MOD;          // 底数平方
+        k &gt;&gt;= 1;                  // 指数右移
+    }
+    return res;                   // 返回 a^k mod MOD
+}
+
+void init(int n) {                // 预处理 0! 到 n! 以及它们的逆元
+    fac[0] = 1;                   // 0! = 1
+    for (int i = 1; i &lt;= n; i++)  // 顺序求阶乘
+        fac[i] = fac[i - 1] * i % MOD; // i! = (i-1)! * i
+    invFac[n] = qmi(fac[n], MOD - 2); // 用费马小定理求 n! 的逆元
+    for (int i = n; i &gt;= 1; i--)  // 从后往前推
+        invFac[i - 1] = invFac[i] * i % MOD; // (i-1)! 的逆元
+}
+
+long long C(int n, int m) {       // 求 C(n,m) mod MOD
+    if (m &lt; 0 || m &gt; n) return 0; // 不合法参数返回 0
+    return fac[n] * invFac[m] % MOD * invFac[n - m] % MOD; // 套公式
+}
+
+int main() {
+    int n, m;                     // 要求 C(n,m)
+    cin &gt;&gt; n &gt;&gt; m;                // 读入 n 和 m
+    init(n);                      // 预处理到 n
+    cout &lt;&lt; C(n, m) &lt;&lt; endl;      // 输出组合数
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">10 3</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">120</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是预处理上限</div>
+</div>
+
+<p>以 C(10, 3) 为例，按定义是 10! / (3!  $\times$  7!) = 120；代码里就是 fac[10]  $\times$  invFac[3]  $\times$  invFac[7] mod MOD，在模数下也一定得到 120。这套写法是竞赛里最标准的组合数模板，绝大多数题只要 <i>n</i> 不超过  $10^{6}$ 、模数是素数  $10^{9}$  + 7，用它就够了。</p>
+
+<h3>6.3.4 求法四：卢卡斯定理 <span class="pg">（讲义第 77 页）</span></h3>
+
+<p>如果 <i>n</i> 大到  $10^{18}$ 、而模数 <i>p</i> 是一个比较小的素数，阶乘表根本开不下，这时用卢卡斯定理把大组合数拆成小组合数：</p>
+
+$$C(n,m)\equiv C(n\bmod p,m\bmod p)\cdot C\left(\left\lfloor\frac np\right\rfloor,\left\lfloor\frac mp\right\rfloor\right)\pmod p$$
+
+<p>它的本质是把 <i>n</i> 和 <i>m</i> 都写成 <i>p</i> 进制，然后对应位上的数字各求一次组合数、再全部乘起来。因为每一位上的组合数都很小（不超过 <i>p</i>），可以直接用公式法或者小范围的阶乘表算，于是复杂度降到了 O(<i>p</i> + $\log_p n$)。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）关键引理。</b>对素数 $p$ 和 $1\le k\le p-1$，有 $p\mid C(p,k)$。因为 $C(p,k)=\frac{p\,(p-1)!}{k!\,(p-k)!}$ 是整数，而分母里的因子都小于 $p$、不被 $p$ 整除，所以 $p$ 必须整除整个组合数。</p>
+<p>于是二项式展开中除首尾外的系数都是 $p$ 的倍数，得到同余式</p>
+$$(1+x)^p\equiv1+x^p\pmod p$$
+<p>两边再取 $p$ 次方并归纳，得 $(1+x)^{p^j}\equiv1+x^{p^j}\pmod p$ 对每个 $j\ge1$ 成立。</p>
+<p><b>（二）按 p 进制展开。</b>设 $n=\sum_{j=0}^{r}n_jp^j$、$m=\sum_{j=0}^{s}m_jp^j$，其中 $0\le n_j,m_j&lt;p$。则</p>
+$$(1+x)^n=\prod_{j}\left((1+x)^{p^j}\right)^{n_j}\equiv\prod_{j}\left(1+x^{p^j}\right)^{n_j}\pmod p$$
+<p>右边展开时，每一项都是“第 $j$ 个因子选 $k_j$ 次 $x^{p^j}$”得到的 $x^{\sum_j k_jp^j}$，系数为 $\prod_j C(n_j,k_j)$。要取到 $x^m$，必须有 $\sum_j k_jp^j=m$；而 $m$ 的 $p$ 进制表示唯一，所以只有 $k_j=m_j$ 一种取法。比较两边 $x^m$ 的系数：</p>
+$$C(n,m)\equiv\prod_{j}C(n_j,m_j)\pmod p$$
+<p>规定 $k&gt;n$ 时 $C(n,k)=0$，则某一位 $m_j&gt;n_j$ 时整个乘积为 0，这也正是“借位选不出来”的正确结果。</p>
+<p><b>（三）递归形式。</b>右边的第一个因子是 $C(n_0,m_0)=C(n\bmod p,\ m\bmod p)$，其余因子正是对 $\lfloor n/p\rfloor$、$\lfloor m/p\rfloor$ 的同一个问题，所以</p>
+$$C(n,m)\equiv C(n\bmod p,m\bmod p)\cdot C\!\left(\left\lfloor\frac np\right\rfloor,\left\lfloor\frac mp\right\rfloor\right)\pmod p$$
+<p>递归的每一步把 $n$ 除以 $p$，共 $O(\log_p n)$ 层；每层算一个小于 $p$ 的组合数，预处理 $p$ 以内的阶乘后每次 $O(1)$，于是总复杂度 $O(p+\log_p n)$。</p>
+</div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+long long qmi(long long a, long long k, long long p) { // 快速幂
+    long long res = 1 % p;        // 答案初值
+    a %= p;                       // 底数取模
+    while (k &gt; 0) {               // 逐位处理指数
+        if (k &amp; 1) res = res * a % p; // 当前位为 1
+        a = a * a % p;            // 底数平方
+        k &gt;&gt;= 1;                  // 指数右移
+    }
+    return res;                   // 返回结果
+}
+
+long long C(long long n, long long m, long long p) { // 求 C(n,m) mod p，n、m &lt; p
+    if (m &gt; n) return 0;          // 选不出来
+    long long a = 1, b = 1;       // a 存分子，b 存分母
+    for (long long i = 1; i &lt;= m; i++) { // 边乘边除的公式
+        a = a * (n - m + i) % p;  // 分子乘 (n-m+i)
+        b = b * i % p;            // 分母乘 i
+    }
+    return a * qmi(b, p - 2, p) % p; // 分子乘分母的逆元
+}
+
+long long lucas(long long n, long long m, long long p) { // 卢卡斯定理
+    if (m == 0) return 1;         // 递归边界
+    return C(n % p, m % p, p) * lucas(n / p, m / p, p) % p; // 拆成 p 进制
+}
+
+int main() {
+    long long n, m, p;            // 求 C(n,m) mod p，p 是素数
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; p;           // 读入三个数
+    cout &lt;&lt; lucas(n, m, p) &lt;&lt; endl; // 输出结果
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">6 3 3</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">2</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(p + log_p n)，p 是模数</div>
+</div>
+
+<p>以 C(6, 3) mod 3 为例：直接算是 20 mod 3 = 2；用卢卡斯定理，6 = 2  $\times$  3 + 0、3 = 1  $\times$  3 + 0，所以 C(6,3)  $\equiv$  C(0,0)  $\times$  C(2,1) = 1  $\times$  2 = 2，两种算法一致。注意 <code>C(n % p, m % p)</code> 里的 <code>C</code> 就是 6.3.3 节那个阶乘逆元版本的组合数函数，<i>m</i> % <i>p</i> 大于 <i>n</i> % <i>p</i> 时要按 0 处理。</p>
+
+<h3>6.4 四种求法的对比 <span class="pg">（讲义第 78 页）</span></h3>
+
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>预处理复杂度</th><th>单次查询</th><th>适用范围与前提</th></tr></thead>
+<tbody>
+<tr><td>公式法</td><td>无</td><td>O(<i>m</i>)</td><td>只要精确值、不取模，<i>n</i>  $\le$  60 左右</td></tr>
+<tr><td>杨辉三角（滚动数组）</td><td>无</td><td>O( $n^{2}$ )</td><td><i>n</i>  $\le$  5000，模数不要求是素数</td></tr>
+<tr><td>阶乘 + 逆元</td><td>O(<i>n</i>)</td><td>O(1)</td><td><i>n</i> &lt; 模数，且模数必须是素数</td></tr>
+<tr><td>卢卡斯定理</td><td>O(<i>p</i>)</td><td>O($\log_p n$)</td><td><i>n</i> 极大、<i>p</i> 是较小的素数</td></tr>
+</tbody>
+</table></div>
+
+<p>杨辉三角那一行按 6.3.2 的滚动数组写法算单个 C(<i>n</i>, <i>m</i>)：边推边算，时间 O( $n^{2}$ )，额外空间 O( $n$ )。如果先把整张表建好，才是预处理 O( $n^{2}$ )、单次查询 O(1)、空间 O( $n^{2}$ )。</p>
+
+<p>拿到题目先看三个量：<i>n</i> 多大、要不要取模、模数是不是素数。三个问题一答，用哪种方法基本就定了。如果题目要的是精确值又超过 <code>long long</code> 范围，那就得用高精度，那已经超出本讲的范围了。</p>
+
+<h3>6.5.1 卡特兰数 <span class="pg">（讲义第 79–82 页）</span></h3>
+
+<p>卡特兰数 H(<i>n</i>) 是计数问题里出现频率最高的一列数之一，它有两个常用的公式：</p>
+
+$$H(n)=\frac{C(2n,n)}{n+1}=C(2n,n)-C(2n,n-1)$$
+
+<div class="blk"><div class="hd">前几项</div><div class="bd">
+<p>H(0) = 1，H(1) = 1，H(2) = 2，H(3) = 5，H(4) = 14，H(5) = 42，H(6) = 132。</p>
+</div></div>
+
+<div class="blk"><div class="hd">常见应用场景</div><div class="bd">
+<ul>
+<li><i>n</i> 对括号的合法匹配方案数。以 <i>n</i> = 3 为例，合法的写法有 ((()))、(())()、(()())、()(()) 和 ()()() 一共 5 种，正好等于 H(3)。</li>
+<li><i>n</i> 个元素依次进栈、可以随时出栈，能得到的不同出栈序列数也是 H(<i>n</i>)，这就是 P1044 那题。</li>
+<li><i>n</i> 个结点的不同形态的二叉树棵数（左右子树区分）是 H(<i>n</i>)；<i>n</i> + 2 条边的凸多边形的三角剖分数也是 H(<i>n</i>)。</li>
+<li>在网格里从 (0,0) 走到 (<i>n</i>, <i>n</i>)、且不能越过对角线的路径数同样是 H(<i>n</i>)。</li>
+</ul>
+</div></div>
+
+<p>这些问题的共同点是：把每一个合法方案写成一条只走“向右”和“向上”的路径，要求路径始终在对角线的一侧，然后数这样的路径有多少条。总数是所有路径 C(2<i>n</i>, <i>n</i>)，不合法的路径可以一一对应到 C(2<i>n</i>, <i>n</i>  -  1)，相减就得到卡特兰数的第二个公式。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）把方案化成格路。</b>从 $(0,0)$ 走到 $(n,n)$，每步向右 $(1,0)$ 或向上 $(0,1)$，共 $2n$ 步。要求路径始终不越过直线 $y=x$（即任意前缀中向上步数不少于向右步数）。这正好对应括号序列的合法条件，也对应出栈序列的合法条件。</p>
+<p>从 $2n$ 步里选 $n$ 步走“上”，所以总路径数为 $C(2n,n)$。</p>
+<p><b>（二）反射原理数不合法路径。</b>不合法的路径一定在某处第一次碰到直线 $y=x+1$。把“从起点到首次碰线”的这一段关于直线 $y=x+1$ 作对称，起点 $(0,0)$ 被映到 $(-1,1)$，碰线之后的路径保持不动，所以终点仍然是 $(n,n)$。于是每条不合法路径都对应一条从 $(-1,1)$ 到 $(n,n)$ 的格路，它共 $2n$ 步，其中向右 $n+1$ 步、向上 $n-1$ 步。</p>
+<p>反过来，任意一条从 $(-1,1)$ 到 $(n,n)$ 的格路，必然在某处第一次碰线 $y=x+1$；把这一段再反射回去，就得到一条从 $(0,0)$ 出发、越过对角线的路径。两个构造互为逆运算，所以数目相等：</p>
+$$\text{不合法路径数}=C(2n,\,n-1)$$
+<p><b>（三）化简得到两个公式。</b></p>
+$$H(n)=C(2n,n)-C(2n,n-1)=C(2n,n)\left(1-\frac{n}{n+1}\right)=\frac{C(2n,n)}{n+1}$$
+<p>其中 $\frac{C(2n,n-1)}{C(2n,n)}=\frac{n}{n+1}$ 由阶乘公式直接算出。两个公式都只用一次组合数，所以代码里才有“乘逆元”和“相减”两种写法。</p>
+</div>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const long long MOD = 1000000007; // 模数必须是素数
+const int MAXN = 2000005;         // 2n 的上限
+
+long long qmi(long long a, long long k) // 快速幂：求 a^k mod MOD
+{
+    long long res = 1;            // 答案初值
+    while (k &gt; 0) {               // 逐位处理指数
+        if (k &amp; 1) res = res * a % MOD; // 当前二进制位是 1，就乘进答案
+        a = a * a % MOD;          // 底数平方，准备处理下一位
+        k &gt;&gt;= 1;                  // 指数右移一位
+    }
+    return res;                   // 返回 a^k mod MOD
+}
+
+long long fac[MAXN], invFac[MAXN]; // fac 存阶乘，invFac 存阶乘的逆元
+
+void init(int n) {                // 预处理 0! 到 n! 以及它们的逆元
+    fac[0] = 1;                   // 0! = 1
+    for (int i = 1; i &lt;= n; i++)  // 顺序求每个阶乘
+        fac[i] = fac[i - 1] * i % MOD; // i! = (i-1)! * i
+    invFac[n] = qmi(fac[n], MOD - 2); // 用费马小定理求 n! 的逆元
+    for (int i = n; i &gt;= 1; i--)  // 从后往前推回所有阶乘逆元
+        invFac[i - 1] = invFac[i] * i % MOD; // (i-1)! 的逆元 = i! 的逆元 * i
+}
+
+long long C(int n, int m) {       // 求组合数 C(n,m) mod MOD
+    if (m &lt; 0 || m &gt; n) return 0; // 越界时规定为 0，方便 catalan2 使用
+    return fac[n] * invFac[m] % MOD * invFac[n - m] % MOD; // 套阶乘公式
+}
+
+long long catalan(int n) {        // 第一种写法：H(n) = C(2n,n) / (n+1)
+    return C(2 * n, n) * qmi(n + 1, MOD - 2) % MOD; // 除以 n+1 就是乘它的逆元
+}
+
+long long catalan2(int n) {       // 第二种写法：H(n) = C(2n,n) - C(2n,n-1)
+    return ((C(2 * n, n) - C(2 * n, n - 1)) % MOD + MOD) % MOD; // 相减为负时先加 MOD
+}
+
+int main() {
+    int n;                        // 要求第 n 个卡特兰数
+    cin &gt;&gt; n;                     // 读入 n
+    init(2 * n);                  // 组合数要用到 (2n)!，预处理到 2n
+    cout &lt;&lt; catalan(n) &lt;&lt; endl;   // 输出 H(n) mod MOD
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">5</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">42</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是卡特兰数的下标</div>
+</div>
+
+<p>如果模数不是素数，(n + 1) 可能没有逆元，第一种写法就会出错，这时用第二种“相减”的写法更安全；不过第二种写法要求组合数本身能算出来，所以通常仍是在模数为素数的前提下使用。还有一种递推写法 H(<i>n</i>) = H(<i>n</i>  -  1)  $\times$  (4<i>n</i>  -  2) / (<i>n</i> + 1)，同样要处理除法。</p>
+
+<p><b>递推公式。</b>把 $H_n$ 按“路径第一次回到对角线”的位置分类，可以得到</p>
+$$H_n=\sum_{i=0}^{n-1}H_iH_{n-1-i},\qquad H_0=1.$$
+<div class="pf"><div class="lb">证明</div>
+<p>把合法路径看成从 $(0,0)$ 走到 $(n,n)$ 的格路：每步向右 $(1,0)$ 或向上 $(0,1)$，并且任意前缀中向上步数不少于向右步数。这种路径也叫 Dyck 路，$H_n$ 就是它的条数。</p>
+<p>任何一条这样的路径，第一步一定是向上。设它第一次回到对角线 $y=x$ 是在第 $2i+2$ 步（$i=0,1,\dots,n-1$），把路径写成</p>
+$$U\;P\;R\;Q.$$
+<p>其中 $U$ 是第一步向上，$R$ 是第一次回到对角线的那一步向右，$P$ 是夹在中间的一段。因为这是“第一次”回到对角线，$P$ 从高度 1 出发、始终不低于高度 1，最后回到高度 1，把高度整体减 1 就得到一条有 <i>i</i> 个向上步和 <i>i</i> 个向右步的 Dyck 路，共 $H_i$ 条。</p>
+<p>剩下的 $Q$ 从对角线出发，始终不越过对角线，最终走到 $(n,n)$，它的规模是 $n-1-i$，共有 $H_{n-1-i}$ 条。给定 $P$ 和 $Q$ 后，路径 $U P R Q$ 被唯一确定；反过来，任意一条路径也唯一分解成这四段。所以二者一一对应，方案数为 $H_iH_{n-1-i}$。</p>
+<p>让 <i>i</i> 从 0 到 $n-1$ 求和，就得到 $H_n=\sum_{i=0}^{n-1}H_iH_{n-1-i}$；边界 $H_0=1$ 对应空路径。</p>
+</div>
+<h3>6.5.2 第二类斯特林数 <span class="pg">（讲义第 83 页）</span></h3>
+
+<p>第二类斯特林数 S(<i>n</i>, <i>k</i>) 表示把 <i>n</i> 个不同的球放进 <i>k</i> 个相同的盒子、并且每个盒子都不空的方案数。它的递推式是</p>
+
+$$S(n,k)=k\,S(n-1,k)+S(n-1,k-1)$$
+
+<div class="pf"><div class="lb">证明</div>
+<p>看第 <i>n</i> 个球放在哪里，分两类。两类互不重叠，并且覆盖了所有方案。</p>
+<p><b>第一类：第 <i>n</i> 个球单独占一个盒子。</b>去掉这个盒子和这个球，剩下的 $n-1$ 个球要放进 $k-1$ 个非空盒子，方案数是 $S(n-1,k-1)$。</p>
+<p><b>第二类：第 <i>n</i> 个球和别的球共用一个盒子。</b>先把前 $n-1$ 个球分成 <i>k</i> 个非空盒子，方案数是 $S(n-1,k)$；第 <i>n</i> 个球可以放进其中任意一个盒子，有 <i>k</i> 种选择，所以方案数是 $kS(n-1,k)$。</p>
+<p>两类相加就得到 $S(n,k)=kS(n-1,k)+S(n-1,k-1)$。边界是 $S(n,1)=1$（全部放进一个盒子）、$S(n,n)=1$（每个球各占一个盒子）；当 $k\gt n$ 时不可能做到每个盒子非空，规定 $S(n,k)=0$。从 $n=1$ 开始，配合这些边界就能逐行填出整张表。</p>
+</div>
+
+<div class="tw"><table>
+<thead><tr><th><i>n</i> \ <i>k</i></th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td>1</td><td>1</td><td></td><td></td></tr>
+<tr><td>3</td><td>1</td><td>3</td><td>1</td><td></td></tr>
+<tr><td>4</td><td>1</td><td>7</td><td>6</td><td>1</td></tr>
+</tbody>
+</table></div>
+
+<p>验算一下 S(4, 2) = 2  $\times$  S(3, 2) + S(3, 1) = 2  $\times$  3 + 1 = 7：把 4 个球分成 2 堆的非空分法，确实是 7 种。边界是 S(<i>n</i>, 1) = S(<i>n</i>, <i>n</i>) = 1，而 <i>k</i> &gt; <i>n</i> 时 S(<i>n</i>, <i>k</i>) = 0。把所有 S(<i>n</i>, <i>k</i>) 按 <i>k</i> 加起来，就是贝尔数，它表示 <i>n</i> 个元素的所有划分方式数。</p>
+
+<h3>6.5.3 隔板法 <span class="pg">（讲义第 84 页）</span></h3>
+
+<p>隔板法解决的是“把 <i>n</i> 个<strong>相同</strong>的物品分给 <i>k</i> 个<strong>不同</strong>的人”这类问题，人也就是盒子。</p>
+
+<p><b>每人至少分 1 个：</b>把 <i>n</i> 个物品排成一列，它们之间有 <i>n</i>  -  1 个空隙，只要在这些空隙里插上 <i>k</i>  -  1 块板，就把物品分成了 <i>k</i> 段、每段归一个人。方案数就是从 <i>n</i>  -  1 个空隙里挑 <i>k</i>  -  1 个位置插板，即</p>
+
+$$\text{方案数}=C(n-1,k-1)$$
+
+<p><b>允许某个人一个都分不到：</b>先给每个人都“借”一个，变成 <i>n</i> + <i>k</i> 个物品、每人至少 1 个，插完板之后每人再还回 1 个，方案数是</p>
+
+$$\text{方案数}=C(n+k-1,k-1)$$
+
+<div class="blk"><div class="hd">图示：5 个物品分给 3 个人</div><div class="bd">
+<svg viewBox="0 0 330 96" width="330" height="96">
+<circle cx="30" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+<circle cx="70" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+<circle cx="110" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+<rect x="136" y="20" width="6" height="56" fill="#bf0000"/>
+<circle cx="172" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+<circle cx="212" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+<rect x="238" y="20" width="6" height="56" fill="#bf0000"/>
+<circle cx="274" cy="48" r="13" fill="#e9e9f3" stroke="#262686" stroke-width="2"/>
+</svg>
+<p>3 个物品 | 2 个物品 | 1 个物品：两块板把 5 个物品分成 3 段，对应第 1、2、3 个人分别拿到的个数。</p>
+</div></div>
+
+<p>以 5 个糖分给 3 个人为例：每人至少 1 个时是 C(4, 2) = 6 种；允许有人拿 0 个时是 C(7, 2) = 21 种。</p>
+<div class="pf"><div class="lb">证明</div>
+<p><b>（一）每人至少 1 个。</b>设第 $i$ 个人拿到 $x_i$ 个，问题等价于求正整数解 $x_1+\cdots+x_k=n$、$x_i\ge1$。</p>
+<p>把 $n$ 个相同的物品排成一列，它们之间有 $n-1$ 个空隙。给定一组正整数解，就在第 $x_1$ 与 $x_1+1$ 个物品之间、第 $x_1+x_2$ 与下一个物品之间 $\ldots$ 插板，共 $k-1$ 块板，唯一确定一种“选 $k-1$ 个空隙”的方式。</p>
+<p>反过来，给定 $k-1$ 个空隙（从左到右排列），各段长度就唯一确定了每人的个数，且每段至少 1 个。两个方向的构造互逆，所以“正整数解”与“从 $n-1$ 个空隙里选 $k-1$ 个”之间是一一对应：</p>
+$$\#\{\text{正整数解}\}=C(n-1,k-1)$$
+<p><b>（二）允许为空。</b>令 $y_i=x_i+1$，则 $y_i\ge1$ 且 $y_1+\cdots+y_k=n+k$，所以非负解与“$n+k$ 个物品分给 $k$ 人、每人至少 1 个”的正整数解一一对应，方案数是</p>
+$$C(n+k-1,k-1)$$
+<p>直观地说就是“先给每人预支 1 个、分完再还回来”，这一步不改变方案数。</p>
+<p>以 $n=5$、$k=3$ 验算：每人至少 1 个是 $C(4,2)=6$，允许为空是 $C(7,2)=21$，与正文一致。</p>
+</div>
+
+<div class="warn"><div class="hd">注意</div><div class="bd">
+<p>隔板法有两个前提：物品必须彼此相同（否则先选后分），人（盒子）必须彼此不同。如果盒子也相同，分的方案数就变成斯特林数 S(<i>n</i>, <i>k</i>)，不是组合数了；如果物品不同，那就是“每组内部还要排列”，要在隔板法的基础上再乘一堆阶乘。做题前先确认这两点，能避免绝大多数错用。</p>
+</div></div>
+
+<h3>6.5.4 球与盒的问题汇总 <span class="pg">（讲义第 85 页）</span></h3>
+
+<div class="tw"><table>
+<thead><tr><th>球</th><th>盒子</th><th>能否为空</th><th>方案数</th></tr></thead>
+<tbody>
+<tr><td><i>n</i> 个相同</td><td><i>k</i> 个不同</td><td>允许为空</td><td>C(<i>n</i> + <i>k</i>  -  1, <i>k</i>  -  1)</td></tr>
+<tr><td><i>n</i> 个相同</td><td><i>k</i> 个不同</td><td>不允许为空</td><td>C(<i>n</i>  -  1, <i>k</i>  -  1)</td></tr>
+<tr><td><i>n</i> 个不同</td><td><i>k</i> 个不同</td><td>允许为空</td><td> $k^{n}$ </td></tr>
+<tr><td><i>n</i> 个不同</td><td><i>k</i> 个不同</td><td>不允许为空</td><td><i>k</i>!  $\times$  S(<i>n</i>, <i>k</i>)</td></tr>
+<tr><td><i>n</i> 个不同</td><td><i>k</i> 个相同</td><td>不允许为空</td><td>S(<i>n</i>, <i>k</i>)</td></tr>
+<tr><td><i>n</i> 个不同</td><td><i>k</i> 个相同</td><td>允许为空</td><td>   $\sum_{i=1}^{k}$  S(<i>n</i>, <i>i</i>)</td></tr>
+<tr><td><i>n</i> 个相同</td><td><i>k</i> 个相同</td><td>允许/不允许（两种）</td><td>整数划分（无简单闭式，后续进阶）</td></tr>
+</tbody>
+</table></div>
+
+<p>这张表可以当成一个检查清单来用：先看球相同还是不同，再看盒子相同还是不同，最后看允不允许空盒，三个问题答完就能直接对应到右边一列。把表格记住比死记公式更可靠，因为任何一题的答案都能在表里找到出处。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>逐行给出依据，用的都是 6.1–6.5.2 已经证明过的结论。</p>
+<p><b>$n$ 个不同球、$k$ 个不同盒、允许空：$k^n$。</b>每个球独立地选择 $k$ 个盒子之一，$n$ 个球就是 $k$ 个选择连乘 $n$ 次，由乘法原理得 $k^n$。</p>
+<p><b>盒子不同、不允许空：$k!\,S(n,k)$。</b>先不管盒子编号，把 $n$ 个球分成 $k$ 个非空堆，方案数是 $S(n,k)$；再给这 $k$ 个堆配上不同的盒子编号，有 $k!$ 种配法。两步都互不重叠地覆盖所有方案，由乘法原理得 $k!\,S(n,k)$。</p>
+<p><b>盒子相同、不允许空：$S(n,k)$。</b>这正是第二类斯特林数的定义。</p>
+<p><b>盒子相同、允许空：$\sum_{i=1}^{k}S(n,i)$。</b>实际用到的非空盒数设为 $i$，则 $1\le i\le k$；对每个固定的 $i$，方案数是 $S(n,i)$。这 $k$ 种情形按“用了几个盒子”分类，互不重叠且覆盖全部方案，由加法原理得和式。</p>
+<p><b>$n$ 个相同球：隔板法。</b>见 6.5.3 节的证明。</p>
+<p><b>$n$ 个相同球、$k$ 个相同盒：整数划分。</b>这时只关心每个盒子装几个，盒子编号没有意义。允许空盒时，方案数就是把 $n$ 拆成不超过 $k$ 个正整数之和的拆分数，记为 $p(n,k)$；不允许空盒时，则是把 $n$ 拆成恰好 $k$ 个正整数之和。两种都没有像前面那样的简单闭式，讲义把它们标为后续进阶内容，这里只要求认出这个模型。</p>
+<p>所以这张表不是七个孤立公式，而是“球是否相同  $\times$  盒子是否相同  $\times$  是否允许空”三个维度上的组合计数，每一格都能从乘法原理或斯特林数推出。</p>
+</div>
+
+<h3>6.5.5 常用组合恒等式 <span class="pg">（讲义第 86 页）</span></h3>
+
+<ul>
+<li>对称：C(<i>n</i>, <i>m</i>) = C(<i>n</i>, <i>n</i>  -  <i>m</i>)</li>
+<li>帕斯卡：C(<i>n</i>, <i>m</i>) = C(<i>n</i>  -  1, <i>m</i>) + C(<i>n</i>  -  1, <i>m</i>  -  1)</li>
+<li>吸收：<i>m</i>  $\times$  C(<i>n</i>, <i>m</i>) = <i>n</i>  $\times$  C(<i>n</i>  -  1, <i>m</i>  -  1)</li>
+<li>求和：   $\sum_{i=0}^{n}$  C(<i>n</i>, <i>i</i>) =  $2^{n}$ </li>
+<li>平方和：   $\sum_{i=0}^{n}$   $C(n, i)^{2}$  = C(2<i>n</i>, <i>n</i>)</li>
+<li>交错和：   $\sum_{i=0}^{n}$   $( - 1)^{i}$  C(<i>n</i>, <i>i</i>) = 0（<i>n</i>  $\ge$  1）</li>
+<li>下指标：   $\sum_{i=m}^{n}$  C(<i>i</i>, <i>m</i>) = C(<i>n</i> + 1, <i>m</i> + 1)，也就是“从 <i>n</i> + 1 个里选 <i>m</i> + 1 个”的另一种算法</li>
+</ul>
+
+<p>这些恒等式不需要死记硬背，用到的时候都能用“每个元素选或不选”“最后一个元素选不选”“从 <i>n</i> + 1 个里选出 <i>m</i> + 1 个，看最大的那个被选中的位置”这类组合解释现场推出来，推一遍就记牢了。</p>
+<div class="pf"><div class="lb">证明</div>
+<p>对称、帕斯卡、吸收、求和、平方和分别在 6.2 节证明过，这里补上另外两条，并给出统一的多项式观点。</p>
+<p><b>交错和：</b>$\sum_{i=0}^{n}(-1)^iC(n,i)=0\ (n\ge1)$。在二项式定理 $(x+y)^n=\sum_i C(n,i)x^iy^{n-i}$ 中取 $x=-1$、$y=1$，左边是 $0^n=0$，右边正是交错和。</p>
+<p><b>下指标：</b>$\sum_{i=m}^{n}C(i,m)=C(n+1,m+1)$。由帕斯卡恒等式 $C(i+1,m+1)=C(i,m+1)+C(i,m)$，即</p>
+$$C(i,m)=C(i+1,m+1)-C(i,m+1)$$
+<p>把它代入求和，中间项两两抵消：</p>
+$$\sum_{i=m}^{n}C(i,m)=C(n+1,m+1)-C(m,m+1)=C(n+1,m+1)$$
+<p>最后一步用到 $m&lt;m+1$ 时 $C(m,m+1)=0$。</p>
+<p><b>范德蒙德卷积：</b>$C(n+m,k)=\sum_{i=0}^{k}C(n,i)\,C(m,k-i)$。由 $(1+x)^n(1+x)^m=(1+x)^{n+m}$ 比较 $x^k$ 的系数即得；取 $n=m=k$ 就回到平方和恒等式 $\sum_i C(n,i)^2=C(2n,n)$。</p>
+<p>统一的观点是：组合恒等式几乎都能在 $(1+x)$ 的幂式里比较系数，或者用“选/不选”“按第 n 个元素分类”这类组合解释搭出一个双射。前者是代数方法，后者是组合方法，两条路都能把结论推到 $n$ 的任意取值。</p>
+</div>
+
+<h3>习题：洛谷 P1044 栈 <span class="pg">（讲义第 87–88 页）</span></h3>
+
+<p>题目给出一个栈的入栈序列 1 到 <i>n</i>，问不同的出栈序列一共有多少种，样例 <i>n</i> = 3 的答案是 5。对于 <i>n</i> = 3，5 种出栈顺序是 123、132、213、231、321，而 312 是做不到的（3 先出来意味着 1、2 都已经在栈里，栈顶只能是 2）。</p>
+
+<p>这个数正好是卡特兰数 H(<i>n</i>)。原因和括号匹配完全一样：把“入栈”想成左括号、“出栈”想成右括号，任何时刻出栈次数不能超过入栈次数，正好就是括号序列的合法条件。所以直接套卡特兰数的公式，用阶乘和逆元算 C(2<i>n</i>, <i>n</i>) / (<i>n</i> + 1) 即可，<i>n</i> 不超过 18 时用递推或者直接算都行。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入输入输出等常用组件
+using namespace std;              // 展开 std 名字空间
+
+int main() {
+    int n;                        // 栈的容量，也就是入栈元素个数
+    cin &gt;&gt; n;                     // 读入 n
+    long long h = 1;              // H(0) = 1
+    for (int i = 1; i &lt;= n; i++)  // 用递推式逐个求 H(i)
+        h = h * (4LL * i - 2) / (i + 1); // H(i)=H(i-1)*(4i-2)/(i+1)
+    cout &lt;&lt; h &lt;&lt; endl;            // 输出 H(n)，即合法出栈序列数
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">3</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">5</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是元素个数</div>
+</div>
+
+<p>这个递推之所以能精确整除，是因为 <i>h</i> 每一步乘完之后一定能使结果被 (<i>i</i> + 1) 整除，这一点在 <i>n</i>  $\le$  18 的范围内用 <code>long long</code> 是安全的；如果 <i>n</i> 更大、答案要取模，就换成“阶乘 + 逆元”的写法。</p>
+
+<h3>习题：洛谷 P1375 小猫 <span class="pg">（讲义第 89–90 页）</span></h3>
+
+<p>题目说 2<i>n</i> 只小猫站成一圈，主人要用绳子把它们两两绑在一起，要求任意两条绳子不能交叉，求配对方案数模  $10^{9}$  + 7 的结果。数据范围是 <i>n</i>  $\le$  100000，样例 <i>n</i> = 3 的答案是 5。</p>
+
+<p>先要想清楚它为什么是卡特兰数。在圆上取定一只猫，和它配对的猫把整个圈分成左右两部分，剩下的猫只能在各自那一侧内部配对，否则绳子一定会交叉；设其中一侧有 2<i>k</i> 只猫、另一侧有 2(<i>n</i>  -  1  -  <i>k</i>) 只猫，方案数就是 H(<i>k</i>)  $\times$  H(<i>n</i>  -  1  -  <i>k</i>)，把所有 <i>k</i> 加起来，正好就是卡特兰数那个递推关系 H(<i>n</i>) =  $\sum$  H(<i>k</i>)  $\times$  H(<i>n</i>  -  1  -  <i>k</i>)。所以答案就是第 <i>n</i> 个卡特兰数，<i>n</i> = 3 时是 5，和样例对得上。</p>
+
+<p>因为 <i>n</i> 到 10 万、还必须取模，就用 6.3.3 的阶乘 + 逆元：先预处理 1 到 2<i>n</i> 的阶乘和阶乘逆元，再用 O(1) 的公式算 C(2<i>n</i>, <i>n</i>)  $\times$  inv(<i>n</i> + 1)。 $10^{9}$  + 7 是素数，而且 2<i>n</i> 远小于模数，逆元一定存在，这正是 6.3.3 那套模板最典型的应用场景。</p>
+
+<p>也可以用相减的写法 H(<i>n</i>) = C(2<i>n</i>, <i>n</i>)  -  C(2<i>n</i>, <i>n</i>  -  1)，但要注意相减之后可能是负数，要先加 <i>p</i> 再取模。两种写法都可以，乘法中间结果记得用 <code>long long</code>。</p>
+
+</section>
+
+<section id="ch7">
+<h2>七、总结与速查</h2>
+
+<h3>7.1 全部算法速查表 <span class="pg">（讲义第 92 页）</span></h3>
+
+<div class="tw"><table>
+<thead><tr><th>算法</th><th>解决什么问题</th><th>复杂度</th><th>适用数据范围</th><th>所在小节</th></tr></thead>
+<tbody>
+<tr><td>快速幂</td><td>求  $a^{k}$  mod <i>p</i></td><td>O(log <i>k</i>)</td><td><i>k</i> 任意大</td><td>1.7</td></tr>
+<tr><td>试除法</td><td>判断单个 <i>n</i> 是否素数</td><td>O( $\sqrt{n}$ )</td><td><i>n</i>  $\le$   $10^{9}$ </td><td>2.2</td></tr>
+<tr><td>埃氏筛</td><td>求 1 到 <i>n</i> 的素数表</td><td>O(<i>n</i> log log <i>n</i>)</td><td><i>n</i>  $\le$   $10^{7}$ </td><td>2.3.1</td></tr>
+<tr><td>线性筛</td><td>求 1 到 <i>n</i> 的素数表</td><td>O(<i>n</i>)</td><td><i>n</i>  $\le$   $10^{8}$ </td><td>2.3.2</td></tr>
+<tr><td>欧拉函数（单点）</td><td>求单个  $\varphi$ (<i>n</i>)</td><td>O( $\sqrt{n}$ )</td><td><i>n</i>  $\le$   $10^{9}$ </td><td>2.4.1</td></tr>
+<tr><td>线性筛求  $\varphi$ </td><td>求 1 到 <i>n</i> 所有  $\varphi$ </td><td>O(<i>n</i>)</td><td><i>n</i>  $\le$   $10^{7}$ </td><td>2.5</td></tr>
+<tr><td>gcd</td><td>最大公约数</td><td>O(log <i>n</i>)</td><td>任意整数</td><td>3.2</td></tr>
+<tr><td>lcm</td><td>最小公倍数</td><td>O(log <i>n</i>)</td><td>注意先除后乘</td><td>3.3</td></tr>
+<tr><td>exgcd</td><td>解 <i>ax</i> + <i>by</i> = gcd(<i>a</i>, <i>b</i>)</td><td>O(log <i>n</i>)</td><td>系数用 long long</td><td>4.3</td></tr>
+<tr><td>逆元（exgcd）</td><td>求单个逆元</td><td>O(log <i>p</i>)</td><td>gcd(<i>a</i>, <i>p</i>) = 1</td><td>5.3.1</td></tr>
+<tr><td>逆元（费马）</td><td>求单个逆元</td><td>O(log <i>p</i>)</td><td><i>p</i> 必须是素数</td><td>5.3.2</td></tr>
+<tr><td>逆元（线性）</td><td>求 1 到 <i>n</i> 的逆元表</td><td>O(<i>n</i>)</td><td><i>p</i> 是素数且 <i>n</i> &lt; <i>p</i></td><td>5.3.3</td></tr>
+<tr><td>组合数（公式法）</td><td>求精确的 C(<i>n</i>, <i>m</i>)</td><td>O(<i>m</i>)</td><td><i>n</i>  $\le$  60 左右，不取模</td><td>6.3.1</td></tr>
+<tr><td>组合数（杨辉三角）</td><td>C(<i>n</i>, <i>m</i>) mod <i>p</i></td><td>O( $n^{2}$ )</td><td><i>n</i>  $\le$  5000，模数不要求素数</td><td>6.3.2</td></tr>
+<tr><td>组合数（阶乘逆元）</td><td>C(<i>n</i>, <i>m</i>) mod <i>p</i></td><td>O(<i>n</i>) 预处理、O(1) 查询</td><td><i>n</i> &lt; <i>p</i>，<i>p</i> 是素数</td><td>6.3.3</td></tr>
+<tr><td>卢卡斯定理</td><td>大组合数取模</td><td>O(<i>p</i> + $\log_p n$)</td><td><i>n</i> 极大、<i>p</i> 小素数</td><td>6.3.4</td></tr>
+<tr><td>卡特兰数</td><td>括号匹配、出栈序列等</td><td>O(<i>n</i>)</td><td>看模数是否为素数</td><td>6.5.1</td></tr>
+<tr><td>第二类斯特林数</td><td><i>n</i> 个不同球放进 <i>k</i> 个相同盒</td><td>O(<i>nk</i>)</td><td><i>k</i> 不能太大</td><td>6.5.2</td></tr>
+<tr><td>隔板法</td><td><i>n</i> 个相同物品分给 <i>k</i> 个人</td><td>O(1)</td><td>物品相同、人不同</td><td>6.5.3</td></tr>
+</tbody>
+</table></div>
+
+<h3>7.2 最常用的一套模板 <span class="pg">（讲义第 93 页）</span></h3>
+
+<p>把本讲后半段最常用的几样东西拼在一起，就是下面这一套：快速幂、阶乘、阶乘逆元、组合数。所有取模的题几乎都能直接拿它当骨架，只需要把模数和数据范围改一改。</p>
+
+<pre class="code"><code>#include &lt;bits/stdc++.h&gt;          // 万能头：引入 vector 等常用组件
+using namespace std;              // 展开 std 名字空间
+
+const long long MOD = 1000000007; // 常用模数，必须是素数
+const int MAXN = 2000005;         // 预处理上限
+long long fac[MAXN], invFac[MAXN]; // 阶乘与阶乘逆元
+
+long long qmi(long long a, long long k) { // 快速幂
+    long long res = 1;            // 答案初值
+    while (k &gt; 0) {               // 逐位处理指数
+        if (k &amp; 1) res = res * a % MOD; // 当前位为 1
+        a = a * a % MOD;          // 底数平方
+        k &gt;&gt;= 1;                  // 指数右移
+    }
+    return res;                   // 返回结果
+}
+
+void init(int n) {                // 预处理阶乘和逆元
+    fac[0] = 1;                   // 0! = 1
+    for (int i = 1; i &lt;= n; i++)  // 顺序求阶乘
+        fac[i] = fac[i - 1] * i % MOD; // 递推
+    invFac[n] = qmi(fac[n], MOD - 2); // 求 n! 的逆元
+    for (int i = n; i &gt;= 1; i--)  // 从后往前推
+        invFac[i - 1] = invFac[i] * i % MOD; // 递推
+}
+
+long long C(int n, int m) {       // 组合数
+    if (m &lt; 0 || m &gt; n) return 0; // 不合法参数
+    return fac[n] * invFac[m] % MOD * invFac[n - m] % MOD; // 套公式
+}
+
+int main() {
+    int n, m;                     // 求 C(n,m) 和第 n 个卡特兰数
+    cin &gt;&gt; n &gt;&gt; m;                // 读入 n 和 m
+    init(2 * n);                  // 预处理到 2n
+    long long cat = C(2 * n, n) * qmi(n + 1, MOD - 2) % MOD; // 卡特兰数公式
+    cout &lt;&lt; C(n, m) &lt;&lt; " " &lt;&lt; cat &lt;&lt; endl; // 输出两个结果
+    return 0;                     // 正常结束
+}</code></pre>
+<div class="io">
+  <div><span class="io-lb">样例输入</span><pre class="io-pre">5 2</pre></div>
+  <div><span class="io-lb">样例输出</span><pre class="io-pre">10 42</pre></div>
+  <div class="io-cx"><span class="io-lb">时间复杂度</span>O(n)，n 是预处理上限</div>
+</div>
+
+<p>使用前记得在 <code>main</code> 里先调用一次 <code>init()</code>，并且确认题目给的 <i>n</i> 没有超过 <code>N</code>。另外这套模板默认模数是素数  $10^{9}$  + 7，如果题目换成了别的模数，先判断它是不是素数，再决定能不能用逆元。</p>
+
+<h3>7.3 学习建议 <span class="pg">（讲义第 94 页）</span></h3>
+
+<p><b>先理解证明，再背板子。</b>讲义里反复出现的几个证明——exgcd 的回代推导、线性筛里那句 break 为什么不会漏筛、费马小定理的排列论证——都是“写错时能自己发现”的关键。理解了推导，代码写错时你才能在调试器里看出是哪一步错了；只背板子的人一旦出错，往往连错在哪都不知道。</p>
+
+<p><b>手算小样例。</b>每个算法都拿一组小数据手工跑一遍：n = 10 的线性筛、gcd(48, 18) 的辗转相除、exgcd(3, 10) 的回代、p = 13 的逆元递推。算的时候把每一轮的状态写成表格，再和自己的代码逐轮对照，比对着标准答案看到 accept 有用得多。</p>
+
+<p><b>数论是积累型的。</b>刚开始看欧拉函数和逆元会觉得抽象，这是正常的；多见几种题型、多做几道题之后，你会发现这些结论反复出现在相同的位置上。不要因为一次没看懂就跳过，先记住“它解决什么问题、什么时候用”，用着用着自然就理解了。</p>
+
+<p><b>注意模运算。</b>竞赛里绝大多数数论题都要取模，忘记 <code>% MOD</code>、先乘后除导致溢出、相减之后得到负数，是最常见的三类错误。写每一处乘法时都问一句“这里会不会溢出、要不要取模”，能省下很多调试时间。</p>
+
+<p class="totop"><a href="#top">回到顶部</a></p>
+
+</section>
+
+</main>
+
+<footer class="foot">
+  <div></div>
+  <div></div>
+  <div></div>
+</footer>
+
+</body>
+</html>
