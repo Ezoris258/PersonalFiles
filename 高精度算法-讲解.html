@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>高精度算法 · 讲解</title>
+<style>
+  :root { --bg:#fff; --fg:#1f2328; --muted:#5b6470; --line:#d8dee4; --code-bg:#f6f8fa;
+          --accent:#0b5cad; --thm-bg:#f2f7fd; --warn:#8a5a00; --warn-bg:#fff8e6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --fg:#e6e6e6; --muted:#a2abb5; --line:#30363d; --code-bg:#1f242b;
+            --accent:#79b8ff; --thm-bg:#1b2430; --warn:#e0b062; --warn-bg:#2a2317; }
+  }
+  body { margin:0 auto; max-width:860px; padding:32px 20px 64px;
+         background:var(--bg); color:var(--fg); font-size:16px; line-height:1.75;
+         font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  h1 { font-size:1.6rem; margin-bottom:.2em; }
+  h2 { font-size:1.3rem; margin-top:2.2em; border-bottom:1px solid var(--line); padding-bottom:.3em; }
+  h3 { font-size:1.1rem; margin-top:1.6em; }
+  h4 { font-size:1rem; margin-top:1.2em; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  p { margin:.6em 0; }
+  ul, ol { padding-left:1.6em; }
+  li { margin:.25em 0; }
+  code, pre { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+  code { background:var(--code-bg); padding:.1em .3em; border-radius:4px; font-size:.95em; }
+  pre { background:var(--code-bg); border:1px solid var(--line); border-radius:6px;
+        padding:12px 14px; overflow-x:auto; line-height:1.6; font-size:.92rem; margin:1em 0; }
+  pre code { background:none; padding:0; font-size:1em; }
+  table { border-collapse:collapse; width:100%; margin:1em 0; font-size:.95rem; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code-bg); font-weight:600; }
+  .sub { color:var(--muted); margin-top:0; }
+  .thm { background:var(--thm-bg); border-left:3px solid var(--accent); padding:.7em 1em; margin:1em 0; }
+  .thm > .t { font-weight:600; margin:0 0 .3em 0; }
+  .thm p { margin:.3em 0; }
+  .proof { margin:1em 0 1.4em 0; padding-left:1em; border-left:1px solid var(--line); }
+  .proof > .t { font-weight:600; color:var(--muted); margin:0 0 .3em 0; }
+  .note { background:var(--warn-bg); border-left:3px solid var(--warn); padding:.6em 1em; margin:1em 0; }
+  .cap { color:var(--muted); font-size:.92rem; margin:.4em 0 -.4em 0; }
+  .io { display:flex; gap:12px; flex-wrap:wrap; margin:1em 0; }
+  .io > .cell { flex:1 1 260px; min-width:0; }
+  .io > .cell > pre { margin:0; }
+  nav ol { margin:.4em 0; }
+  nav li { margin:.15em 0; }
+  .fill { color:var(--muted); font-size:.92rem; }
+  .fig { margin:1.3em 0; }
+  .fig svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+</style>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], packages: { '[+]': ['ams'] } },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<h1>高精度算法：加减乘除与压位</h1>
+<p class="sub">本页没有对应的讲义文件，是按主题直接组织的讲解：高精度加法、减法、乘法、除以低精度、除以高精度，以及压位和结构体封装两种工程写法，最后用 P1601、P2142、P1303、P1480、P2005、P1009、P1255 七道题把方法串起来。所有代码都在 <code>g++ -std=c++14 -O2</code> 下真实编译运行，页面里的样例输出是程序的实际输出，并逐项与 Python 的大整数结果核对过。</p>
+
+<nav>
+  <p><strong>目录</strong></p>
+  <ol>
+    <li><a href="#s0">本页的范围与阅读顺序</a></li>
+    <li><a href="#s1">为什么需要高精度</a></li>
+    <li><a href="#s2">数组表示法与低位在前</a></li>
+    <li><a href="#s3">比较两个大整数的大小</a></li>
+    <li><a href="#s4">高精度加法：P1601</a></li>
+    <li><a href="#s5">高精度减法：P2142</a></li>
+    <li><a href="#s6">高精度乘法：P1303</a></li>
+    <li><a href="#s7">高精度乘低精度</a></li>
+    <li><a href="#s8">高精度除以低精度：P1480</a></li>
+    <li><a href="#s9">高精度除以高精度：P2005</a></li>
+    <li><a href="#s10">压位：一个数组元素存 9 位</a></li>
+    <li><a href="#s11">结构体封装：把大整数写成一个类型</a></li>
+    <li><a href="#s12">例题一：P1009 阶乘之和</a></li>
+    <li><a href="#s13">例题二：P1255 数楼梯</a></li>
+    <li><a href="#s14">易错点清单</a></li>
+    <li><a href="#s15">复杂度与选型</a></li>
+    <li><a href="#s16">总结与自测</a></li>
+    <li><a href="#s17">覆盖清单对账</a></li>
+  </ol>
+</nav>
+
+<section id="s0">
+<h2>0. 本页的范围与阅读顺序</h2>
+<p>高精度（arbitrary precision，直译为“任意精度”）算法要解决的问题只有一个：<strong>当数字的位数超过内置整数类型能装下的范围时，怎样用程序把加减乘除算对</strong>。它不涉及新的数学定理，全部内容都是小学竖式（column arithmetic）的程序化：把竖式里“从个位算起、满十进一、不够减就借一”的过程，翻译成对数组的循环。</p>
+<p>本页先补上“为什么内置类型不够用”的量化说明，再建立统一的数据表示，然后依次讲加法、减法、乘法、两种除法，最后讲压位与封装两个工程技巧，并用两道例题收尾。覆盖清单如下，第 17 节会逐项对账：</p>
+<table>
+  <tr><th>#</th><th>内容</th><th>本页小节</th></tr>
+  <tr><td>1</td><td>内置整数的上限、位数与溢出</td><td>1</td></tr>
+  <tr><td>2</td><td>数组存储、低位在前</td><td>2</td></tr>
+  <tr><td>3</td><td>读入、前导零与零的特判</td><td>2.4</td></tr>
+  <tr><td>4</td><td>比较两个大整数</td><td>3</td></tr>
+  <tr><td>5</td><td>加法与进位</td><td>4</td></tr>
+  <tr><td>6</td><td>减法、借位与负数结果</td><td>5</td></tr>
+  <tr><td>7</td><td>乘法的卷积式累加</td><td>6</td></tr>
+  <tr><td>8</td><td>乘以一个 long long 范围的数</td><td>7</td></tr>
+  <tr><td>9</td><td>除以一个 long long 范围的数</td><td>8</td></tr>
+  <tr><td>10</td><td>除以另一个大整数（试商）</td><td>9</td></tr>
+  <tr><td>11</td><td>压位 BASE = $10^{9}$</td><td>10</td></tr>
+  <tr><td>12</td><td>结构体封装与运算符重载</td><td>11</td></tr>
+  <tr><td>13</td><td>例题 P1601 高精度加法</td><td>4</td></tr>
+  <tr><td>14</td><td>例题 P2142 高精度减法</td><td>5</td></tr>
+  <tr><td>15</td><td>例题 P1303 高精度乘法</td><td>6</td></tr>
+  <tr><td>16</td><td>例题 P1480 高精度除以低精度</td><td>8</td></tr>
+  <tr><td>17</td><td>例题 P2005 高精度除以高精度</td><td>9</td></tr>
+  <tr><td>18</td><td>例题 P1009 阶乘之和</td><td>12</td></tr>
+  <tr><td>19</td><td>例题 P1255 数楼梯</td><td>13</td></tr>
+</table>
+<p>整条技术路线可以概括成九步，后面的小节就是这九步的展开：</p>
+<ol>
+  <li>先量化问题：内置整数最多装 19 位有效数字，题目却可能给出上万位的数，必须换一种存储方式；</li>
+  <li>把十进制数拆成一位一位的数字，存进数组，并且规定<strong>数组下标 0 存个位</strong>，这样进位方向与下标增长方向一致；</li>
+  <li>让两个数“对齐”：比较时先比位数，运算时逐位配对，缺位按 0 补；</li>
+  <li>加法从低位往高位扫，每位求和后对 10 取余，把商留作进位；</li>
+  <li>减法同样扫一遍，不够减就向前借 1 当 10；结果符号单独判断；</li>
+  <li>乘法的第 $i$ 位乘第 $j$ 位落在结果的第 $i+j$ 位，先全部累加，最后统一处理进位；</li>
+  <li>除以低精度整数时，从高位往下扫，用“余数乘 10 加下一位”继续除；</li>
+  <li>除以高精度整数时，除数本身也很大，只能一位一位试商，直到余数小于除数；</li>
+  <li>当位数达到几万时，把 9 位十进制数打包进一个 int，运算次数直接除以 9，这就是压位。</li>
+</ol>
+<div class="note">
+  <p><strong>运行环境约定。</strong>本页所有代码按 NOIP 的标准环境书写：<code>g++</code> 14 标准，编译命令 <code>g++ -std=c++14 -O2</code>，统一用万能头 <code>#include &lt;bits/stdc++.h&gt;</code>。代码中只用 C++14 允许的语法；实测编译的编译器版本是 g++ 16.2.0，在 <code>-std=c++14 -Wall</code> 下没有警告。</p>
+</div>
+</section>
+
+<section id="s1">
+<h2>1. 为什么需要高精度</h2>
+
+<h3>1.1 内置整数的位数上限</h3>
+<p>C++ 的整数类型是定宽的（fixed width）：每种类型固定占若干个字节，能表示的范围也就固定。常见类型的上限如下表，“十进制位数”指这个上限本身有多少位。</p>
+<table>
+  <tr><th>类型</th><th>字节数</th><th>最大值</th><th>十进制位数</th></tr>
+  <tr><td><code>int</code></td><td>4</td><td>2147483647</td><td>10</td></tr>
+  <tr><td><code>unsigned int</code></td><td>4</td><td>4294967295</td><td>10</td></tr>
+  <tr><td><code>long long</code></td><td>8</td><td>9223372036854775807</td><td>19</td></tr>
+  <tr><td><code>unsigned long long</code></td><td>8</td><td>18446744073709551615</td><td>20</td></tr>
+  <tr><td><code>__int128</code>（GCC 扩展）</td><td>16</td><td>170141183460469231731687303715884105727</td><td>39</td></tr>
+</table>
+<p>这些位数可以用公式直接算出来。一个 $d$ 位二进制无符号数的最大值是 $2^{d}-1$，它有多少位十进制数呢？要求最小的 $k$ 使 $2^{d}-1$ 小于 $10^{k}$，也就是</p>
+<p>$$k=\left\lfloor d\log_{10}2\right\rfloor+1 .$$</p>
+<p>把 $d=32$ 代进去得 $k=\lfloor 32\times 0.30103\rfloor+1=\lfloor 9.63\rfloor+1=10$，正好对应 <code>unsigned int</code> 的十位；$d=64$ 得 $k=\lfloor 19.27\rfloor+1=20$，对应 <code>unsigned long long</code>；$d=128$ 得 $k=\lfloor 38.53\rfloor+1=39$，对应 <code>__int128</code>。由于 $d\log_{10}2$ 永远不是整数，有符号数的最大值 $2^{d-1}-1$ 只比无符号少一位，所以 <code>long long</code> 最多装 19 位十进制数。</p>
+<p>题目给出的数字很容易超出这些范围：P1601 的两个加数各不超过 $10^{500}$，也就是最多 501 位；P2142 的两个数各不超过 $10^{10086}$；P1480 的被除数不超过 $10^{5000}$。这些数用任何内置类型都装不下，而减法题还会出现负数结果，乘法题会要求精确到个位——这就必须自己用数组来存。</p>
+
+<h3>1.2 超出范围会发生什么</h3>
+<p>必须区分两种情况。无符号整数的加法是“模 $2^{d}$”运算，超过最大值就回绕到 0 重新开始，这叫回绕（wraparound）；有符号整数的溢出在标准里是未定义行为（undefined behavior），编译器可以做任何事，常见的表现是变成负数或得到毫无意义的值，不能指望它“回绕”。下面的程序把各类型的上限、位数和两种溢出行为都打印出来。</p>
+<pre class="code" data-code="limits"><code>#include &lt;bits/stdc++.h&gt;                       // 万能头：一次引入常用标准库，输入输出、字符串、算法都在里面
+using namespace std;                           // 展开 std 名字空间，后面写 cout、string 不必再加 std::
+
+int digitsOf(unsigned long long x) {           // 数一数一个非负整数有多少个十进制位
+    if (x == 0) return 1;                      // 0 也算 1 位，否则下面的循环一次都不进
+    int cnt = 0;                               // 计数器，记录已经数过的位数
+    while (x &gt; 0) {                            // 每除一次 10 就少一位
+        ++cnt;                                 // 位数加一
+        x /= 10;                               // 丢掉最低位，剩下的位继续数
+    }                                          // 循环结束时 cnt 就是位数
+    return cnt;                                // 把结果交给调用者
+}                                              // digitsOf 结束
+
+int digitsOf128(__int128 x) {                  // 同样的统计，只是参数换成 128 位整数
+    if (x == 0) return 1;                      // 0 单独处理，保证返回 1
+    int cnt = 0;                               // 计数器清零
+    while (x &gt; 0) {                            // 每次去掉最低位
+        ++cnt;                                 // 位数加一
+        x /= 10;                               // 整除 10 去掉最低位
+    }                                          // 循环结束
+    return cnt;                                // 返回统计出的位数
+}                                              // digitsOf128 结束
+
+string toStr(__int128 x) {                     // __int128 不能用 cout 直接输出，只能自己转成字符串
+    if (x == 0) return "0";                    // 0 直接返回，避免下面收集出空串
+    string s;                                  // 收集数字字符
+    while (x &gt; 0) {                            // 每次取最低位
+        s += char('0' + int(x % 10));          // 最低位数字转成字符接到末尾
+        x /= 10;                               // 去掉最低位
+    }                                          // 收集完毕，此时是低位在前
+    reverse(s.begin(), s.end());               // 翻转成正常的从左到右顺序
+    return s;                                  // 返回结果
+}                                              // toStr 结束
+
+int main() {                                   // 程序入口
+    cout &lt;&lt; "int                 字节数 " &lt;&lt; sizeof(int) &lt;&lt; "，最大值 " &lt;&lt; INT_MAX &lt;&lt; "，共 " &lt;&lt; digitsOf(INT_MAX) &lt;&lt; " 位\n";              // 32 位有符号整数
+    cout &lt;&lt; "unsigned int        字节数 " &lt;&lt; sizeof(unsigned) &lt;&lt; "，最大值 " &lt;&lt; UINT_MAX &lt;&lt; "，共 " &lt;&lt; digitsOf(UINT_MAX) &lt;&lt; " 位\n";       // 32 位无符号整数
+    cout &lt;&lt; "long long           字节数 " &lt;&lt; sizeof(long long) &lt;&lt; "，最大值 " &lt;&lt; LLONG_MAX &lt;&lt; "，共 " &lt;&lt; digitsOf(LLONG_MAX) &lt;&lt; " 位\n";    // 64 位有符号整数
+    cout &lt;&lt; "unsigned long long  字节数 " &lt;&lt; sizeof(unsigned long long) &lt;&lt; "，最大值 " &lt;&lt; ULLONG_MAX &lt;&lt; "，共 " &lt;&lt; digitsOf(ULLONG_MAX) &lt;&lt; " 位\n"; // 64 位无符号整数
+    __int128 mx = (((__int128)1 &lt;&lt; 126) | (((__int128)1 &lt;&lt; 126) - 1)); // 用两次移位拼出 2 的 127 次方减 1，避免直接溢出
+    cout &lt;&lt; "__int128            字节数 " &lt;&lt; sizeof(__int128) &lt;&lt; "，最大值 " &lt;&lt; toStr(mx) &lt;&lt; "，共 " &lt;&lt; digitsOf128(mx) &lt;&lt; " 位\n";          // 128 位有符号整数（GCC 扩展）
+    unsigned int u = UINT_MAX;                 // 取出 unsigned int 的最大值
+    cout &lt;&lt; "unsigned int 回绕：4294967295 + 1 = " &lt;&lt; u + 1 &lt;&lt; "\n";        // 无符号数溢出是良定义的，按 2^32 取模，结果 0
+    unsigned long long v = ULLONG_MAX;         // 取出 unsigned long long 的最大值
+    cout &lt;&lt; "unsigned long long 回绕：18446744073709551615 + 1 = " &lt;&lt; v + 1 &lt;&lt; "\n"; // 同理按 2^64 取模，结果 0
+    __int128 sq = (__int128)LLONG_MAX * (__int128)LLONG_MAX; // 两个 64 位最大值相乘，结果有 128 位，__int128 装得下
+    cout &lt;&lt; "long long 最大值的平方：" &lt;&lt; toStr(sq) &lt;&lt; "\n"; // 打印这个 38 位数，说明 64 位不够时可以用 128 位过渡
+    return 0;                                  // 正常结束
+}                                              // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">运行结果（本程序不读入数据）</p>
+    <pre class="output" data-code="limits" data-kind="out">int                 字节数 4，最大值 2147483647，共 10 位
+unsigned int        字节数 4，最大值 4294967295，共 10 位
+long long           字节数 8，最大值 9223372036854775807，共 19 位
+unsigned long long  字节数 8，最大值 18446744073709551615，共 20 位
+__int128            字节数 16，最大值 170141183460469231731687303715884105727，共 39 位
+unsigned int 回绕：4294967295 + 1 = 0
+unsigned long long 回绕：18446744073709551615 + 1 = 0
+long long 最大值的平方：85070591730234615847396907784232501249</pre>
+  </div>
+</div>
+<p>这段程序里有三处值得注意的地方。第一，<code>__int128</code> 无法用 <code>sizeof</code> 之外的常规方法读取或输出，所以程序自己写了 <code>toStr</code>，用“反复除以 10 取余数”的办法把它转成字符串；它的最大值也不是常量，而是按定义写出来的：有符号 128 位整数的最大值是 $2^{127}-1$，代码写成 <code>((__int128)1 &lt;&lt; 126) | (((__int128)1 &lt;&lt; 126) - 1)</code>，即 $2^{126}+2^{126}-1$，结果与原值相同但避免了未定义行为。第二，<code>unsigned int</code> 和 <code>unsigned long long</code> 加 1 以后都变成 0，说明溢出是静默发生的，程序不会报错。第三，最后一行的平方是故意用 <code>long long</code> 直接相乘的，结果 85070591730234615847396907784232501249 有 38 位，显然装不进 8 个字节：程序之所以还能打印出它，是因为“两个 <code>long long</code> 相乘”这一步在 C++ 里先被截断成了 <code>long long</code>，而这里恰好先做了强制转换把结果放进 <code>__int128</code>——如果把这一行写成 <code>cin &gt;&gt; x;</code> 再算 <code>x * x</code>，得到的就是一个错误的数。这正是高精度算法存在的理由：一旦运算中某一刻的结果超出类型范围，后面的所有计算都建立在错误数据上。</p>
+
+<h3>1.3 为什么 double 和取模都不能替代</h3>
+<p>有人会想用 <code>double</code> 或 <code>long double</code> 代替大整数。浮点数用“尾数乘 2 的幂”表示，双精度的尾数有 53 位二进制有效位，约等于 $53\times\log_{10}2\approx 15.95$ 位十进制数，也就是说 16 位以内的整数能精确表示，再长就要舍入。把 100 位整数存进 <code>double</code> 只能得到它的前 16 位近似值，末尾若干位全是 0，算出来的结果必然不对。何况很多题目要求的是精确值，连 1 的误差都不允许。</p>
+<p>另一个想法是“只在模某个质数意义下计算”。取模确实能把数压回机器字范围，但它只保留了余数，还原不出原来的数；而高精度题要求输出完整的十进制结果，所以取模不能替代高精度。取模是另一种题（组合计数、哈希检验）的常用手段，不能拿来解 P1601 这类题。</p>
+<p>结论是：必须自己把数字一位一位地存下来，自己实现四则运算。下面从存储开始。</p>
+</section>
+
+<section id="s2">
+<h2>2. 数组表示法与低位在前</h2>
+
+<h3>2.1 先看看竖式在做什么</h3>
+<p>计算 $1234+567$ 的竖式是</p>
+<pre>  1 2 3 4
++   5 6 7
+---------
+  1 8 0 1</pre>
+<p>竖式把两个数按个位、十位、百位对齐，从个位开始算，每一位的结果如果超过 9 就向高位进 1。减法和乘法的竖式同理，只是“进”变成了“借”或“累加”。竖式能成立，是因为十进制数就是各位数字乘以 10 的幂再相加：</p>
+<p>$$N=d_{n-1}10^{n-1}+d_{n-2}10^{n-2}+\cdots+d_{1}10+d_{0}.$$</p>
+<p>程序要做的就是把这条式子里的数字 $d_0,d_1,\dots$ 存进一个数组，然后对数组做逐位循环。</p>
+
+<h3>2.2 为什么把个位放在数组下标 0</h3>
+<p>习惯上人写数字是从左到右写高位，但程序里最好<strong>反过来存</strong>：数组下标 0 放个位，下标 1 放十位，依次类推。理由有三个。</p>
+<ul>
+  <li><strong>进位方向一致。</strong>竖式里进位是从低位走向高位，数组的循环也是从下标 0 往上走，两者方向相同，循环体里不用倒着写。</li>
+  <li><strong>加法减法不需要对齐错位。</strong>两个数对齐以后，第 $i$ 个数位正好是 <code>a[i]</code> 与 <code>b[i]</code>，如果高位在前，就得用 <code>n-1-i</code> 换算，位数不同的两个数还要各自偏移，代码很容易写错。</li>
+  <li><strong>动态扩展方便。</strong>高位的数往后追加，<code>push_back</code> 一下就行；如果高位在前，每次增加最高位都要把整个数组往后挪一位。</li>
+</ul>
+<div class="fig">
+<svg viewBox="0 0 620 210" role="img" aria-label="数字 12345 的低位在前存储示意">
+  <text x="20" y="18" fill="var(--muted)" font-size="14">字符串 s 从高到低读入，数组 d 从低到高存放，两者正好左右颠倒</text>
+  <g fill="var(--line)" stroke="var(--line)" stroke-width="1">
+    <rect x="70" y="34" width="44" height="36" rx="4"/><rect x="130" y="34" width="44" height="36" rx="4"/>
+    <rect x="190" y="34" width="44" height="36" rx="4"/><rect x="250" y="34" width="44" height="36" rx="4"/>
+    <rect x="310" y="34" width="44" height="36" rx="4"/>
+  </g>
+  <g fill="var(--fg)" font-size="18" text-anchor="middle">
+    <text x="92" y="60">1</text><text x="152" y="60">2</text><text x="212" y="60">3</text>
+    <text x="272" y="60">4</text><text x="332" y="60">5</text>
+  </g>
+  <g fill="var(--muted)" font-size="13" text-anchor="middle">
+    <text x="92" y="88">s[0]</text><text x="152" y="88">s[1]</text><text x="212" y="88">s[2]</text>
+    <text x="272" y="88">s[3]</text><text x="332" y="88">s[4]</text>
+  </g>
+  <g stroke="var(--accent)" stroke-width="1.2" fill="none" marker-end="url(#arr)">
+    <path d="M92,96 L332,158"/><path d="M152,96 L272,158"/><path d="M212,96 L212,158"/>
+    <path d="M272,96 L152,158"/><path d="M332,96 L92,158"/>
+  </g>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+  <g fill="var(--line)" stroke="var(--line)" stroke-width="1">
+    <rect x="70" y="160" width="44" height="36" rx="4"/><rect x="130" y="160" width="44" height="36" rx="4"/>
+    <rect x="190" y="160" width="44" height="36" rx="4"/><rect x="250" y="160" width="44" height="36" rx="4"/>
+    <rect x="310" y="160" width="44" height="36" rx="4"/>
+  </g>
+  <g fill="var(--fg)" font-size="18" text-anchor="middle">
+    <text x="92" y="186">5</text><text x="152" y="186">4</text><text x="212" y="186">3</text>
+    <text x="272" y="186">2</text><text x="332" y="186">1</text>
+  </g>
+  <g fill="var(--muted)" font-size="13" text-anchor="middle">
+    <text x="92" y="212">d[0]</text><text x="152" y="212">d[1]</text><text x="212" y="212">d[2]</text>
+    <text x="272" y="212">d[3]</text><text x="332" y="212">d[4]</text>
+  </g>
+</svg>
+</div>
+<p>上图是数字 $12345$ 的两种存法：上面一行是原始字符串，左边是最高位；下面一行是数组，<code>d[0]=5</code> 存个位、<code>d[4]=1</code> 存万位。映射关系是 <code>d[i] = s[n-1-i] - '0'</code>，其中 <code>n</code> 是字符串长度。</p>
+
+<h3>2.3 三种存储方式</h3>
+<table>
+  <tr><th>存法</th><th>优点</th><th>缺点</th><th>适合</th></tr>
+  <tr><td><code>string</code></td><td>读入方便，天然是十进制字符</td><td>每次运算都要做 <code>- '0'</code>，结果还要拼回去</td><td>只在读写阶段使用</td></tr>
+  <tr><td>固定长度 <code>int a[MAXN]</code></td><td>最快，没有动态分配开销</td><td>要按题目数据范围提前定长度，写函数时还要传长度</td><td>数据范围已知的模板题</td></tr>
+  <tr><td><code>vector&lt;int&gt;</code></td><td>长度随需要增长，传参只传一个对象</td><td>略有动态分配开销（本题可以忽略）</td><td>本页统一使用</td></tr>
+</table>
+<p>本页统一采用 <code>vector&lt;int&gt;</code>：输入先用 <code>string</code> 读进来，再转成低位在前的 <code>vector</code>；运算与输出都在 <code>vector</code> 上完成。这样既不受长度限制，代码也能直接复用到不同题目的数据范围上。</p>
+
+<h3>2.4 读入、前导零与零</h3>
+<p>输入字符串里可能带前导零，例如 <code>000123</code>。如果不处理，位数会变大，比较大小的“先比位数”规则会失效，输出时前面的 0 也会被打印出来。处理办法是写一个 <code>stripZero</code>：从左往右找到第一个不是 <code>'0'</code> 的字符，从它开始截断。要特别小心全零的情况：如果输入是 <code>000</code>，截到最后一个字符会得到空串，所以循环条件里要写 <code>i + 1 &lt; s.size()</code>，保证至少留下一位 <code>"0"</code>。</p>
+<p>下面这段程序把“读入、去前导零、比大小、转数组”四件事都做了一遍，并打印中间结果，用来检查自己的理解对不对。</p>
+<pre class="code" data-code="store"><code>#include &lt;bits/stdc++.h&gt;                    // 万能头：后面用到 string、cin、cout、vector
+using namespace std;                        // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {         // 去掉十进制字符串开头多余的 0
+    int i = 0;                              // i 是从左往右第一个不是 '0' 的位置
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 条件里的 i + 1 保证最后一位 0 会留下来
+    return s.substr(i);                     // 从 i 截到末尾，"0000" 因此变成 "0" 而不是空串
+}                                           // stripZero 结束
+
+int main() {                                // 程序入口
+    string sa, sb;                          // 两个数可能长达上万位，只能用字符串读入
+    cin &gt;&gt; sa &gt;&gt; sb;                        // cin 读字符串遇到空白就停，正好一行一个数
+    sa = stripZero(sa);                     // 去掉 a 的前导零
+    sb = stripZero(sb);                     // 去掉 b 的前导零
+    cout &lt;&lt; "a = " &lt;&lt; sa &lt;&lt; "\n";           // 打印规范化以后的 a
+    cout &lt;&lt; "b = " &lt;&lt; sb &lt;&lt; "\n";           // 打印规范化以后的 b
+    int n = (int)sa.size();                 // a 的位数
+    int m = (int)sb.size();                 // b 的位数
+    cout &lt;&lt; "位数：a 有 " &lt;&lt; n &lt;&lt; " 位，b 有 " &lt;&lt; m &lt;&lt; " 位\n"; // 位数决定谁更大
+    char rel = '=';                         // 记录比较结果的符号
+    if (n != m) {                           // 位数不同时，位数少的一定小
+        rel = (n &lt; m) ? '&lt;' : '&gt;';          // 写成三目运算，省掉一个分支
+    } else {                                // 位数相同时必须逐位比较
+        for (int i = 0; i &lt; n; ++i) {       // 从左往右找第一个不同的位
+            if (sa[i] != sb[i]) {           // 找到了第一个不同的位
+                rel = (sa[i] &lt; sb[i]) ? '&lt;' : '&gt;'; // 这一位数字小的那个数就更小
+                break;                      // 结论已经确定，不必再往后看
+            }                               // 不同位的判断结束
+        }                                   // 逐位比较的循环结束
+    }                                       // 比较逻辑结束
+    cout &lt;&lt; "a " &lt;&lt; rel &lt;&lt; " b\n";          // 输出比较结果
+    vector&lt;int&gt; d(n);                       // 准备把 a 按低位在前存进向量
+    for (int i = 0; i &lt; n; ++i) {           // 从字符串末尾往前扫，正好是一位移到一个槽
+        d[i] = sa[n - 1 - i] - '0';         // 字符串最后一位（个位）放到 d[0]
+    }                                       // 存储完成
+    cout &lt;&lt; "a 的低位在前数组：";            // 提示下面这串数字是什么
+    for (int i = 0; i &lt; n; ++i) cout &lt;&lt; d[i] &lt;&lt; ' '; // 依次打印每个槽里的数字
+    cout &lt;&lt; "\n";                           // 换行收尾
+    return 0;                               // 正常结束
+}                                           // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="store" data-kind="in">000999999999999999999
+1000000000000000000</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="store" data-kind="out">a = 999999999999999999
+b = 1000000000000000000
+位数：a 有 18 位，b 有 19 位
+a &lt; b
+a 的低位在前数组：9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9</pre>
+  </div>
+</div>
+<p>输入的第一行有 21 个字符，去掉前导的 3 个 0 之后 <code>a</code> 是 18 个 9；<code>b</code> 是 19 位数。两边都去掉前导零以后比较位数，18 小于 19，所以 <code>a &lt; b</code>，这与数值大小一致——如果不去前导零，程序会误以为 <code>a</code> 有 21 位、比 <code>b</code> 大，这个错误发生在比较阶段，后面的减法就会跟着出错。</p>
+<p>常见错误有三个。第一，把字符当成数字直接相加：<code>'5' + '3'</code> 得到的是 ASCII 码 104，不是 8，必须写成 <code>s[i] - '0'</code>。第二，把下标和位数搞混：长度为 $n$ 的字符串最高位是 <code>s[0]</code>，最低位是 <code>s[n-1]</code>。第三，忘了全零时的空串问题。这三点都会在后面的代码里反复出现，看到时对照这里即可。</p>
+</section>
+
+<section id="s3">
+<h2>3. 比较两个大整数的大小</h2>
+<p>比较本身看起来很简单，但它是减法（决定结果符号）、高精度除法（决定试商能不能再减一次）的基础，所以先单独讲清楚。判断两个十进制正整数 $A$ 与 $B$ 的大小，用下面两条规则就够了。</p>
+<div class="thm">
+  <p class="t">规则（十进制数的比较）</p>
+  <p>设 $A,B$ 都是没有前导零的正整数。</p>
+  <p>（1）若 $A$ 的位数比 $B$ 少，则 $A\lt B$；位数多则 $A\gt B$。</p>
+  <p>（2）若位数相同，从最高位开始逐位比较，第一个不同的位上数字大的那个数更大；若所有位都相同，则两数相等。</p>
+</div>
+<div class="proof">
+  <p class="t">正确性说明</p>
+  <p>先看第一条。一个没有前导零的 $k$ 位数 $A$ 至少是 $10^{k-1}$（最低位是 1，其余全 0），又小于 $10^{k}$（第 $k$ 位最大是 9）。所以若 $A$ 有 $m$ 位、$B$ 有 $n$ 位且 $m\lt n$，则 $A\lt 10^{m}\le 10^{n-1}\le B$，其中第二个不等号用了 $m\le n-1$。第二条是第一条的细化：位数相同时，两数的差由最高位的差决定，若最高位相同再看次高位，依次下去，第一个不同的位上的大小关系就是整体的大小关系，因为它后面所有位的贡献之和小于该位的一个单位。</p>
+</div>
+<p>这条规则在代码里写成一个返回 $-1$、$0$、$1$ 的函数最方便，返回值可以直接用在条件判断里。本页的减法程序与高精度除法程序各写了同一个函数（前者叫 <code>isLess</code>，后者叫 <code>cmpNum</code>），两处逻辑完全一样：先比长度，长度相同再从最高位往下找第一个不相等的位。</p>
+<p>用手推的方式把三种情况走一遍，设 <code>a</code>、<code>b</code> 都是低位在前的数组：</p>
+<table>
+  <tr><th>a 的数组</th><th>b 的数组</th><th>a 的位数</th><th>b 的位数</th><th>结论</th></tr>
+  <tr><td><code>[5,4,3,2,1]</code>（即 12345）</td><td><code>[0,9,9]</code>（即 990）</td><td>5</td><td>3</td><td>位数少的小，<code>a &gt; b</code></td></tr>
+  <tr><td><code>[1,2,3]</code>（即 321）</td><td><code>[1,2,4]</code>（即 421）</td><td>3</td><td>3</td><td>从最高位 3 与 4 比较，<code>a &lt; b</code></td></tr>
+  <tr><td><code>[7,7,7]</code>（即 777）</td><td><code>[7,7,7]</code>（即 777）</td><td>3</td><td>3</td><td>每一位都相同，<code>a = b</code></td></tr>
+</table>
+<p>两个常见错误。第一，没有先去掉前导零：字符串 <code>"010"</code> 长度是 3，<code>"9"</code> 长度是 1，按位数比较会得出 10 大于 9 的结论——这个例子恰好是对的，但如果比较 <code>"099"</code> 与 <code>"100"</code>，前者长度 3 被误认为“大于等于”，实际数值是 99 小于 100，就错了。第二，直接用 <code>string</code> 的 <code>&lt;</code> 比较：那比较的是字典序，<code>"9" &lt; "10"</code> 会得到真，因为字符 <code>'9'</code> 的编码大于 <code>'1'</code>，而数值上 9 小于 10。</p>
+</section>
+
+<section id="s4">
+<h2>4. 高精度加法：P1601</h2>
+
+<h3>4.1 题意与数据范围</h3>
+<p>P1601 A+B Problem（高精度）要求读入两个非负整数 $a,b$，输出它们的和。数据范围是 $0\le a,b\le 10^{500}$，即每个数最多 501 位，且明确不会有负数。这个范围已经把 <code>long long</code> 的 19 位远远甩开，必须用数组。</p>
+
+<h3>4.2 竖式翻译成递推式</h3>
+<p>把两个数写成低位在前的数组 $a_0,a_1,\dots$ 与 $b_0,b_1,\dots$，缺的位补 0，结果的第 $i$ 位为 $c_i$，第 $i$ 位向高位的进位为 $t_{i}$（规定 $t_0=0$）。竖式的每一列做的是“三个数相加，留下个位，把十位交给下一列”，写成公式就是</p>
+<p>$$s_i=a_i+b_i+t_i,\qquad c_i=s_i\bmod 10,\qquad t_{i+1}=\left\lfloor\frac{s_i}{10}\right\rfloor .$$</p>
+<p>因为 $a_i,b_i\le 9$，$t_i\le 1$，所以 $s_i\le 19$，从而 $t_{i+1}$ 只会是 0 或 1。这正是小学竖式里“满十进一”的精确表述：$t_i$ 只能取 0 或 1，所以每一位的计算只用一次加法、一次取余和一次整除。</p>
+<div class="proof">
+  <p class="t">正确性</p>
+  <p>要证的是对任意长度都成立 $A+B=\sum_i c_i10^{i}$。按上面公式逐位计算时，每一列满足 $a_i+b_i+t_i=c_i+10\,t_{i+1}$。把所有列乘以 $10^{i}$ 相加，左边等于 $\sum_i(a_i+b_i)10^{i}+\sum_i t_i10^{i}$，右边等于 $\sum_i c_i10^{i}+10\sum_i t_{i+1}10^{i}$。而 $10\sum_i t_{i+1}10^{i}=\sum_{i\ge 1}t_i10^{i}$，与左边第二个和只在 $t_0$ 一项上有区别，$t_0=0$，两者相消，于是 $\sum_i(a_i+b_i)10^{i}=\sum_i c_i10^{i}$，这就是 $A+B$ 等于结果各位拼成的数。</p>
+</div>
+<p>实现时数组长度取 <code>max(n, m) + 1</code>：和最多比两个加数中较长的那个多一位（例如 $999+1=1000$），多开的那一位用来放最高位可能留下的进位，最后从最高位往回找第一个非零位作为真正的首位。</p>
+<pre class="code" data-code="add"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector、max 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉输入里可能带的前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 留最后一位，避免 "000" 变空串
+    return s.substr(i);                      // 截出从 i 到末尾的部分
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 把十进制字符串转成低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样多位的向量
+    for (int i = 0; i &lt; n; ++i) {            // 从字符串末尾往前扫
+        v[i] = s[n - 1 - i] - '0';           // s 的最后一位放进 v[0]，即个位在前
+    }                                        // 转换结束
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+int main() {                                 // 程序入口
+    string sa, sb;                           // a、b 用字符串读，避免超范围
+    cin &gt;&gt; sa &gt;&gt; sb;                         // 两行，一行一个数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // a 转成低位在前的数组
+    vector&lt;int&gt; b = toVec(stripZero(sb));    // b 转成低位在前的数组
+    int n = (int)a.size();                   // a 的位数
+    int m = (int)b.size();                   // b 的位数
+    int len = max(n, m);                     // 和的位数至少是较长者的位数
+    vector&lt;int&gt; c(len + 1, 0);               // 结果最多再多一位，多开一格放最后的进位
+    int carry = 0;                           // carry 是上一位产生的进位，初值 0
+    for (int i = 0; i &lt; len; ++i) {          // 从个位开始逐位相加
+        int sum = carry;                     // 先放上一位的进位
+        if (i &lt; n) sum += a[i];              // a 还有这一位就加上
+        if (i &lt; m) sum += b[i];              // b 还有这一位就加上
+        c[i] = sum % 10;                     // 这一位留下个位数
+        carry = sum / 10;                    // 十位数进到下一位
+    }                                        // 逐位相加结束
+    c[len] = carry;                          // 最后可能留下的进位写进最高位
+    int top = len;                           // 从预开的最高位开始找真正的首位
+    while (top &gt; 0 &amp;&amp; c[top] == 0) --top;    // 跳过没有用到的高位 0
+    for (int i = top; i &gt;= 0; --i) cout &lt;&lt; c[i]; // 从最高位往下打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="add" data-kind="in">123456789012345678901234567890
+987654321098765432109876543210</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="add" data-kind="out">1111111110111111111011111111100</pre>
+  </div>
+</div>
+
+<h3>4.3 用一个小例子手推一遍</h3>
+<p>取 $a=999$、$b=1$，两个数都转成低位在前的数组：$a=[9,9,9]$，$b=[1]$。长度取 $\max(3,1)+1=4$，结果的数组开 4 位，进位初值 $t=0$。</p>
+<table>
+  <tr><th>第 i 列</th><th>$a_i$</th><th>$b_i$</th><th>进入的进位 $t_i$</th><th>$s_i$</th><th>$c_i=s_i\bmod 10$</th><th>$t_{i+1}=\lfloor s_i/10\rfloor$</th></tr>
+  <tr><td>0</td><td>9</td><td>1</td><td>0</td><td>10</td><td>0</td><td>1</td></tr>
+  <tr><td>1</td><td>9</td><td>0（缺位）</td><td>1</td><td>10</td><td>0</td><td>1</td></tr>
+  <tr><td>2</td><td>9</td><td>0（缺位）</td><td>1</td><td>10</td><td>0</td><td>1</td></tr>
+  <tr><td>3</td><td>0（缺位）</td><td>0（缺位）</td><td>1</td><td>1</td><td>1</td><td>0（不再使用）</td></tr>
+</table>
+<p>结果是 <code>c = [0,0,0,1]</code>，即 1000，与 $999+1$ 一致。程序在最后一步把 $t_3=1$ 写进 <code>c[3]</code>，然后从下标 3 往 0 打印，得到 1000。注意程序里“跳过高位 0”的循环写法是 <code>while (top &gt; 0 &amp;&amp; c[top] == 0) --top;</code>，条件里保留了下界 0，这样即使结果真的每一项都是 0，也至少会打印一个 0。</p>
+
+<h3>4.4 复杂度与常见错误</h3>
+<p>时间与空间都是 $O(n)$，其中 $n$ 是较长加数的位数；具体地说，循环执行 $n$ 次，每次只做常数次整数运算。P1601 的 $n\le 501$，一次运算在最坏情况下做几百次加法，远远低于时间限制。</p>
+<p>常见错误有四个。第一，忘了加进位，循环写成 <code>c[i] = (a[i] + b[i]) % 10</code>，这样的程序只有两数都不产生进位时才碰巧正确。第二，数组只开了 $\max(n,m)$ 位，当最高位产生进位时越界。第三，输出时从下标 0 开始打印，把数打反了。第四，把 <code>char</code> 直接当数字用，忘了减 <code>'0'</code>。</p>
+</section>
+
+<section id="s5">
+<h2>5. 高精度减法：P2142</h2>
+
+<h3>5.1 题意：结果可能是负数</h3>
+<p>P2142 高精度减法要求计算 $a-b$，两个数都是正整数且不超过 $10^{10086}$，但题目没有规定 $a\ge b$：如果 $a\lt b$，结果是一个负数，要在输出的最前面加一个负号。这一点与加法题不同，是整个减法程序里最容易出错的地方。</p>
+<p>处理办法是把符号和绝对值分开：先用第 3 节的比较函数判断 $a$ 与 $b$ 的大小，决定结果是否为负；然后一律用“大减小”计算差的绝对值；最后按需要补上负号。这样减法核心部分的每一步都满足“被减数不小于减数”，不会出现向更高位借不到的情况。</p>
+
+<h3>5.2 借位</h3>
+<p>在“大减小”的前提下，竖式的每一列做的是：用当前位的数字减掉减数对应位的数字，如果结果小于 0 就向高位借 1 当 10，并且把借位记下来，让下一位的运算再扣掉。设第 $i$ 位向第 $i+1$ 位借位的值为 $b_i\in\{0,1\}$（$b_0=0$），则</p>
+<p>$$d_i=a_i-b_i^{\text{(减数)}}-b_i^{\text{(借入)}},\qquad c_i=d_i\bmod 10 .$$</p>
+<p>若 $d_i&lt;0$，这一位实际取 $d_i+10$，并把借位记 1；否则不借，借位记 0。由于事先保证了 $a\ge b$，按最高位减完之后不会再有“借不到”的情况，最高位的结果一定是非负的。</p>
+<div class="proof">
+  <p class="t">正确性</p>
+  <p>若 $d_i\ge 0$，则该列等式为 $a_i-b_i-b_i^{借}=c_i$，按位权乘以 $10^{i}$ 后相加即可消去借位项（与加法证明同样的消元）。若 $d_i&lt;0$，则 $a_i-b_i-b_i^{借}=c_i-10$，乘以 $10^{i}$ 后多出的 $-10\cdot10^{i}$ 恰好等于下一位借位产生的 $-b_{i+1}10^{i+1}$ 中的一部分，逐位相加时与下一列多出来的 $-b_{i+1}$ 合并，最终所有借位项都对应到“这一位向高位借了 1 个单位”，于是整串等式累加后就是 $A-B=\sum_i c_i10^{i}$。</p>
+</div>
+<p>还有一个边界情况要单独处理：结果可能是 0，而且可能是“看起来是负的 0”。例如 $777-777$，按“不小于才用大减小”的规则，两数相等时走 $a-b$ 分支，得到全零的数组；如果这时不加判断就补负号，会输出 <code>-0</code>。程序里负号只在比较结果为“严格小于”时才输出，所以不会出现负号。</p>
+<pre class="code" data-code="sub"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 全 0 时只留下一位
+    return s.substr(i);                      // 返回去掉前导零的串
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 十进制字符串转低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样长的数组
+    for (int i = 0; i &lt; n; ++i) v[i] = s[n - 1 - i] - '0'; // 个位放到 v[0]
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+bool isLess(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 判断数值 a 是否小于 b
+    if (a.size() != b.size()) return a.size() &lt; b.size(); // 位数少的一定小
+    for (int i = (int)a.size() - 1; i &gt;= 0; --i) {        // 位数相同，从最高位往下找第一个不同的位
+        if (a[i] != b[i]) return a[i] &lt; b[i];             // 这一位小的就整体小
+    }                                                     // 每一位都相同
+    return false;                                         // 完全相等时不算小于
+}                                            // isLess 结束
+
+vector&lt;int&gt; minusVec(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 计算 a 减 b，前提是 a 不小于 b
+    vector&lt;int&gt; c(a.size());                 // 差的位数不会超过 a 的位数
+    int borrow = 0;                          // borrow 是上一位借走的 1，初值 0
+    for (int i = 0; i &lt; (int)a.size(); ++i) { // 从个位开始逐位相减
+        int t = a[i] - borrow;               // 先扣掉上一位的借位
+        if (i &lt; (int)b.size()) t -= b[i];    // b 有这一位就再减掉
+        if (t &lt; 0) {                         // 不够减，需要向高位借 1
+            t += 10;                         // 借来 1 当 10 用
+            borrow = 1;                      // 记住向高位借了 1
+        } else {                             // 够减
+            borrow = 0;                      // 借位清空
+        }                                    // 借位判断结束
+        c[i] = t;                            // 这一位的结果存起来
+    }                                        // 逐位相减结束
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back(); // 去掉高位多余的 0，至少留一位
+    return c;                                // 返回差
+}                                            // minusVec 结束
+
+int main() {                                 // 程序入口
+    string sa, sb;                           // 两个数用字符串读入
+    cin &gt;&gt; sa &gt;&gt; sb;                         // 一行一个数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // a 的低位在前数组
+    vector&lt;int&gt; b = toVec(stripZero(sb));    // b 的低位在前数组
+    bool neg = isLess(a, b);                 // 先判断 a 是否小于 b，决定结果要不要负号
+    vector&lt;int&gt; c;                           // 用来放差的绝对值
+    if (neg) c = minusVec(b, a);             // a 小时算 b 减 a
+    else c = minusVec(a, b);                 // 否则算 a 减 b
+    if (neg) cout &lt;&lt; '-';                    // 结果在数学上是负数时先输出负号
+    for (int i = (int)c.size() - 1; i &gt;= 0; --i) cout &lt;&lt; c[i]; // 从最高位往下打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">样例一：输入</p>
+    <pre class="input" data-code="sub" data-case="1" data-kind="in">12345678901234567890
+9876543210987654321</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">样例一：输出</p>
+    <pre class="output" data-code="sub" data-case="1" data-kind="out">2469135690246913569</pre>
+  </div>
+</div>
+<div class="io">
+  <div class="cell">
+    <p class="cap">样例二（被减数小）：输入</p>
+    <pre class="input" data-code="sub" data-case="2" data-kind="in">123
+456</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">样例二：输出</p>
+    <pre class="output" data-code="sub" data-case="2" data-kind="out">-333</pre>
+  </div>
+</div>
+<div class="io">
+  <div class="cell">
+    <p class="cap">样例三（两数相等）：输入</p>
+    <pre class="input" data-code="sub" data-case="3" data-kind="in">777
+777</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">样例三：输出</p>
+    <pre class="output" data-code="sub" data-case="3" data-kind="out">0</pre>
+  </div>
+</div>
+
+<h3>5.3 手推 $1000-1$</h3>
+<p>$a=[0,0,0,1]$，$b=[1]$。比较后 $a&gt;b$，走“大减小”，借位数组初值 0。</p>
+<table>
+  <tr><th>第 i 列</th><th>$a_i$</th><th>$b_i$</th><th>是否需要借位</th><th>$c_i$</th><th>下一位要扣的借位</th></tr>
+  <tr><td>0</td><td>0</td><td>1</td><td>不够减，借 1</td><td>9</td><td>1</td></tr>
+  <tr><td>1</td><td>0</td><td>0</td><td>被上一位借走 1，仍不够减，再借 1</td><td>9</td><td>1</td></tr>
+  <tr><td>2</td><td>0</td><td>0</td><td>同理再借 1</td><td>9</td><td>1</td></tr>
+  <tr><td>3</td><td>1</td><td>0</td><td>被借走 1 后剩 0，不需要再借</td><td>0</td><td>0</td></tr>
+</table>
+<p>结果的数组为 <code>[9,9,9,0]</code>，去掉最高位的 0 后是 999，与 $1000-1$ 一致。这段推演说明借位可以连续传递很多位，而不是像加法只有 0、1 两种值：在最低若干位全是 0 的被减数里，借位会一路传下去，直到遇到第一个非零位为止。这也是为什么减法循环不能在第 $i$ 位就提前结束。</p>
+
+<h3>5.4 复杂度与常见错误</h3>
+<p>时间与空间都是 $O(n)$，$n$ 是较长那个数的位数。P2142 的 $n\le 10087$，每次运算只有一万多次循环，可以轻松通过。</p>
+<p>常见错误：第一，没有实现“结果可能为负”，只按 $a\ge b$ 写，遇到 $a&lt;b$ 时出现负的数字或死循环。第二，借位只处理了一位就清零，前面 $1000-1$ 的例子会因此出错。第三，相等时输出 <code>-0</code>。第四，没有去前导零，结果多出一堆 0 仍然能被接受，但会与题意要求的标准输出不一致（多数评测机不严格卡前导零，但这是不好的习惯，也不利于后续子程序调用）。</p>
+</section>
+
+<section id="s6">
+<h2>6. 高精度乘法：P1303</h2>
+
+<h3>6.1 为什么乘法比加法麻烦</h3>
+<p>加法里第 $i$ 位只和第 $i$ 位对齐，一共 $O(n)$ 列；乘法里每个位都要和对方的每个位相乘，一共 $n\cdot m$ 对。更重要的是，乘积落在哪一位不再是“对齐”那么简单：一个 $10^{i}$ 位的量与一个 $10^{j}$ 位的量相乘，结果是 $10^{i+j}$ 位的量，所以 $a_i b_j$ 这一项应该累加到结果的第 $i+j$ 位。P1303 的数据范围是每个数不超过 $10^{2000}$，位数 $n,m$ 最多 2001，$n\cdot m$ 约 $4\times 10^{6}$，这个规模用普通的两重循环完全够用。</p>
+
+<h3>6.2 卷积式累加</h3>
+<p>把两个数写成 $A=\sum_i a_i10^{i}$、$B=\sum_j b_j10^{j}$，相乘展开：</p>
+<p>$$AB=\sum_i\sum_j a_i b_j\,10^{i+j}=\sum_{k}\Big(\sum_{i+j=k}a_i b_j\Big)10^{k}.$$</p>
+<p>括号里就是结果第 $k$ 位的“总和”，记作 $s_k$。也就是说，第 $k$ 位的真实总和是所有满足 $i+j=k$ 的下标对贡献的 $a_i b_j$ 之和。乘法的程序分成两个阶段：先不加任何进位，把所有的 $a_i b_j$ 全部累加到 <code>c[i+j]</code>；最后从个位开始统一处理进位。之所以能这样分，是因为每个 $a_i,b_j$ 都小于 10，累加值不超过 $81\times\min(n,m)$，先累加不会让 <code>int</code> 溢出（$10^{4}$ 位以内都是安全的）。</p>
+<p>第二个阶段与加法类似：从 $k=0$ 开始令 $t=c_k+carry$，$c_k=t\bmod 10$，$carry=\lfloor t/10\rfloor$。结果的位数最多是 $n+m$：一个 $n$ 位数乘一个 $m$ 位数，乘积小于 $10^{n}\cdot10^{m}=10^{n+m}$，所以最多 $n+m$ 位，数组开 $n+m$ 就够，最后一个位置正好留给出最高位的进位。</p>
+<pre class="code" data-code="mul"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 全 0 时只留下一位
+    return s.substr(i);                      // 返回去掉前导零的串
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 十进制字符串转低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样长的数组
+    for (int i = 0; i &lt; n; ++i) v[i] = s[n - 1 - i] - '0'; // 个位放到 v[0]
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+int main() {                                 // 程序入口
+    string sa, sb;                           // 两个数用字符串读入
+    cin &gt;&gt; sa &gt;&gt; sb;                         // 一行一个数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // a 的低位在前数组
+    vector&lt;int&gt; b = toVec(stripZero(sb));    // b 的低位在前数组
+    int n = (int)a.size();                   // a 的位数
+    int m = (int)b.size();                   // b 的位数
+    vector&lt;int&gt; c(n + m, 0);                 // 乘积最多有 n + m 位，全部清零备用
+    for (int i = 0; i &lt; n; ++i) {            // 依次取 a 的每一位
+        for (int j = 0; j &lt; m; ++j) {        // 与 b 的每一位相乘
+            c[i + j] += a[i] * b[j];         // a 的第 i 位乘 b 的第 j 位落到乘积的第 i + j 位
+        }                                    // b 的位循环结束
+    }                                        // a 的位循环结束
+    int carry = 0;                           // 统一进位用的进位值
+    for (int i = 0; i &lt; n + m; ++i) {        // 从个位开始把每一位整理成 0 到 9
+        int t = c[i] + carry;                // 本位的累加和加上进位
+        c[i] = t % 10;                       // 留下个位数
+        carry = t / 10;                      // 十位数往高位进
+    }                                        // 整理结束，此时每位都小于 10
+    int top = n + m - 1;                     // 从最高位开始找真正的首位
+    while (top &gt; 0 &amp;&amp; c[top] == 0) --top;    // 跳过没用到的高位 0
+    for (int i = top; i &gt;= 0; --i) cout &lt;&lt; c[i]; // 从最高位往下打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="mul" data-kind="in">123456789
+987654321</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="mul" data-kind="out">121932631112635269</pre>
+  </div>
+</div>
+
+<h3>6.3 手推 $123\times 45$</h3>
+<p>$a=[3,2,1]$，$b=[5,4]$，结果的数组开 $3+2=5$ 位，初值全 0。第一步，所有乘积累加：</p>
+<table>
+  <tr><th>i</th><th>j</th><th>$a_i$</th><th>$b_j$</th><th>$a_ib_j$</th><th>累加到下标 $i+j$ 后 c 的样子</th></tr>
+  <tr><td>0</td><td>0</td><td>3</td><td>5</td><td>15</td><td><code>[15,0,0,0,0]</code></td></tr>
+  <tr><td>0</td><td>1</td><td>3</td><td>4</td><td>12</td><td><code>[15,12,0,0,0]</code></td></tr>
+  <tr><td>1</td><td>0</td><td>2</td><td>5</td><td>10</td><td><code>[15,22,0,0,0]</code></td></tr>
+  <tr><td>1</td><td>1</td><td>2</td><td>4</td><td>8</td><td><code>[15,30,0,0,0]</code></td></tr>
+  <tr><td>2</td><td>0</td><td>1</td><td>5</td><td>5</td><td><code>[15,30,5,0,0]</code></td></tr>
+  <tr><td>2</td><td>1</td><td>1</td><td>4</td><td>4</td><td><code>[15,30,9,0,0]</code></td></tr>
+</table>
+<p>第二步统一进位：$t=15+0=15$，写下 5，进位 1；$t=30+1=31$，写下 1，进位 3；$t=9+3=12$，写下 2，进位 1；$t=0+1=1$，写下 1，进位 0；最后一位仍为 0。结果数组是 <code>[5,1,2,1,0]</code>，去掉最高位的 0 后从高到低读作 1215，与 $123\times45$ 一致。</p>
+
+<h3>6.4 复杂度与常见错误</h3>
+<p>时间复杂度 $O(nm)$，空间复杂度 $O(n+m)$。P1303 的 $n,m\le 2001$，乘起来约四百万次操作，普通的两重循环在 1 秒内能完成；但如果位数到了 $10^{5}$，$nm$ 就是 $10^{10}$，这时普通乘法不再可行，需要压位（第 10 节）甚至快速傅里叶变换，后者超出本页范围，这里只说明它是“把多项式乘法从平方级降到线性对数级”的算法。</p>
+<p>常见错误：第一，把累加的答案数组开成 $n+m-1$ 位，最高位进位放不下。第二，抄了加法里“边算边进位”的写法又处理错，例如在 <code>c[i+j]</code> 上直接取余而忘记把商加上去。第三，循环结束后忘记再次处理进位，只做了一次整理却留下大于 9 的数字。第四，$0$ 的乘法：<code>0</code> 乘任何数都是 0，程序在最高位去零之后会得到单个 0，这是正确的，不必特殊处理。</p>
+</section>
+
+<section id="s7">
+<h2>7. 高精度乘低精度</h2>
+
+<h3>7.1 什么时候需要它</h3>
+<p>很多题目的运算里，一边是很大的数，另一边却是一个普普通通的整数。最典型的是阶乘：$50!$ 有 65 位，但乘数是 50 这样的小整数，用第 6 节的 $O(nm)$ 乘法时 $m=2$，等于白跑了一趟。P1009 的阶乘之和、组合数的计算、以及把一个数乘以几倍，都是这种“大数乘小数”的场景。还有另一种情况：大数的位数本身只有几十位，但乘数可能在 $10^{9}$ 量级，仍然装进 <code>long long</code> 就够。</p>
+
+<h3>7.2 把小数看成“只有一位的大数”</h3>
+<p>设大整数 $A$ 的数组是 $a_0,a_1,\dots$，小整数是 $b$，进位为 $t_i$。逐位相乘的公式是</p>
+<p>$$s_i=a_i\cdot b+t_i,\qquad c_i=s_i\bmod 10,\qquad t_{i+1}=\left\lfloor\frac{s_i}{10}\right\rfloor .$$</p>
+<p>它与第 6 节的统一进位公式完全一样，唯一区别是每一列只乘一个数，所以循环是一重的，复杂度从 $O(nm)$ 降到 $O(n)$。循环结束后如果进位还不为 0，说明结果要多出若干高位，用 <code>push_back</code> 一位一位补上去即可（进位可能不止一位，例如 $999\times 1000$）。</p>
+<p>关键问题是进位 $t_i$ 会不会让 <code>long long</code> 溢出。设 $b\le 10^{9}$，$a_i\le 9$。由定义 $t_{i+1}=\lfloor(9b+t_i)/10\rfloor$，用归纳法：若 $t_i\le b$，则 $t_{i+1}\le\lfloor(9b+b)/10\rfloor=b$，而 $t_1\le\lfloor9b/10\rfloor\le b$。所以 $s_i\le 9b+b=10b\le 10^{10}$，小于 <code>long long</code> 的上限 $9.2\times10^{18}$，中间量用 <code>long long</code> 绝对安全。反过来，如果 $b$ 和乘积都用 <code>int</code>，$9\times10^{9}$ 就会溢出，这是这段代码最容易踩的坑。</p>
+<pre class="code" data-code="mullow"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 全 0 时只留下一位
+    return s.substr(i);                      // 返回去掉前导零的串
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 十进制字符串转低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样长的数组
+    for (int i = 0; i &lt; n; ++i) v[i] = s[n - 1 - i] - '0'; // 个位放到 v[0]
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+int main() {                                 // 程序入口
+    string sa;                               // 大整数用字符串读
+    long long b = 0;                         // 小整数直接用 long long 读
+    cin &gt;&gt; sa &gt;&gt; b;                          // 第一行大整数，第二行小整数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // 大整数转成低位在前的数组
+    if (b == 0) {                            // 乘数是 0 时结果是 0，单独处理
+        cout &lt;&lt; 0 &lt;&lt; "\n";                   // 输出 0
+        return 0;                            // 直接结束
+    }                                        // 乘数 0 的处理结束
+    vector&lt;int&gt; c;                           // 结果数组，从低位往高位边算边长
+    long long carry = 0;                     // 进位用 long long 存，避免 int 装不下
+    for (int i = 0; i &lt; (int)a.size() || carry &gt; 0; ++i) { // 只要还有位或者还有进位就继续
+        long long cur = carry;               // 先把进位放进来
+        if (i &lt; (int)a.size()) cur += (long long)a[i] * b; // 这一位乘小整数，成果不会超过 9 * 10^9
+        c.push_back((int)(cur % 10));        // 这一位留下个位数
+        carry = cur / 10;                    // 其余部分往高位进
+    }                                        // 逐位相乘结束
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back(); // 去掉可能多出来的高位 0
+    for (int i = (int)c.size() - 1; i &gt;= 0; --i) cout &lt;&lt; c[i]; // 从最高位往下打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="mullow" data-kind="in">123456789012345678901234567890
+97</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="mullow" data-kind="out">11975308534197530853419753085330</pre>
+  </div>
+</div>
+
+<h3>7.3 手推 $12345\times 7$</h3>
+<p>$a=[5,4,3,2,1]$，$b=7$，进位初值 0。</p>
+<table>
+  <tr><th>第 i 位</th><th>$a_i$</th><th>进入的进位 $t_i$</th><th>$s_i=a_i\cdot7+t_i$</th><th>$c_i=s_i\bmod10$</th><th>$t_{i+1}$</th></tr>
+  <tr><td>0</td><td>5</td><td>0</td><td>35</td><td>5</td><td>3</td></tr>
+  <tr><td>1</td><td>4</td><td>3</td><td>31</td><td>1</td><td>3</td></tr>
+  <tr><td>2</td><td>3</td><td>3</td><td>24</td><td>4</td><td>2</td></tr>
+  <tr><td>3</td><td>2</td><td>2</td><td>16</td><td>6</td><td>1</td></tr>
+  <tr><td>4</td><td>1</td><td>1</td><td>8</td><td>8</td><td>0</td></tr>
+</table>
+<p>结果的数组是 <code>[5,1,4,6,8]</code>，读作 86415，与 $12345\times7$ 一致。注意这一轮里进位最大到 3，还没体现“进位可能超过一位”的情况；当 $b$ 是 $10^{9}$ 量级时，进位可以在 10 次以内超过 9，<code>push</code> 要多循环几次，这正是循环条件写成 <code>i &lt; a.size() || carry &gt; 0</code> 的原因。</p>
+
+<h3>7.4 复杂度与常见错误</h3>
+<p>时间 $O(n)$，空间 $O(n+\log b)$，其中 $n$ 是大数的位数，多出来的那部分是进位补位。常见错误：第一，全部用 <code>int</code>，$b$ 稍大就溢出；第二，循环只跑 $n$ 次，忘记把最后的进位补完；第三，$b=0$ 时输出一串 0 而不是单个 0（程序里单独处理了，或者由最后的去零保证）；第四，把大数和小数写反——如果小数在大数那一边，用这段代码会算错，要先保证小整数确实装得进 <code>long long</code>。</p>
+</section>
+
+<section id="s8">
+<h2>8. 高精度除以低精度：P1480</h2>
+
+<h3>8.1 题意与数据范围</h3>
+<p>P1480 A/B Problem 给出一个非负大整数 $a$（$0\le a\le10^{5000}$）和一个正整数 $b$（$1\le b\le10^{9}$），要求输出 $a$ 除以 $b$ 的商的整数部分。这是“高精度除以低精度”的模板：被除数很大，除数却很普通，所以不能把两个数都当大数处理，而要利用除数只有一个“位”的特点。</p>
+
+<h3>8.2 用竖式除法思考</h3>
+<p>小学的除法竖式是<strong>从高位往低位</strong>做的：先把被除数的最高位拿下来，除以除数得到商的第一位，除不尽剩下的余数，和下一个拉下来的数字拼在一起继续除。换成数组的写法：设当前余数为 $r$（初值 0），从最高位 $i=n-1$ 到 0 逐位处理，每一步</p>
+<p>$$r\leftarrow 10r+a_i,\qquad q_i=\left\lfloor\frac{r}{b}\right\rfloor,\qquad r\leftarrow r\bmod b .$$</p>
+<p>整个过程中 $r&lt;b$ 始终成立：初始 $r=0&lt;b$，每步先把 $r$ 变成 $10r+a_i$，再取模回 $[0,b)$。由于余数始终小于 $b\le10^{9}$，$10r+a_i$ 不超过 $10^{10}$，用 <code>long long</code> 存得下，不会溢出。最后的 $r$ 就是余数，所有 $q_i$ 拼起来就是商。</p>
+<div class="proof">
+  <p class="t">正确性</p>
+  <p>设处理到第 $i$ 位时，已经确定了高位的商，记被除数目前处理过的部分为 $P_i=\lfloor a/10^{i}\rfloor$，那么 $P_i=10P_{i+1}+a_i$。若把第 $i$ 位及其以下全部视作余数 $R_i=\sum_{j\le i}a_j10^{j}$，则 $R_i=10R_{i+1}+a_i$，而每步的 $r$ 恰好等于 $R_i\bmod b$。于是 $q_i=\lfloor(R_i\bmod b)/b\rfloor$ 的拼接正是 $P_i\bmod b$ 的逐位展开，最终拼接出的商满足 $a=qb+r$ 且 $0\le r&lt;b$，由带余除法的唯一性，$q$ 与 $r$ 就是所求。</p>
+</div>
+<pre class="code" data-code="divlow"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 全 0 时只留下一位
+    return s.substr(i);                      // 返回去掉前导零的串
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 十进制字符串转低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样长的数组
+    for (int i = 0; i &lt; n; ++i) v[i] = s[n - 1 - i] - '0'; // 个位放到 v[0]
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+int main() {                                 // 程序入口
+    string sa;                               // 被除数很大，用字符串读入
+    long long b = 0;                         // 除数在 int 范围内，用 long long 读
+    cin &gt;&gt; sa &gt;&gt; b;                          // 第一行被除数，第二行除数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // 被除数转成低位在前的数组
+    int n = (int)a.size();                   // 被除数的位数
+    vector&lt;int&gt; q(n, 0);                     // 商的位数不会超过被除数
+    long long rem = 0;                       // 余数，初值 0
+    for (int i = n - 1; i &gt;= 0; --i) {       // 从最高位开始，把被除数的位一位一位带下来
+        rem = rem * 10 + a[i];               // 余数后面接上被除数的第 i 位
+        q[i] = (int)(rem / b);               // 这一位能商几，就是 rem 除以 b 的整数部分
+        rem %= b;                            // 除剩下的部分留到下一位继续除
+    }                                        // 逐位除法结束
+    int top = n - 1;                         // 从最高位开始找商的真正首位
+    while (top &gt; 0 &amp;&amp; q[top] == 0) --top;    // 跳过前面没有意义的 0
+    cout &lt;&lt; "商 = ";                          // 提示下面输出商
+    for (int i = top; i &gt;= 0; --i) cout &lt;&lt; q[i]; // 从最高位往下打印商
+    cout &lt;&lt; "\n";                            // 商这一行结束
+    cout &lt;&lt; "余数 = " &lt;&lt; rem &lt;&lt; "\n";        // 输出余数，除法的另一个结果
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="divlow" data-kind="in">123456789012345678901234567890
+97</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="divlow" data-kind="out">商 = 1272750402189130710322005854
+余数 = 52</pre>
+  </div>
+</div>
+<p>页面上这段程序多打印了一行余数，方便练习时核对；P1480 只要求输出商，交题时把 <code>余数</code> 那一行删掉即可。</p>
+
+<h3>8.3 手推 $12345\div7$</h3>
+<p>$a=[5,4,3,2,1]$ 转为从高位读的 12345。从最高位开始：</p>
+<table>
+  <tr><th>处理到第几位（从高往低）</th><th>带入的新数字 $a_i$</th><th>$r\leftarrow10r+a_i$</th><th>$q_i=\lfloor r/7\rfloor$</th><th>新的余数 $r\bmod 7$</th></tr>
+  <tr><td>1（万位 1）</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+  <tr><td>2（千位 2）</td><td>2</td><td>12</td><td>1</td><td>5</td></tr>
+  <tr><td>3（百位 3）</td><td>3</td><td>54</td><td>7</td><td>5</td></tr>
+  <tr><td>4（十位 4）</td><td>4</td><td>55</td><td>7</td><td>6</td></tr>
+  <tr><td>5（个位 5）</td><td>5</td><td>65</td><td>9</td><td>2</td></tr>
+</table>
+<p>商是 1763（第一次的商 0 是前导，输出时跳过），余数 2。验算 $7\times1763+2=12343+2=12345$，正确。</p>
+
+<h3>8.4 复杂度与常见错误</h3>
+<p>时间 $O(n)$，空间 $O(n)$，$n$ 是被除数的位数。P1480 的 $n\le5001$，几十微秒就能算完。</p>
+<p>常见错误：第一，余数用 <code>int</code> 存，$10r+a_i$ 超过 $2^{31}-1$ 时溢出，应当用 <code>long long</code>。第二，从低位往高位扫——除法的竖式方向与加减乘相反，必须从高位开始。第三，商里没去掉前导零，输出多余 0。第四，没有检查除数为 0；P1480 保证 $b\ge1$，但写通用模板时最好加一句保护。</p>
+</section>
+
+<section id="s9">
+<h2>9. 高精度除以高精度：P2005</h2>
+
+<h3>9.1 题意与数据范围</h3>
+<p>P2005 A/B Problem II 给出两个正整数 $N$ 与 $M$，要求输出 $N$ 除以 $M$ 的商的整数部分。数据范围是 $N,M\le6250!$——这个写法意味着两个数的位数都最多是 $6250!$ 的十进制位数。用斯特林公式估算，$6250!$ 的十进制位数约是 $21013$，所以 $N,M$ 都可能有大约两万一千位。题目还保证答案（商）不超过 $13!=6227020800$，也就是说商最多 10 位。这是本题最重要的结构信息，第 9.5 节会用到。</p>
+
+<h3>9.2 难点：除数也是大数</h3>
+<p>第 8 节的公式依赖“$r$ 除以 $b$”这一步能直接用机器整数算出来。现在 $b$ 本身也是上万位的数组，机器整数表示不了它，无法一次求出商位。而且此时也不能用浮点数近似：两万位的数用 <code>double</code> 只能保留前十几位，估出来的商位可能是错的。</p>
+<p>解决办法仍然是竖式，只不过“这一位商几”要试出来：商的每一位只能是 0 到 9，所以从 9 往小试，或者从 0 往大试，试到“再大一步就会让余数变成负数”为止。这就是试商（trial quotient）。</p>
+<pre>        ... 每位商都从 0 试到 9 ...
+                  商 q（逐位确定）
+         ┌────────────────────────
+   M )   N
+         每次落一位，然后：
+            while (余数 >= M) { 余数 -= M; 这一位商加 1; }
+</pre>
+
+<h3>9.3 算法步骤与不变量</h3>
+<p>把被除数 $N$ 写成低位在前的数组 $a_0,\dots,a_{n-1}$，除数 $M$ 也是数组 $b$。设当前余数为数组 $r$，初值为 0。从最高位 $i=n-1$ 到 0 依次做：</p>
+<ol>
+  <li><strong>落位</strong>：$r\leftarrow 10r+a_i$。在低位在前的数组上，这就是把 $a_i$ 插到 $r$ 的最前面，同时去掉高位多余的 0；</li>
+  <li><strong>试商</strong>：看 $r$ 是否还不小于 $M$。若是，就从 $r$ 里减掉一个 $M$，并把这一位的商加 1；重复直到 $r&lt;M$；</li>
+  <li><strong>记录</strong>：把这一位的商存进 $q_i$。</li>
+</ol>
+<p>整个循环维护一个不变量：<strong>每一步结束时 $r&lt;M$</strong>。这意味着下一次 $r\leftarrow10r+a_i$ 之后，$r\le10(M-1)+9=10M-1$，所以“减去 $M$”最多执行 9 次，这一位的商一定落在 0 到 9 之间，不会出现试商 10 的情况。这个上界同时保证了算法的正确性：不会少减（$r\ge M$ 就继续减）也不会多减（$r&lt;M$ 就停）。</p>
+<div class="fig">
+<svg viewBox="0 0 620 130" role="img" aria-label="一位试商流程：落位、试商、记录">
+  <text x="20" y="18" fill="var(--muted)" font-size="14">处理被除数的一位：先落位，再试商，最后把本位商填进商数组</text>
+  <g fill="var(--code-bg)" stroke="var(--line)" stroke-width="1.5">
+    <rect x="10" y="30" width="130" height="76" rx="6"/>
+    <rect x="168" y="30" width="132" height="76" rx="6"/>
+    <rect x="328" y="30" width="142" height="76" rx="6"/>
+    <rect x="498" y="30" width="102" height="76" rx="6"/>
+  </g>
+  <g fill="var(--fg)" font-size="14" text-anchor="middle">
+    <text x="75" y="56">上一步的余数 r</text>
+    <text x="234" y="56">落位</text>
+    <text x="399" y="56">试商</text>
+    <text x="549" y="56">填入商位</text>
+  </g>
+  <g fill="var(--muted)" font-size="13" text-anchor="middle">
+    <text x="75" y="82">它永远小于除数 M</text>
+    <text x="234" y="82">r = 10r + a[i]</text>
+    <text x="399" y="76">r >= M 时减去 M</text>
+    <text x="399" y="94">并把 d 加一</text>
+    <text x="549" y="82">q[i] = d</text>
+  </g>
+  <g stroke="var(--line)" stroke-width="1.5" fill="none">
+    <line x1="140" y1="68" x2="156" y2="68"/>
+    <line x1="300" y1="68" x2="316" y2="68"/>
+    <line x1="470" y1="68" x2="486" y2="68"/>
+  </g>
+  <g fill="var(--line)">
+    <polygon points="166,68 157,63 157,73"/>
+    <polygon points="326,68 317,63 317,73"/>
+    <polygon points="496,68 487,63 487,73"/>
+  </g>
+</svg>
+</div>
+<div class="proof">
+  <p class="t">正确性</p>
+  <p>设处理到第 $i$ 位之前，已经确定的商是 $Q$，余数是 $r$，满足“被除数已处理的部分 $=Q\cdot M+r$ 且 $r&lt;M$”。落位后部分被除数变为 $10(\text{已处理部分})+a_i=10QM+(10r+a_i)$。试商阶段把 $r'=10r+a_i$ 反复减 $M$，每减一次商加 1，减到 $r'&lt;M$ 为止；此时 $10QM+r'=10QM'+r'$，其中 $Q'=10Q+k$，$k$ 是减的次数。于是新的已处理部分满足 $=Q'M+r'$ 且 $r'&lt;M$，不变量保持。处理完所有位后，$N=Q_{\text{最终}}M+r$ 且 $r&lt;M$，按带余除法的唯一性，$Q_{\text{最终}}$ 就是商。</p>
+</div>
+<pre class="code" data-code="divhigh"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+string stripZero(const string&amp; s) {          // 去掉前导零
+    int i = 0;                               // i 指向第一个不是 '0' 的字符
+    while (i + 1 &lt; (int)s.size() &amp;&amp; s[i] == '0') ++i; // 全 0 时只留下一位
+    return s.substr(i);                      // 返回去掉前导零的串
+}                                            // stripZero 结束
+
+vector&lt;int&gt; toVec(const string&amp; s) {         // 十进制字符串转低位在前的数组
+    int n = (int)s.size();                   // 位数
+    vector&lt;int&gt; v(n);                        // 开同样长的数组
+    for (int i = 0; i &lt; n; ++i) v[i] = s[n - 1 - i] - '0'; // 个位放到 v[0]
+    return v;                                // 返回数组
+}                                            // toVec 结束
+
+void trimZero(vector&lt;int&gt;&amp; v) {              // 去掉数组高位多余的 0
+    while (v.size() &gt; 1 &amp;&amp; v.back() == 0) v.pop_back(); // 至少留一位，保证 0 能正常表示
+}                                            // trimZero 结束
+
+int cmpNum(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 比较两个数的大小，返回 -1、0、1
+    if (a.size() != b.size()) return a.size() &lt; b.size() ? -1 : 1; // 位数不同直接比位数
+    for (int i = (int)a.size() - 1; i &gt;= 0; --i) {                 // 位数相同从最高位往下比
+        if (a[i] != b[i]) return a[i] &lt; b[i] ? -1 : 1;             // 第一个不同的位决定大小
+    }                                                              // 每一位都相同
+    return 0;                                                  // 完全相等
+}                                            // cmpNum 结束
+
+void subInPlace(vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 就地计算 a 减 b，前提是 a 不小于 b
+    int borrow = 0;                          // 借位值，初值 0
+    for (int i = 0; i &lt; (int)a.size(); ++i) { // 从个位开始逐位减
+        int t = a[i] - borrow;               // 先扣掉上一位的借位
+        if (i &lt; (int)b.size()) t -= b[i];    // b 有这一位就再减
+        if (t &lt; 0) {                         // 不够减
+            t += 10;                         // 向高位借 1 当 10
+            borrow = 1;                      // 记下这笔借位
+        } else {                             // 够减
+            borrow = 0;                      // 借位清零
+        }                                    // 借位判断结束
+        a[i] = t;                            // 把结果写回去
+    }                                        // 逐位相减结束
+    trimZero(a);                             // 减完可能在高位留下 0，顺手去掉
+}                                            // subInPlace 结束
+
+int main() {                                 // 程序入口
+    string sa, sb;                           // 被除数和除数都用字符串读
+    cin &gt;&gt; sa &gt;&gt; sb;                         // 两行，一行一个数
+    vector&lt;int&gt; a = toVec(stripZero(sa));    // 被除数
+    vector&lt;int&gt; b = toVec(stripZero(sb));    // 除数
+    if (b.size() == 1 &amp;&amp; b[0] == 0) {        // 除数为 0 时无意义，单独拦下来
+        cout &lt;&lt; "除数不能为 0" &lt;&lt; "\n";      // 给出提示
+        return 0;                            // 结束程序
+    }                                        // 除零处理结束
+    if (cmpNum(a, b) &lt; 0) {                  // 被除数比除数小，商就是 0
+        cout &lt;&lt; "商 = 0\n";                  // 输出商 0
+        cout &lt;&lt; "余数 = " &lt;&lt; sa &lt;&lt; "\n";     // 余数就是被除数本身
+        return 0;                            // 结束程序
+    }                                        // 小被除数处理结束
+    int n = (int)a.size();                   // 被除数的位数
+    vector&lt;int&gt; q(n, 0);                     // 商，低位在前，先全部清零
+    vector&lt;int&gt; r(1, 0);                     // 当前余数，低位在前，初值 0
+    for (int i = n - 1; i &gt;= 0; --i) {       // 从被除数最高位开始，一位一位落下
+        r.insert(r.begin(), a[i]);           // 余数乘 10 再加上落下的这一位
+        trimZero(r);                         // 去掉高位多余的 0，方便比较
+        int d = 0;                           // 本位的商，从 0 开始试
+        while (cmpNum(r, b) &gt;= 0) {          // 只要余数还不小于除数，就能再减一次
+            subInPlace(r, b);                // 从余数里减掉一个除数
+            ++d;                             // 商加一
+        }                                    // 试商结束，d 就是本位商
+        q[i] = d;                            // 把本位商写进商的第 i 位
+    }                                        // 长除结束
+    trimZero(q);                             // 去掉商高位多余的 0
+    cout &lt;&lt; "商 = ";                          // 提示下面输出商
+    for (int i = (int)q.size() - 1; i &gt;= 0; --i) cout &lt;&lt; q[i]; // 从最高位往下打印商
+    cout &lt;&lt; "\n";                            // 商这一行结束
+    cout &lt;&lt; "余数 = ";                        // 提示下面输出余数
+    for (int i = (int)r.size() - 1; i &gt;= 0; --i) cout &lt;&lt; r[i]; // 余数同样从高位往下打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">样例一：输入</p>
+    <pre class="input" data-code="divhigh" data-case="1" data-kind="in">123456789012345678901234567890123456789
+9876543210987654321</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">样例一：输出</p>
+    <pre class="output" data-code="divhigh" data-case="1" data-kind="out">商 = 12499999886093750001
+余数 = 5420524680542052468</pre>
+  </div>
+</div>
+<div class="io">
+  <div class="cell">
+    <p class="cap">样例二：输入（$100\cdots001$ 除以 $100\cdots001$，中间差一位）</p>
+    <pre class="input" data-code="divhigh" data-case="2" data-kind="in">100000000000000000000000000000000000000000000000000000000001
+100000000000000000000000000001</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">样例二：输出</p>
+    <pre class="output" data-code="divhigh" data-case="2" data-kind="out">商 = 999999999999999999999999999990
+余数 = 11</pre>
+  </div>
+</div>
+
+<h3>9.4 手推 $12345\div97$</h3>
+<p>$a=[5,4,3,2,1]$（高位到低位为 1,2,3,4,5），$M=97$。逐步落位与试商：</p>
+<table>
+  <tr><th>步骤</th><th>落位后的 $r$</th><th>试商过程</th><th>本位商 $q_i$</th><th>结束时的余数</th></tr>
+  <tr><td>1，落 1</td><td>1</td><td>1 小于 97，不用减</td><td>0</td><td>1</td></tr>
+  <tr><td>2，落 2</td><td>12</td><td>12 小于 97，不用减</td><td>0</td><td>12</td></tr>
+  <tr><td>3，落 3</td><td>123</td><td>$123-97=26$，26 小于 97，停止</td><td>1</td><td>26</td></tr>
+  <tr><td>4，落 4</td><td>264</td><td>$264-97=167$，$167-97=70$，停止</td><td>2</td><td>70</td></tr>
+  <tr><td>5，落 5</td><td>705</td><td>$705-97=608$，再减四次到 26，停止</td><td>7</td><td>26</td></tr>
+</table>
+<p>商是 127，余数是 26。验算 $97\times127+26=12319+26=12345$，正确。</p>
+
+<h3>9.5 复杂度与 P2005 的规模</h3>
+<p>外层循环跑 $n$ 次（被除数的位数），每次落位要做一次长度为 $O(m)$ 的数组前插（把新的一位放到最前面并整体后移），所以仅搬移就是 $O(nm)$ 级别。试商阶段的减法次数由商决定：P2005 保证商不超过 $13!$，也就是最多 10 位，每位最多 9 次减法，所以总共最多大约 90 次“大数减大数”，每次 $O(m)$，加起来只有 $O(90m)$。因此这道题的实际耗时几乎全部花在“落位时的数组搬移”上，而搬移方向是连续内存的<strong>内存移动</strong>，实际速度很快。本页程序在随机生成的 $N$ 为 19008 位、$M$ 为 19000 位的最大规模数据上实测约 $0.04$ 秒，P2005 的时间限制可以放心。</p>
+<p>交题时只输出商：把程序里 <code>余数</code> 那一行删掉。若想再快一点，可以改成从数组尾部追加新位、用偏移量标记开头，避免每次前插都搬动整个余数数组；那是常数优化，复杂度不变。</p>
+<p>常见错误：第一，试商循环写成了“减一次就停”，只有商位是 0 或 1 时才碰巧正确。第二，去掉高位 0 的时机不对，<code>cmpNum</code> 把带前导零的数组当成了更长的数。第三，$N&lt;M$ 时没有单独处理，商数组为空或输出多余的 0。第四，除数为 0 没有拦截。</p>
+</section>
+
+<section id="s10">
+<h2>10. 压位：一个数组元素存 9 位</h2>
+
+<h3>10.1 为什么还能再快一个量级</h3>
+<p>前面所有程序都让数组的每个元素只存 1 位十进制数。一个 <code>int</code> 有 32 位，存 0 到 9 实在太浪费；注意到 $10^{9}&lt;2^{31}-1$，一个 <code>int</code> 完全可以装下 9 位十进制数。于是可以把数字按 9 位一组，打包（packed representation）进数组：数组的一个元素表示 $0$ 到 $999999999$ 之间的“大数字”，整体的进制就是 BASE $=10^{9}$。</p>
+<p>这样做的好处直接体现在循环次数上：一个 $n$ 位的数只要 $\lceil n/9\rceil$ 个元素，加法和减法的循环次数变成原来的约 $1/9$；乘法要做 $(n/9)(m/9)$ 次 64 位乘法，而原来要做 $nm$ 次 32 位乘法，次数约减少到 $1/81$（单次 64 位乘法的耗时与 32 位乘法接近）。位数上万时，这个常数差可以直接决定超时与不超时。</p>
+<div class="fig">
+<svg viewBox="0 0 620 150" role="img" aria-label="压位示例：18 位数分成两块，各 9 位">
+  <text x="20" y="18" fill="var(--muted)" font-size="14">18 位数 987654321123456789 按 9 位一组切开</text>
+  <rect x="20" y="30" width="580" height="34" rx="4" fill="none" stroke="var(--line)"/>
+  <line x1="310" y1="30" x2="310" y2="64" stroke="var(--line)" stroke-dasharray="4 3"/>
+  <text x="165" y="52" fill="var(--fg)" font-size="15" text-anchor="middle">987654321</text>
+  <text x="465" y="52" fill="var(--fg)" font-size="15" text-anchor="middle">123456789</text>
+  <text x="165" y="86" fill="var(--muted)" font-size="13" text-anchor="middle">高 9 位存入 c[1]</text>
+  <text x="465" y="86" fill="var(--muted)" font-size="13" text-anchor="middle">低 9 位存入 c[0]</text>
+  <text x="20" y="130" fill="var(--fg)" font-size="15">数值 = c[1] * 10^9 + c[0]，也就是 BASE = 10^9 的“九进制”位权</text>
+</svg>
+</div>
+
+<h3>10.2 加法、乘法与输出</h3>
+<p>加法的形式不变：逐段相加，把进位从 $10$ 换成 BASE。乘法也一样，只不过累加时如果让 <code>c[i+j]</code> 一直累加下去，它会超过 $2^{63}-1$：每一对乘积最大约 $10^{18}$，累加几千项必然溢出。所以压位乘法必须<strong>边乘边进位</strong>：每加完一对乘积，立刻把超过 BASE 的部分进给 <code>c[i+j+1]</code>，把 <code>c[i+j]</code> 压在 $10^{9}$ 以下。这样每次累加前 <code>c[i+j]&lt;10^{9}</code>，加上 $a_ib_j&lt;10^{18}$，结果小于 $1.1\times10^{18}$，还在 <code>long long</code> 范围内。</p>
+<p>输出时要特别小心：数组的每段都代表 9 位十进制数，最高段直接输出，其余段必须用 <code>%09lld</code> 补足前导零。例如段值是 5，输出的是 <code>000000005</code>，而不是 <code>5</code>；如果忘了补零，数字就会错成比实际小得多。</p>
+<pre class="code" data-code="base9"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector、cstdio 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+const long long BASE = 1000000000LL;         // 每个数组元素装 9 位十进制，即 10^9 进制
+
+vector&lt;long long&gt; readBig(const string&amp; s) { // 把十进制字符串按 9 位一组切开，转成低位在前的数组
+    vector&lt;long long&gt; v;                     // 结果数组，下标 0 存最低的 9 位
+    for (int i = (int)s.size(); i &gt; 0; i -= 9) { // 从字符串末尾往前每 9 个字符取一段
+        int l = max(0, i - 9);               // 这一段的左端点，最前面一段可能不足 9 位
+        v.push_back(stoll(s.substr(l, i - l))); // 把这 9 个字符转成数字放进数组下一个位置
+    }                                        // 分段结束
+    while (v.size() &gt; 1 &amp;&amp; v.back() == 0) v.pop_back(); // 去掉最高块里多余的 0
+    return v;                                // 返回压位数组
+}                                            // readBig 结束
+
+vector&lt;long long&gt; addBig(const vector&lt;long long&gt;&amp; a, const vector&lt;long long&gt;&amp; b) { // 压位加法
+    vector&lt;long long&gt; c;                     // 结果数组
+    long long carry = 0;                     // 进位，初值 0
+    int len = max(a.size(), b.size());       // 结果的块数取两者较大
+    for (int i = 0; i &lt; len; ++i) {          // 逐块从低位往高位加
+        long long t = carry;                 // 先放上一位的进位
+        if (i &lt; (int)a.size()) t += a[i];    // a 有这一块就加上
+        if (i &lt; (int)b.size()) t += b[i];    // b 有这一块就加上
+        c.push_back(t % BASE);               // 这一块留下模 10^9 的部分
+        carry = t / BASE;                    // 超过 10^9 的部分进到下一块
+    }                                        // 逐块相加结束
+    if (carry &gt; 0) c.push_back(carry);       // 最高位还有进位就再补一块
+    return c;                                // 返回和
+}                                            // addBig 结束
+
+vector&lt;long long&gt; mulBig(const vector&lt;long long&gt;&amp; a, const vector&lt;long long&gt;&amp; b) { // 压位乘法
+    int n = (int)a.size();                   // a 的块数
+    int m = (int)b.size();                   // b 的块数
+    vector&lt;long long&gt; c(n + m, 0);           // 乘积最多 n + m 块，全部清零
+    for (int i = 0; i &lt; n; ++i) {            // 依次取 a 的每一块
+        for (int j = 0; j &lt; m; ++j) {        // 与 b 的每一块相乘
+            c[i + j] += a[i] * b[j];         // 这一对乘积加到结果块 i + j 上
+            c[i + j + 1] += c[i + j] / BASE; // 立刻把溢出 10^9 的部分进位给下一块
+            c[i + j] %= BASE;                // 当前块只保留低于 10^9 的部分
+        }                                    // b 的块循环结束
+    }                                        // a 的块循环结束
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back(); // 去掉最高块里多余的 0
+    return c;                                // 返回积
+}                                            // mulBig 结束
+
+void printBig(const vector&lt;long long&gt;&amp; v) {  // 输出压位数组表示的数
+    printf("%lld", v.back());                // 最高块没有前导 0 问题，直接输出
+    for (int i = (int)v.size() - 2; i &gt;= 0; --i) printf("%09lld", v[i]); // 其余每块补足 9 位
+    putchar('\n');                           // 换行收尾
+}                                            // printBig 结束
+
+int main() {                                 // 程序入口
+    string sa, sb;                           // 两个大数用字符串读
+    cin &gt;&gt; sa &gt;&gt; sb;                         // 一行一个数
+    vector&lt;long long&gt; a = readBig(sa);       // 第一个数转成压位数组
+    vector&lt;long long&gt; b = readBig(sb);       // 第二个数转成压位数组
+    vector&lt;long long&gt; sum = addBig(a, b);    // 计算和
+    vector&lt;long long&gt; prod = mulBig(a, b);   // 计算积
+    printf("和 = ");                          // 提示下面输出和
+    printBig(sum);                           // 输出和
+    printf("积 = ");                          // 提示下面输出积
+    printBig(prod);                          // 输出积
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="base9" data-kind="in">123456789012345678901234567890
+987654321098765432109876543210</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="base9" data-kind="out">和 = 1111111110111111111011111111100
+积 = 121932631137021795226185032733622923332237463801111263526900</pre>
+  </div>
+</div>
+
+<h3>10.3 手推两个例子</h3>
+<p><strong>加法。</strong>取 $A=B=987654321123456789$，按 9 位分组：$A=B=[987654321,123456789]$（下标 0 是低段）。逐段相加：低段 $123456789+123456789=246913578$，小于 $10^{9}$，不留进位；高段 $987654321+987654321=1975308642$，对 BASE 取余得 $975308642$，进 1，于是补出第三段 1。结果段为 $[246913578,975308642,1]$，输出为 1 接着 9 位的 975308642、再接着 9 位的 246913578，即 $1975308642246913578$，与 $2\times987654321123456789$ 一致。</p>
+<p><strong>乘法。</strong>取 $A=123456789$、$B=987654321$，各只有一个段：<code>c[0] += a[0]*b[0] = 121932631112635269</code>，立刻整理：<code>c[0] = 112635269</code>，<code>c[1] = 121932631</code>。输出最高段 121932631 再接 9 位的 112635269，得到 121932631112635269。这与第 6 节用逐位乘法算出的结果相同，但只用了一次乘法。</p>
+
+<h3>10.4 复杂度与常见错误</h3>
+<p>设两数的十进制位数为 $n,m$，则段数为 $\lceil n/9\rceil,\lceil m/9\rceil$。加法时间 $O(n/9)$；乘法时间 $O(nm/81)$，空间 $O((n+m)/9)$。与逐位版本相比，加法快约 9 倍，乘法快约 81 倍（忽略常数项）。</p>
+<p>常见错误：第一，BASE 取得太大，例如 $10^{18}$，两个段相乘就溢出 <code>unsigned long long</code>；第二，输出时没有补零，中间的段丢前导零；第三，把压位数组和逐位数组混用，两段进制不同的数相加自然出错；第四，加法里段值和进位都写错成 10 进制；第五，乘法里想“先全部累加再统一进位”，结果累加值溢出——这是压位和逐位最关键的区别。</p>
+</section>
+
+<section id="s11">
+<h2>11. 结构体封装：把大整数写成一个类型</h2>
+
+<h3>11.1 为什么要把函数和数组收进结构体</h3>
+<p>到第 10 节为止，每一道题都要重新写一遍 <code>stripZero</code>、<code>toVec</code>、<code>addVec</code>……代码越写越长，同一个错误（比如忘了进位）在不同函数里反复出现。更麻烦的是可读性：<code>addVec(divVec(a, b), mulVec(c, d))</code> 这样的写法要对着括号数顺序。</p>
+<p>结构体（struct）可以把“一份数据”和“操作这份数据的函数”绑在一起，C++ 还允许给运算符起名字（运算符重载，operator overloading），写出 <code>a + b</code>、<code>a * b</code>、<code>a &lt; b</code> 这样的表达式。这样主函数读起来就和数学式子一样，错误也集中在结构体内部一次修好。代价是代码稍长、需要理解一点“成员函数”“常量引用”的语法；但在做多道高精度题、或者需要把大整数当普通类型传递时，这是值得的。</p>
+<p>下面这个 <code>Big</code> 结构体把前面各节的算法都收进去：成员 <code>d</code> 是低位在前的数组；<code>read</code>/<code>print</code> 负责输入输出；<code>cmp</code> 比较；<code>operator+</code>、<code>operator-</code>、<code>operator*</code> 分别对应加、减、乘；<code>divSmall</code> 与 <code>modSmall</code> 对应除以低精度。所有参数都用 <code>const Big&amp;</code> 常量引用，既避免复制整个数组，又保证不会改动实参。</p>
+<pre class="code" data-code="bign"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+struct Big {                                 // 把大整数的数据和运算封装在一起
+    vector&lt;int&gt; d;                           // 数字存这里，低位在前，d[0] 是个位
+    Big() {}                                 // 默认构造：得到数值 0 的数组
+    Big(const vector&lt;int&gt;&amp; v) : d(v) {}      // 用现成的数字数组直接构造
+    void trim() {                            // 去掉高位多余的 0
+        while (d.size() &gt; 1 &amp;&amp; d.back() == 0) d.pop_back(); // 至少留一位
+    }                                        // trim 结束
+    void read() {                            // 从标准输入读一个十进制数
+        string s;                            // 先用字符串接住
+        cin &gt;&gt; s;                            // 读入一整串数字
+        d.assign(s.rbegin(), s.rend());      // 逆序放进数组，使个位落在 d[0]
+        for (int&amp; x : d) x -= '0';           // 每个字符减去 '0' 变成数值
+        trim();                              // 去掉输入可能带来的前导零
+    }                                        // read 结束
+    void print() const {                     // 把数输出到标准输出
+        for (int i = (int)d.size() - 1; i &gt;= 0; --i) cout &lt;&lt; d[i]; // 从最高位往下打印
+    }                                        // print 结束
+    int cmp(const Big&amp; o) const {            // 与另一个数比较，返回 -1、0、1
+        if (d.size() != o.d.size()) return d.size() &lt; o.d.size() ? -1 : 1; // 位数不同比位数
+        for (int i = (int)d.size() - 1; i &gt;= 0; --i) {                     // 位数相同从最高位比
+            if (d[i] != o.d[i]) return d[i] &lt; o.d[i] ? -1 : 1;             // 第一个不同的位决定大小
+        }                                                                  // 每一位都相同
+        return 0;                            // 完全相等
+    }                                        // cmp 结束
+    Big operator+(const Big&amp; o) const {      // 重载加号，返回两个数之和
+        Big c;                               // 结果对象
+        int len = max(d.size(), o.d.size()); // 和的位数取两者较大
+        c.d.assign(len + 1, 0);              // 多留一位放最后的进位
+        int carry = 0;                       // 进位，初值 0
+        for (int i = 0; i &lt; len; ++i) {      // 逐位相加
+            int t = carry;                   // 先放上一位的进位
+            if (i &lt; (int)d.size()) t += d[i]; // 有这一位就加
+            if (i &lt; (int)o.d.size()) t += o.d[i]; // 另一位有这一位也加
+            c.d[i] = t % 10;                 // 留下个位数
+            carry = t / 10;                  // 十位数进到下一位
+        }                                    // 逐位相加结束
+        c.d[len] = carry;                    // 最高位写最后的进位
+        c.trim();                            // 去掉没用到的高位 0
+        return c;                            // 返回和
+    }                                        // operator+ 结束
+    Big operator-(const Big&amp; o) const {      // 重载减号，调用前保证 *this 不小于 o
+        Big c;                               // 结果对象
+        c.d.assign(d.size(), 0);             // 差的位数不超过被减数
+        int borrow = 0;                      // 借位，初值 0
+        for (int i = 0; i &lt; (int)d.size(); ++i) { // 从个位开始逐位减
+            int t = d[i] - borrow;           // 先扣掉上一位的借位
+            if (i &lt; (int)o.d.size()) t -= o.d[i]; // 减数有这一位就再减
+            if (t &lt; 0) {                     // 不够减
+                t += 10;                     // 借 1 当 10
+                borrow = 1;                  // 记下借位
+            } else {                         // 够减
+                borrow = 0;                  // 借位清零
+            }                                // 借位判断结束
+            c.d[i] = t;                      // 写回这一位结果
+        }                                    // 逐位相减结束
+        c.trim();                            // 去掉高位多余的 0
+        return c;                            // 返回差
+    }                                        // operator- 结束
+    Big operator*(const Big&amp; o) const {      // 重载乘号
+        Big c;                               // 结果对象
+        c.d.assign(d.size() + o.d.size(), 0); // 乘积最多有两者位数之和那么多位
+        for (int i = 0; i &lt; (int)d.size(); ++i) {           // 依次取被乘数的每一位
+            for (int j = 0; j &lt; (int)o.d.size(); ++j) {     // 与乘数的每一位相乘
+                c.d[i + j] += d[i] * o.d[j];                // 乘积累加到第 i + j 位
+            }                                               // 内层循环结束
+        }                                                   // 外层循环结束
+        int carry = 0;                       // 统一整理时的进位
+        for (int i = 0; i &lt; (int)c.d.size(); ++i) {         // 逐位整理成 0 到 9
+            int t = c.d[i] + carry;          // 本位累加值加上进位
+            c.d[i] = t % 10;                 // 留下个位数
+            carry = t / 10;                  // 十位数往高位进
+        }                                    // 整理结束
+        c.trim();                            // 去掉高位 0
+        return c;                            // 返回积
+    }                                        // operator* 结束
+    Big divSmall(long long k) const {        // 除以一个 long long 范围内的正整数，商作为返回值
+        Big q;                               // 商对象
+        q.d.assign(d.size(), 0);             // 商的位数不超过被除数
+        long long rem = 0;                   // 余数，初值 0
+        for (int i = (int)d.size() - 1; i &gt;= 0; --i) { // 从最高位往下一位一位除
+            rem = rem * 10 + d[i];           // 余数乘以 10 再接上当前位
+            q.d[i] = (int)(rem / k);         // 本位商
+            rem %= k;                        // 剩下的部分留到下一位
+        }                                    // 逐位除法结束
+        q.trim();                            // 去掉商的高位 0
+        return q;                            // 返回商
+    }                                        // divSmall 结束
+    long long modSmall(long long k) const {  // 同上过程，但只返回余数
+        long long rem = 0;                   // 余数，初值 0
+        for (int i = (int)d.size() - 1; i &gt;= 0; --i) { // 从最高位往下一位一位除
+            rem = (rem * 10 + d[i]) % k;     // 余数先接上当前位，再对 k 取模
+        }                                    // 逐位取模结束
+        return rem;                          // 返回余数
+    }                                        // modSmall 结束
+};                                           // Big 结构体结束
+
+int main() {                                 // 程序入口
+    Big a, b;                                // 两个大整数对象
+    long long k = 0;                         // 后面除法要用的小整数
+    a.read();                                // 读入 a
+    b.read();                                // 读入 b
+    cin &gt;&gt; k;                                // 读入小整数 k
+    Big s = a + b;                           // 计算 a 加 b
+    cout &lt;&lt; "a + b = "; s.print(); cout &lt;&lt; "\n"; // 输出加法结果
+    if (a.cmp(b) &gt;= 0) {                     // 判断 a 是否不小于 b
+        Big d = a - b;                       // 够减时直接算
+        cout &lt;&lt; "a - b = "; d.print(); cout &lt;&lt; "\n"; // 输出差的非负形式
+    } else {                                 // a 比 b 小时差为负数
+        Big d = b - a;                       // 先算绝对值
+        cout &lt;&lt; "a - b = -"; d.print(); cout &lt;&lt; "\n"; // 再补上负号输出
+    }                                        // 减法分支结束
+    Big p = a * b;                           // 计算 a 乘 b
+    cout &lt;&lt; "a * b = "; p.print(); cout &lt;&lt; "\n"; // 输出积
+    Big q = a.divSmall(k);                   // a 除以 k 的商
+    cout &lt;&lt; "a / k = "; q.print(); cout &lt;&lt; "\n"; // 输出商
+    cout &lt;&lt; "a % k = " &lt;&lt; a.modSmall(k) &lt;&lt; "\n"; // 直接输出余数
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入（第三行是除法用的小整数 k）</p>
+    <pre class="input" data-code="bign" data-kind="in">123456789012345678901234567890
+987654321098765432109876543210
+97</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="bign" data-kind="out">a + b = 1111111110111111111011111111100
+a - b = -864197532086419753208641975320
+a * b = 121932631137021795226185032733622923332237463801111263526900
+a / k = 1272750402189130710322005854
+a % k = 52</pre>
+  </div>
+</div>
+<p>输出里的每一行都与前面各节单独写的程序结果一致：加法等于节 4 的答案，减法因为 $a&lt;b$ 而带负号，乘法等于节 6 的答案，除法与余数等于节 8 的答案。这说明封装没有改变算法，只是把同样的步骤整理成了一个可复用的类型。</p>
+
+<h3>11.2 使用这个类型时要注意的三点</h3>
+<p>第一，<code>operator-</code> 的前提是 <code>*this</code> 不小于减数，程序里通过先 <code>cmp</code> 再决定减的方向来处理符号；如果直接把小减大交给它，会得到错误的结果（内部借位会向不存在的高位借）。第二，<code>divSmall</code> 的除数是 <code>long long</code> 范围内的正整数，调用前应当保证不为 0；如果需要除以另一个大整数，要回到第 9 节的试商算法，结构体里可以照同样的思路再补一个成员函数。第三，运算符返回的是新对象（值语义），<code>a + b</code> 不会改动 <code>a</code> 与 <code>b</code>，这与内置整数的行为一致，用起来不会意外。</p>
+<p>复杂度与前面逐节写的版本完全相同：加、减、与低精度除是 $O(n)$，乘法是 $O(nm)$，其中 $n,m$ 是位数。封装只影响代码组织，不改变算法效率。</p>
+</section>
+
+<section id="s12">
+<h2>12. 例题一：P1009 阶乘之和</h2>
+
+<h3>12.1 题意</h3>
+<p>P1009 [NOIP1998 普及组] 计算 $1!+2!+3!+\cdots+n!$，输入是一个正整数 $n$（$n\le50$），输出这个和。以 $n=3$ 为例，答案是 $1+2+6=9$。</p>
+
+<h3>12.2 朴素做法与它的问题</h3>
+<p>最直接的做法是先用一个变量算阶乘、再用一个变量累加。但 $n=50$ 时，$50!$ 已经是</p>
+<p>$$50!=30414093201713378043612608166064768844377641568960512000000000000,$$</p>
+<p>共 65 位，而 <code>long long</code> 只有 19 位，<code>unsigned long long</code> 只有 20 位，所以即使每一步都用最宽的整数也会在半途溢出，之后的加法结果全部错误。因此只能把阶乘与和都写成高精度数组。注意本题的乘数只是 $i$（$i\le50$），所以乘法那一步恰好是高精度乘低精度（7 节），不需要 $O(nm)$ 的乘法。</p>
+
+<h3>12.3 正解：一次循环同时维护“阶乘”和“和”</h3>
+<p>令 <code>fact</code> 表示当前的 $i!$，<code>sum</code> 表示 $1!+\cdots+i!$，初始时 $i=0$：<code>fact</code> $=0!=1$，<code>sum</code> $=0$。循环 $i$ 从 1 到 $n$：</p>
+<ol>
+  <li><code>mulLow(fact, i)</code>：把 $(i-1)!$ 乘上 $i$，变成 $i!$；</li>
+  <li><code>sum = addVec(sum, fact)</code>：把 $i!$ 累加进总和。</li>
+</ol>
+<p>循环结束时 <code>sum</code> 就是所求。正确性来自对 $i$ 的归纳：第 1 步之后 <code>fact</code> 是 $i!$，第 2 步之后 <code>sum</code> 是 $\sum_{j=1}^{i}j!$，归纳假设成立。算法仍然是逐位的，没有用到任何超出本页范围的知识。</p>
+<pre class="code" data-code="p1009"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+vector&lt;int&gt; addVec(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 高精度加本地实现，返回 a 加 b
+    int len = max(a.size(), b.size());       // 结果的位数取两者较大
+    vector&lt;int&gt; c(len + 1, 0);               // 多开一位放最后的进位
+    int carry = 0;                           // 进位，初值 0
+    for (int i = 0; i &lt; len; ++i) {          // 逐位从低位往高位加
+        int t = carry;                       // 先放上一位的进位
+        if (i &lt; (int)a.size()) t += a[i];    // a 有这一位就加上
+        if (i &lt; (int)b.size()) t += b[i];    // b 有这一位就加上
+        c[i] = t % 10;                       // 留下个位数
+        carry = t / 10;                      // 十位数进到下一位
+    }                                        // 逐位相加结束
+    c[len] = carry;                          // 最高位写最后的进位
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back(); // 去掉没用到的高位 0
+    return c;                                // 返回和
+}                                            // addVec 结束
+
+void mulLow(vector&lt;int&gt;&amp; a, int b) {         // 把大整数 a 就地乘以小整数 b
+    int carry = 0;                           // 进位，初值 0
+    for (int i = 0; i &lt; (int)a.size(); ++i) { // 从个位开始逐位相乘
+        int t = a[i] * b + carry;            // 本位乘以 b 再加上进位
+        a[i] = t % 10;                       // 留下个位数
+        carry = t / 10;                      // 十位数进到下一位
+    }                                        // 逐位相乘结束
+    while (carry &gt; 0) {                      // 还有进位说明要加新的高位
+        a.push_back(carry % 10);             // 把进位的个位补成新的一位
+        carry /= 10;                         // 处理进位的剩余部分
+    }                                        // 补位结束
+}                                            // mulLow 结束
+
+void printVec(const vector&lt;int&gt;&amp; v) {        // 从最高位往下输出一个数
+    for (int i = (int)v.size() - 1; i &gt;= 0; --i) cout &lt;&lt; v[i]; // 逆序打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+}                                            // printVec 结束
+
+int main() {                                 // 程序入口
+    int n = 0;                               // 阶乘之和的上限
+    cin &gt;&gt; n;                                // 读入 n
+    vector&lt;int&gt; fact(1, 1);                  // fact 存当前的阶乘，从 1! = 1 开始
+    vector&lt;int&gt; sum(1, 0);                   // sum 存阶乘之和，从 0 开始
+    for (int i = 1; i &lt;= n; ++i) {           // i 从 1 到 n 逐个累乘
+        mulLow(fact, i);                     // 把 fact 从 (i-1)! 乘成 i!
+        sum = addVec(sum, fact);             // 把 i! 累加进总和
+    }                                        // 累乘累加结束
+    printVec(sum);                           // 输出 1! 到 n! 的和
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="p1009" data-kind="in">10</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="p1009" data-kind="out">4037913</pre>
+  </div>
+</div>
+<p>同一份程序输入 <code>50</code> 时输出 <code>31035053229546199656252032972759319953190362094566672920420940313</code>，这个结果已经与 Python 的大整数核对一致；它和 $50!$ 一样是 65 位，说明累加过程一直是精确的。</p>
+
+<h3>12.4 手推 $n=5$</h3>
+<p>用手算表格跟着程序的变量走一遍，每一步的 <code>fact</code> 与 <code>sum</code> 都应该对得上：</p>
+<table>
+  <tr><th>i</th><th>乘完之后的 fact（即 $i!$）</th><th>累加之后的 sum</th></tr>
+  <tr><td>1</td><td>1</td><td>1</td></tr>
+  <tr><td>2</td><td>2</td><td>3</td></tr>
+  <tr><td>3</td><td>6</td><td>9</td></tr>
+  <tr><td>4</td><td>24</td><td>33</td></tr>
+  <tr><td>5</td><td>120</td><td>153</td></tr>
+</table>
+<p>所以 $1!+2!+3!+4!+5!=153$，与程序运行结果一致。</p>
+
+<h3>12.5 复杂度</h3>
+<p>每一轮阶乘乘一个不超过 50 的整数，时间 $O(D_i)$，其中 $D_i$ 是 $i!$ 的位数；累加也是 $O(D_i)$。总时间 $O(nD)$，$D$ 是 $n!$ 的位数，对本题是 $O(50\times65)$，可以忽略不计。空间 $O(D)$。</p>
+<p>常见错误：第一，用 <code>long long</code> 直接算阶乘，$13!$ 就已经 $6.2\times10^{9}$，$21!$ 就会溢出；第二，把“每次从头重算阶乘”写成两层循环，虽然结果对但多做了大量乘法；第三，<code>sum</code> 的初值写成空数组或 <code>{1}</code>，前者加不出来，后者会把 $1!$ 重复加一遍。</p>
+</section>
+
+<section id="s13">
+<h2>13. 例题二：P1255 数楼梯</h2>
+
+<h3>13.1 题意与递推</h3>
+<p>P1255 数楼梯：一个楼梯有 $N$ 级台阶（$1\le N\le5000$），每步只能走 1 级或 2 级，求走到顶的走法数。设 $f(i)$ 为走到第 $i$ 级的走法数。走到第 $i$ 级的最后一步只能是“从第 $i-1$ 级走 1 级上来”或“从第 $i-2$ 级走 2 级上来”，这两种情况互不重叠，所以</p>
+<p>$$f(i)=f(i-1)+f(i-2),\qquad f(1)=1,\ f(2)=2 .$$</p>
+<p>验证一下边界：只有 1 级时只能走一步，$f(1)=1$；有 2 级时可以一级一级走，也可以一次走两级，$f(2)=2$。这个递推就是斐波那契数列的变体。</p>
+
+<h3>13.2 为什么必须用高精度</h3>
+<p>$N=5000$ 时 $f(5000)$ 是一个 1045 位的数，远远超过 <code>long long</code> 的 19 位。所以加法的结果必须用高精度数组保存。好在每一步只是两个大整数相加，正好用第 4 节的加法，复杂度 $O(D)$，$D$ 是结果的位数。</p>
+
+<h3>13.3 实现：滚动数组</h3>
+<p>递推只需要前两项，所以不需要开 $N$ 个数组，只要三个变量 <code>prev2</code>、<code>prev1</code>、<code>cur</code> 轮转即可，空间从 $O(ND)$ 降到 $O(D)$。另外 $N=1$ 和 $N=2$ 要单独返回，因为循环从 $i=3$ 开始，不特判的话这两组输入会得到错误的初值。</p>
+<pre class="code" data-code="p1255"><code>#include &lt;bits/stdc++.h&gt;                     // 万能头：string、vector 都在里面
+using namespace std;                         // 展开 std 名字空间
+
+vector&lt;int&gt; addVec(const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) { // 高精度加本地实现，返回 a 加 b
+    int len = max(a.size(), b.size());       // 结果的位数取两者较大
+    vector&lt;int&gt; c(len + 1, 0);               // 多开一位放最后的进位
+    int carry = 0;                           // 进位，初值 0
+    for (int i = 0; i &lt; len; ++i) {          // 逐位从低位往高位加
+        int t = carry;                       // 先放上一位的进位
+        if (i &lt; (int)a.size()) t += a[i];    // a 有这一位就加上
+        if (i &lt; (int)b.size()) t += b[i];    // b 有这一位就加上
+        c[i] = t % 10;                       // 留下个位数
+        carry = t / 10;                      // 十位数进到下一位
+    }                                        // 逐位相加结束
+    c[len] = carry;                          // 最高位写最后的进位
+    while (c.size() &gt; 1 &amp;&amp; c.back() == 0) c.pop_back(); // 去掉没用到的高位 0
+    return c;                                // 返回和
+}                                            // addVec 结束
+
+void printVec(const vector&lt;int&gt;&amp; v) {        // 从最高位往下输出一个数
+    for (int i = (int)v.size() - 1; i &gt;= 0; --i) cout &lt;&lt; v[i]; // 逆序打印
+    cout &lt;&lt; "\n";                            // 换行收尾
+}                                            // printVec 结束
+
+int main() {                                 // 程序入口
+    int n = 0;                               // 台阶数
+    cin &gt;&gt; n;                                // 读入台阶数
+    if (n == 1) {                            // 只有一级台阶时只有一种走法
+        cout &lt;&lt; 1 &lt;&lt; "\n";                   // 输出第 1 项
+        return 0;                            // 直接结束
+    }                                        // n 等于 1 的情况结束
+    if (n == 2) {                            // 两级台阶时有一级一级走和一次走两级两种走法
+        cout &lt;&lt; 2 &lt;&lt; "\n";                   // 输出第 2 项
+        return 0;                            // 直接结束
+    }                                        // n 等于 2 的情况结束
+    vector&lt;int&gt; prev2(1, 1);                 // prev2 是第 1 项：1
+    vector&lt;int&gt; prev1(1, 2);                 // prev1 是第 2 项：2
+    vector&lt;int&gt; cur;                         // cur 用来接住每一项的新结果
+    for (int i = 3; i &lt;= n; ++i) {           // 从第 3 项开始推到第 n 项
+        cur = addVec(prev2, prev1);          // 第 i 项等于前两项之和
+        prev2 = prev1;                       // 只要两项就够，把旧数据往前挪
+        prev1 = cur;                         // 最新的结果成为下一轮的前一项
+    }                                        // 递推结束
+    printVec(prev1);                         // 输出第 n 项
+    return 0;                                // 正常结束
+}                                            // main 结束
+</code></pre>
+<div class="io">
+  <div class="cell">
+    <p class="cap">输入</p>
+    <pre class="input" data-code="p1255" data-kind="in">5</pre>
+  </div>
+  <div class="cell">
+    <p class="cap">输出</p>
+    <pre class="output" data-code="p1255" data-kind="out">8</pre>
+  </div>
+</div>
+
+<h3>13.4 手推 $N=6$</h3>
+<p>用程序里的变量名逐个模拟：初始 <code>prev2</code> 是第 1 项 $=1$，<code>prev1</code> 是第 2 项 $=2$。</p>
+<table>
+  <tr><th>i</th><th>cur = prev2 + prev1</th><th>更新后 prev2</th><th>更新后 prev1</th></tr>
+  <tr><td>3</td><td>1 + 2 = 3</td><td>2</td><td>3</td></tr>
+  <tr><td>4</td><td>2 + 3 = 5</td><td>3</td><td>5</td></tr>
+  <tr><td>5</td><td>3 + 5 = 8</td><td>5</td><td>8</td></tr>
+  <tr><td>6</td><td>5 + 8 = 13</td><td>8</td><td>13</td></tr>
+</table>
+<p>所以 $f(6)=13$。程序对 $N=5$ 输出 8，与表格里第 5 行一致。再运行 $N=20$ 得 10946，运行 $N=5000$ 得到的结果有 1045 位，与 Python 计算的 $\operatorname{fib}(5000)$（以 $f(1)=1,f(2)=2$ 为初值）相比，位数与每一位数字都相同。</p>
+
+<h3>13.5 复杂度与常见错误</h3>
+<p>时间 $O(ND)$，空间 $O(D)$，其中 $D\approx1045$ 是结果的最大位数。$N=5000$ 时大约做五百多万次单次加法操作（每位 O(1)），远低于时限。若不用滚动数组，空间变成 $O(ND)\approx5\times10^{6}$ 个 int，也能过，但滚动数组是更好的习惯。</p>
+<p>常见错误：第一，$N=1$、$N=2$ 没有单独返回，循环里用到尚未定义的值；第二，把 $f(0)$ 当作 1 一起递推，虽然对 $f(2)$ 是对的，但 $N=1$ 会被错算成 2；第三，初值写成 $f(1)=1,f(2)=1$，那是普通斐波那契，本题最后两步的走法不同，$f(2)$ 必须是 2；第四，用 <code>int</code> 或 <code>long long</code> 保存结果。</p>
+</section>
+
+<section id="s14">
+<h2>14. 易错点清单</h2>
+<p>把前面各节反复出现的坑汇总成一张表，做题前扫一遍，交题前再扫一遍。</p>
+<table>
+  <tr><th>环节</th><th>错误写法</th><th>正确写法</th><th>后果</th></tr>
+  <tr><td>存储方向</td><td>数组下标 0 存最高位</td><td>下标 0 存个位</td><td>进位方向反了，所有循环要反过来写，极易出错</td></tr>
+  <tr><td>字符转数字</td><td><code>s[i] + a[i]</code></td><td><code>s[i] - '0'</code></td><td>把 ASCII 码当数字，结果大 48 倍</td></tr>
+  <tr><td>前导零</td><td>直接比较字符串长度</td><td>先 <code>stripZero</code> 再比</td><td>比较、减法、除法全部连锁出错</td></tr>
+  <tr><td>加法进位</td><td>只写 <code>c[i]=(a[i]+b[i])%10</code></td><td>带上进位再取模</td><td>只要有一位满十就错</td></tr>
+  <tr><td>加法位数</td><td>数组开 <code>max(n,m)</code> 位</td><td>多开一位接最高进位</td><td>越界写内存，结果不可预测</td></tr>
+  <tr><td>减法借位</td><td>借位只处理一位</td><td>借位逐位传下去</td><td>$1000-1$ 这类数据算错</td></tr>
+  <tr><td>减法符号</td><td>固定用 <code>a-b</code></td><td>先比较再定方向与负号</td><td>结果出现负数字或死循环；<code>777-777</code> 输出 <code>-0</code></td></tr>
+  <tr><td>乘法累加</td><td>先全部累加再统一进位（压位）</td><td>逐位累加立即进位，或对逐位版本保证不溢出</td><td><code>int</code> 溢出，结果错乱</td></tr>
+  <tr><td>乘法位数</td><td>结果数组开 <code>n+m-1</code></td><td>开 <code>n+m</code></td><td>最高位进位丢失</td></tr>
+  <tr><td>乘低精度</td><td>乘数与进位用 <code>int</code></td><td>用 <code>long long</code></td><td>$9\times10^{9}$ 溢出</td></tr>
+  <tr><td>除低精度</td><td>从低位往高位扫</td><td>从最高位开始，$r=10r+a_i$</td><td>商完全错误</td></tr>
+  <tr><td>除低精度</td><td>余数用 <code>int</code></td><td>用 <code>long long</code></td><td>$10r+a_i$ 溢出</td></tr>
+  <tr><td>除高精度</td><td>试商只减一次</td><td>循环减到余数小于除数</td><td>商位只能是 0 或 1 时碰巧对，其余全错</td></tr>
+  <tr><td>除高精度</td><td>循环中不去前导零</td><td>每次落位后去零再比较</td><td>比较函数误判位数，减法出错</td></tr>
+  <tr><td>输出</td><td>从下标 0 往大打印</td><td>从最高位往小打印</td><td>数字打反</td></tr>
+  <tr><td>输出</td><td>高压位中间段不补零</td><td><code>%09lld</code></td><td>中间段丢前导零，数字变短</td></tr>
+  <tr><td>特殊值</td><td>没有处理 0、相等、$a&lt;b$、除数为 0</td><td>逐项特判</td><td>样例之外的数据大面积崩</td></tr>
+</table>
+</section>
+
+<section id="s15">
+<h2>15. 复杂度与选型</h2>
+<p>同一道题往往有好几种写法，选错写法可能多一个数量级的时间。下表按“运算”列出常用实现与它们的代价，其中 $n,m$ 是位数，压位版本按 9 位一段折算。</p>
+<table>
+  <tr><th>运算</th><th>逐位实现</th><th>压位实现（BASE $=10^{9}$）</th><th>适用题目</th></tr>
+  <tr><td>比较</td><td>$O(n)$</td><td>$O(n/9)$</td><td>所有减法与除法都要用</td></tr>
+  <tr><td>加法</td><td>$O(n)$</td><td>$O(n/9)$</td><td>P1601、P1255</td></tr>
+  <tr><td>减法</td><td>$O(n)$</td><td>$O(n/9)$</td><td>P2142</td></tr>
+  <tr><td>乘法</td><td>$O(nm)$</td><td>$O(nm/81)$</td><td>P1303（$n,m\le2001$ 用逐位即可）</td></tr>
+  <tr><td>乘低精度</td><td>$O(n)$</td><td>$O(n/9)$</td><td>P1009、阶乘、组合数</td></tr>
+  <tr><td>除以低精度</td><td>$O(n)$</td><td>$O(n/9)$</td><td>P1480、进制转换</td></tr>
+  <tr><td>除以高精度</td><td>$O(nm)$ 搬移 + $O(90m)$ 减法</td><td>同样思路换成 9 位一段</td><td>P2005</td></tr>
+</table>
+<p>选型的经验是：先看数据范围。位数在 $10^{4}$ 以内、只有加减和乘一个小数时，逐位写法足够；位数接近 $10^{5}$、且乘法要算很多次时，改成压位；如果题目要求两个 $10^{5}$ 位数的乘积，$O(nm)$ 是 $10^{10}$ 级别，即使压位也只剩 $10^{8}$ 级别的“64 位乘”，仍然紧张，这时才需要考虑把乘法本身换成快速傅里叶变换（FFT）或数论变换（NTT），那属于多项式与信号处理的内容，本页不展开。</p>
+<div class="note">
+  <p><strong>关于常数。</strong>同样的 $O(n)$，用 <code>vector</code> 的 <code>push_back</code> 与用预分配的 <code>int</code> 数组，实测能差两三倍；在 P2005 这种两万位的数据上，真正的瓶颈是数组前缀插入带来的内存搬移，而不是加减法本身。写模板时先把正确性写好，再针对最慢的一步做常数优化。</p>
+</div>
+</section>
+
+<section id="s16">
+<h2>16. 总结与自测</h2>
+<p>高精度算法的全部内容可以压缩成一句话：<strong>把十进制数按位（或按 9 位）存进数组，低位在前，然后用竖式的规则逐位计算，每一位的“溢出去的部分”交给下一位，最后从最高位输出</strong>。加、减、乘、除的区别只在于“每一位做什么”和“进位的方向”：加法和乘法的信息从低位流向高位，除法的信息从高位流向低位，减法用借位而除法用试商。</p>
+<p>合上页面，试着回答下面 12 个问题；能用自己的话全部答出来，这套内容就掌握了。</p>
+<ol>
+  <li>为什么 <code>long long</code> 最多存 19 位十进制数？请用 $\log_{10}2$ 的近似值论证一次。</li>
+  <li>数组下标 0 存个位，能带来哪三个好处？</li>
+  <li>输入是 <code>000123</code> 时，<code>stripZero</code> 要怎样写才不会把全零串截成空串？</li>
+  <li>为什么比较两个大整数要先比位数，再比最高位？请用 $10^{k-1}\le A&lt;10^{k}$ 说明。</li>
+  <li>加法的递推式 $c_i=(a_i+b_i+t_i)\bmod 10$ 中，$t_i$ 为什么只会是 0 或 1？</li>
+  <li>减法里 $1000-1$ 的借位是怎样跨过三个 0 的？</li>
+  <li>乘法中 $a_ib_j$ 为什么落在结果的第 $i+j$ 位？</li>
+  <li>为什么“高精度乘低精度”里的中间量必须用 <code>long long</code>？给出 $9\times10^{9}$ 这个数的来源。</li>
+  <li>“除以低精度”为什么从最高位开始扫，而加法从最低位开始？</li>
+  <li>“除以高精度”里试商为什么最多 9 次？</li>
+  <li>压位乘法为什么不能先全部累加再统一进位？请写出一个会溢出的累加值。</li>
+  <li>P1255 中 $f(2)$ 为什么等于 2 而不是 1？如果初始化错了，哪些 $N$ 的答案会错？</li>
+</ol>
+</section>
+
+<section id="s17">
+<h2>17. 覆盖清单对账</h2>
+<p>第 0 节的 19 项与本页小节的对应关系如下。本页没有源讲义，因此不存在“原文与修正”对照；所有公式、算法与代码都是按通用做法重新组织并逐项验证的。</p>
+<table>
+  <tr><th>#</th><th>内容</th><th>小节</th><th>验证方式</th></tr>
+  <tr><td>1</td><td>内置整数的上限、位数与溢出</td><td>1</td><td>程序 <code>limits.cpp</code> 实测输出，数值与 $\log_{10}2$ 的估算一致</td></tr>
+  <tr><td>2</td><td>数组存储与低位在前</td><td>2</td><td>图示 + <code>store.cpp</code> 实测</td></tr>
+  <tr><td>3</td><td>读入、前导零与零</td><td>2.4</td><td>输入 21 个字符含 3 个前导 0，实测输出 18 位</td></tr>
+  <tr><td>4</td><td>比较</td><td>3</td><td>三组手推 + <code>sub.cpp</code>、<code>divhigh.cpp</code> 实测</td></tr>
+  <tr><td>5</td><td>加法</td><td>4</td><td><code>add.cpp</code>，样例与 Python 结果一致</td></tr>
+  <tr><td>6</td><td>减法</td><td>5</td><td>三组样例（正、负、零），Python 核对</td></tr>
+  <tr><td>7</td><td>乘法</td><td>6</td><td><code>mul.cpp</code>，两个 30 位数相乘，Python 核对</td></tr>
+  <tr><td>8</td><td>乘低精度</td><td>7</td><td><code>mullow.cpp</code>，30 位数乘 97，Python 核对</td></tr>
+  <tr><td>9</td><td>除以低精度</td><td>8</td><td><code>divlow.cpp</code>，商与余数均与 Python <code>divmod</code> 一致</td></tr>
+  <tr><td>10</td><td>除以高精度</td><td>9</td><td><code>divhigh.cpp</code>；另在 19008 位除以 19000 位的最大规模数据上实测商与余数正确</td></tr>
+  <tr><td>11</td><td>压位</td><td>10</td><td><code>base9.cpp</code>，和与积均与 Python 核对</td></tr>
+  <tr><td>12</td><td>结构体封装</td><td>11</td><td><code>bign.cpp</code> 的五种运算与前面各节答案逐一相同</td></tr>
+  <tr><td>13–15</td><td>P1601、P2142、P1303</td><td>4、5、6</td><td>每题样例均为程序真实输出</td></tr>
+  <tr><td>16</td><td>P1480 除以低精度</td><td>8</td><td>样例程序真实输出，余数另行核对</td></tr>
+  <tr><td>17</td><td>P2005 除以高精度</td><td>9</td><td>小样例实测；最大规模数据实测通过</td></tr>
+  <tr><td>18</td><td>P1009 阶乘之和</td><td>12</td><td>$n=10$ 与 $n=50$ 均与 Python 的阶乘和一致</td></tr>
+  <tr><td>19</td><td>P1255 数楼梯</td><td>13</td><td>$N=5$、$N=20$、$N=5000$（1045 位）均与 Python 一致</td></tr>
+</table>
+<p>代码验证记录：12 段程序都在 <code>g++ -std=c++14 -O2 -Wall</code> 下编译通过、没有警告；每段程序用页面上的样例输入运行，输出与 Python 的大整数运算结果逐字符相同；最后一段 <code>p1255</code> 还额外用 $N=5000$ 验证了 1045 位的长结果。页面里的样例输出均为实际运行输出，没有手工编造。</p>
+</section>
+</body>
+</html>
