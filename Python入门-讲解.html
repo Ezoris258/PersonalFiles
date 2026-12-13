@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Python 入门讲义</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #5b6470;
+    --line: #d8dee4;
+    --code-bg: #f6f8fa;
+    --accent: #0b5cad;
+    --accent-soft: #eef5fc;
+    --warn: #8a4b00;
+    --warn-soft: #fff8e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --fg: #e6e6e6;
+      --muted: #a2abb5;
+      --line: #30363d;
+      --code-bg: #1f242b;
+      --accent: #79b8ff;
+      --accent-soft: #182432;
+      --warn: #e2b86b;
+      --warn-soft: #2a2316;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    max-width: 860px;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 16px;
+    line-height: 1.75;
+    font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  h1, h2, h3 { line-height: 1.35; }
+  h1 { font-size: 1.6rem; margin: 0 0 .2em; }
+  .subtitle { color: var(--muted); margin: 0 0 1.2em; font-size: 1rem; }
+  h2 {
+    font-size: 1.3rem;
+    margin-top: 2.2em;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: .3em;
+  }
+  h3 { font-size: 1.1rem; margin-top: 1.6em; }
+  p { margin: .7em 0; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 1.6em; }
+  li { margin: .3em 0; }
+  code, pre {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  code {
+    background: var(--code-bg);
+    padding: .1em .3em;
+    border-radius: 4px;
+    font-size: .92em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.6;
+    font-size: .92rem;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    font-size: 1em;
+  }
+  .code-label {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: .85rem;
+    color: var(--muted);
+    margin: 1.1em 0 -.5em;
+  }
+  .table-wrap { overflow-x: auto; margin: 1em 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: .95rem;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--code-bg); font-weight: 600; }
+  .compare { min-width: 760px; }
+  .note, .cpp, .tip {
+    margin: 1em 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 6px 6px 0;
+  }
+  .cpp {
+    border-left-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .scope {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 1.2em 0;
+  }
+  .scope p { margin: .3em 0; }
+  .scope ul { margin: .4em 0 .2em; }
+  nav {
+    margin: 1.2em 0 1.8em;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  nav ol { margin: 0; }
+  details {
+    margin: .6em 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: .6em 0 0; }
+  .terminal, .derivation {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 14px;
+    overflow-x: auto;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: .92rem;
+    line-height: 1.6;
+  }
+  footer {
+    margin-top: 3em;
+    padding-top: 1em;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .9rem;
+  }
+</style>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<h1>Python 入门讲义</h1>
+<p class="subtitle"></p>
+
+<p>这份讲义把 Python 的基础语法、学考常见题型和 C++ 对照放在一起。前 5 节是学考核心，第 6–8 节讲函数、字典、递归的基本写法，第 9–11 节用于题型训练和复习。</p>
+
+<div class="scope">
+  <p><strong>内容范围</strong></p>
+  <ul>
+    <li>包含：输入输出、变量与类型、运算符、选择、循环、列表、字符串、函数、字典、递归基础，以及程序阅读、填空、改错。</li>
+    <li>不展开：复杂算法、底层机制、装饰器、lambda、嵌套字典、记忆化、偏题难题。</li>
+    <li>C++ 对照以表格和关键差异为主，完整 C++ 程序只保留递归阶乘一例。</li>
+  </ul>
+</div>
+
+<nav aria-label="目录">
+  <ol>
+    <li><a href="#s1">从 C++ 到 Python</a></li>
+    <li><a href="#s2">变量、输入输出与类型</a></li>
+    <li><a href="#s3">运算符与选择结构</a></li>
+    <li><a href="#s4">循环结构</a></li>
+    <li><a href="#s5">列表与字符串</a></li>
+    <li><a href="#s6">函数</a></li>
+    <li><a href="#s7">字典</a></li>
+    <li><a href="#s8">递归</a></li>
+    <li><a href="#s9">学考常见题型</a></li>
+    <li><a href="#s10">综合例题：成绩统计</a></li>
+    <li><a href="#s11">易错点、总结与自测</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2>1. 从 C++ 到 Python</h2>
+
+  <p>Python 和 C++ 一样，都是把程序写成一条条语句；区别主要在写法：C++ 用大括号表示代码块，Python 用缩进表示代码块；C++ 要写变量类型，Python 通常直接赋值。先看一个最小程序。</p>
+
+  <h3>1.1 第一个程序</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="hello">print("Hello, Python!")  # 输出一行英文
+print("我开始学 Python 了")  # 输出一行中文
+</code></pre>
+
+  <p class="code-label">运行结果（Windows 命令行）</p>
+<pre class="terminal">python hello.py
+Hello, Python!
+我开始学 Python 了</pre>
+
+  <p>这里没有 <code>#include</code>、<code>int main()</code> 和大括号；语句直接从左边开始写。<code>#</code> 后面的内容是注释，不会被执行。Python 对大小写敏感，<code>print</code> 不能写成 <code>Print</code>。同一个代码块里的语句必须保持相同的缩进，通常用四个空格。</p>
+
+  <h3>1.2 C++ 与 Python 总览</h3>
+
+  <p>下面这张表把常用写法放在一起。C++ 一列只展示语法片段，不是完整程序；完整的 C++ 例子放在第 8 节。</p>
+
+  <div class="table-wrap">
+    <table class="compare">
+      <thead>
+        <tr><th>主题</th><th>C++</th><th>Python</th><th>关键差异</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>程序骨架</td>
+          <td><code>#include &lt;bits/stdc++.h&gt;</code><br><code>int main() { ... }</code></td>
+          <td>直接写语句</td>
+          <td>Python 不需要 <code>main</code> 函数，也没有分号。</td>
+        </tr>
+        <tr>
+          <td>输出</td>
+          <td><code>cout &lt;&lt; x &lt;&lt; endl;</code></td>
+          <td><code>print(x)</code></td>
+          <td><code>print</code> 自动换行。</td>
+        </tr>
+        <tr>
+          <td>输入</td>
+          <td><code>cin &gt;&gt; x;</code></td>
+          <td><code>x = int(input())</code></td>
+          <td><code>input()</code> 返回字符串，数字要转换。</td>
+        </tr>
+        <tr>
+          <td>变量</td>
+          <td><code>int x = 0;</code></td>
+          <td><code>x = 0</code></td>
+          <td>Python 变量不用声明类型。</td>
+        </tr>
+        <tr>
+          <td>条件</td>
+          <td><code>if (x &gt;= 60) { ... }</code></td>
+          <td><code>if x &gt;= 60:</code></td>
+          <td>冒号加缩进，不写圆括号。</td>
+        </tr>
+        <tr>
+          <td>循环</td>
+          <td><code>for (int i = 1; i &lt;= n; ++i)</code></td>
+          <td><code>for i in range(1, n + 1)</code></td>
+          <td><code>range</code> 右端不包含。</td>
+        </tr>
+        <tr>
+          <td>列表</td>
+          <td><code>vector&lt;int&gt; a; a.push_back(x);</code></td>
+          <td><code>a = []; a.append(x)</code></td>
+          <td><code>list</code> 可以动态增长。</td>
+        </tr>
+        <tr>
+          <td>字典</td>
+          <td><code>map&lt;string,int&gt; mp;</code></td>
+          <td><code>mp = {}</code></td>
+          <td>Python 用字典保存键值对。</td>
+        </tr>
+        <tr>
+          <td>函数</td>
+          <td><code>int f(int x) { return x; }</code></td>
+          <td><code>def f(x): return x</code></td>
+          <td>Python 不写返回类型和参数类型。</td>
+        </tr>
+        <tr>
+          <td>逻辑</td>
+          <td><code>true/false, &amp;&amp; || !</code></td>
+          <td><code>True/False, and or not</code></td>
+          <td>Python 的布尔值首字母大写。</td>
+        </tr>
+        <tr>
+          <td>注释</td>
+          <td><code>// ...</code></td>
+          <td><code># ...</code></td>
+          <td>Python 用井号写单行注释。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note"><strong>学考提醒：</strong>先保证缩进和冒号写对，再考虑程序写得多不多。Python 的语法错误很多时候就出在少一个冒号、多一个空格上。</div>
+</section>
+
+<section id="s2">
+  <h2>2. 变量、输入输出与类型</h2>
+
+  <p>Python 常用的基础类型有整数 <code>int</code>、浮点数 <code>float</code>、字符串 <code>str</code> 和布尔值 <code>bool</code>。变量不需要提前声明类型，赋什么值，它就是什么类型；这一点和 C++ 很不一样。</p>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="io">name = input()  # 读入一行文字，返回字符串
+age = int(input())  # 读入一行，转成整数
+print(f"姓名：{name}")  # f-string：把变量放进字符串
+print(f"明年年龄：{age + 1}")  # 先算 age + 1，再放进字符串
+a, b = map(int, input().split())  # 一行两个整数，切开后分别转成 int
+print(a + b)  # 输出两个整数的和
+</code></pre>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">小明
+15
+3 5</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">姓名：小明
+明年年龄：16
+8</pre>
+
+  <p><code>input()</code> 每次读一行，返回值一定是字符串。想参与算术，就要用 <code>int()</code> 或 <code>float()</code> 转换。代码中的 <code>map(int, input().split())</code> 先把一行按空白切成若干段，再逐段转成整数，最后分别赋给 <code>a</code> 和 <code>b</code>。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong>C++ 的 <code>cin &gt;&gt; x</code> 会按照变量类型解析输入；Python 的 <code>input()</code> 只负责读一行字符串，数字要自己用 <code>int()</code> 或 <code>float()</code> 转。C++ 的 <code>cout &lt;&lt; x</code> 对应 <code>print(x)</code>。</div>
+
+  <div class="note"><strong>学考提醒：</strong><code>input()</code> 的结果不能直接和数字相加。例如 <code>age = input()</code> 之后写 <code>age + 1</code>，程序会报类型错误；应写成 <code>age = int(input())</code>。</div>
+</section>
+
+<section id="s3">
+  <h2>3. 运算符与选择结构</h2>
+
+  <h3>3.1 算术与逻辑运算</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="ops">a = 7  # 第一个整数
+b = 2  # 第二个整数
+print(a + b, a - b, a * b)  # 加、减、乘：9 5 14
+print(a / b, a // b, a % b)  # 除法 3.5，整除 3，余数 1
+print(a ** b)  # 乘方：7 的 2 次方，49
+print(1 &lt; a &lt; 10)  # 连续比较：1 小于 7 小于 10，True
+print(True and False, True or False, not True)  # 逻辑运算：False True False
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">9 5 14
+3.5 3 1
+49
+True
+False True False</pre>
+
+  <p>需要特别区分三个除法写法：<code>/</code> 得到浮点数，<code>//</code> 是向下取整，<code>%</code> 是取余数。Python 还支持 <code>a &lt; b &lt; c</code> 这样的连续比较，C++ 里通常要写成 <code>a &lt; b &amp;&amp; b &lt; c</code>。赋值用 <code>=</code>，判断相等用 <code>==</code>，这两个符号不要混。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong>C++ 的 <code>7 / 2</code> 是整数除法，结果是 3；Python 的 <code>7 / 2</code> 是 3.5，要整除写 <code>7 // 2</code>。C++ 的 <code>&amp;&amp;</code>、<code>||</code>、<code>!</code> 对应 Python 的 <code>and</code>、<code>or</code>、<code>not</code>。</div>
+
+  <h3>3.2 if、elif、else</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="if-grade">score = int(input())  # 读入成绩，转成整数
+if score &gt;= 90:  # 先判断最高的一档
+    print("优秀")  # 90 分及以上
+elif score &gt;= 60:  # 再判断及格档
+    print("及格")  # 60 到 89 分
+else:  # 剩下的情况
+    print("不及格")  # 低于 60 分
+</code></pre>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">85</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">及格</pre>
+
+  <p>选择结构按从上到下的顺序检查条件，只要有一个条件成立，就执行对应的代码块，后面的分支不再检查。因此条件要从严格到宽松排列：先判断 <code>score &gt;= 90</code>，再判断 <code>score &gt;= 60</code>。每个条件后面都要有冒号，代码块要缩进。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong>C++ 写 <code>if (score &gt;= 90) { ... } else if (...) { ... }</code>；Python 写 <code>if score &gt;= 90:</code> 和 <code>elif score &gt;= 60:</code>，靠缩进表示代码块，不写分号和大括号。</div>
+
+  <div class="note"><strong>学考提醒：</strong>最常见的三个错误是：条件后少冒号、代码块没有缩进、把判断相等的 <code>==</code> 写成赋值的 <code>=</code>。</div>
+</section>
+
+<section id="s4">
+  <h2>4. 循环结构</h2>
+
+  <h3>4.1 for 循环与 range</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="for-sum">n = int(input())  # 读入 n
+total = 0  # 累加器，初值为 0
+for i in range(1, n + 1):  # i 依次取 1 到 n
+    total += i  # 把当前的 i 加到 total
+print(total)  # 输出 1 + 2 + ... + n 的结果
+</code></pre>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">10</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">55</pre>
+
+  <p><code>range(1, n + 1)</code> 生成的是从 1 到 n 的整数序列，右端不包含。也就是说，$1 \le i \le n$ 对应的是 <code>range(1, n + 1)</code>，不是 <code>range(1, n)</code>。如果写成 <code>range(n)</code>，得到的是从 0 到 n - 1。</p>
+
+  <h3>4.2 while 循环</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="while-countdown">n = int(input())  # 读入倒计时的起点
+while n &gt; 0:  # 只要 n 还大于 0 就继续
+    print(n)  # 输出当前的 n
+    n -= 1  # 让 n 减 1，循环才能结束
+</code></pre>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">3</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">3
+2
+1</pre>
+
+  <p><code>while</code> 在条件成立时反复执行代码块。循环体里一定要有让条件逐渐不成立的语句，这里就是 <code>n -= 1</code>；如果漏掉它，程序会一直循环下去。Python 没有 <code>n++</code> 这种写法，要写成 <code>n += 1</code> 或 <code>n -= 1</code>。</p>
+
+  <h3>4.3 break 与 continue</h3>
+
+  <p>阅读程序时遇到 <code>break</code>，就立即结束整个循环；遇到 <code>continue</code>，就跳过本轮剩下的语句，直接进入下一轮。学考的程序阅读题里，这两个关键字常常用来改变循环的执行路线，读到时按这两条规则走即可。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong>C++ 的 <code>for (int i = 1; i &lt;= n; ++i)</code> 对应 <code>for i in range(1, n + 1)</code>。C++ 的 <code>++i</code>、<code>i++</code> 在 Python 里要写成 <code>i += 1</code>。</div>
+
+  <div class="note"><strong>学考提醒：</strong><code>range</code> 右端不包含是高频考点。看到 <code>range(1, 5)</code>，要立刻想到 1、2、3、4，没有 5。</div>
+</section>
+
+<section id="s5">
+  <h2>5. 列表与字符串</h2>
+
+  <h3>5.1 列表</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="list-basics">scores = [85, 59, 72, 90]  # 用方括号创建列表
+print(scores[0], scores[-1])  # 下标 0 是第一个，-1 是最后一个
+print(scores[1:3])  # 切片：从下标 1 到 2，右端不包含
+scores.append(100)  # 在列表末尾追加 100
+print(scores)  # 输出追加后的整个列表
+print(len(scores), sum(scores), max(scores))  # 长度、总和、最大值
+total = 0  # 累加器
+for x in scores:  # 逐个取出列表中的元素
+    total += x  # 累加
+print(total)  # 输出总和
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">85 90
+[59, 72]
+[85, 59, 72, 90, 100]
+5 406 100
+406</pre>
+
+  <p>列表的下标从 0 开始，<code>-1</code> 表示最后一个元素。切片 <code>scores[1:3]</code> 取下标 1 和 2，不取 3。常见操作有：<code>append</code> 追加、<code>len</code> 求长度、<code>sum</code> 求和、<code>max</code> 求最大值，以及用 <code>for x in scores</code> 逐个遍历。</p>
+
+  <h3>5.2 字符串</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="string-basics">s = "Python学考"  # 字符串用引号括起来
+print(len(s))  # 字符个数：8
+print(s[0], s[-1])  # 第一个字符和最后一个字符
+print(s[0:6])  # 切片：下标 0 到 5，得到 Python
+print("学考" in s)  # 判断子串是否存在，True
+print(s.replace("Python", "Py"))  # 替换后返回新字符串
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">8
+P 考
+Python
+True
+Py学考</pre>
+
+  <p>字符串也可以下标和切片，规则和列表类似，但字符串本身不能直接修改；<code>replace</code> 会返回一个新字符串，原来的字符串不变。判断一个子串是否出现，用 <code>in</code> 比手写循环更直接。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong><code>vector&lt;int&gt;</code> 对应 <code>list</code>，<code>push_back</code> 对应 <code>append</code>，<code>size()</code> 对应 <code>len()</code>。C++ 的 <code>string::size()</code> 数的是字节，Python 的 <code>len()</code> 数的是字符，中文字符串要留意这个区别。</div>
+
+  <div class="note"><strong>学考提醒：</strong>列表下标越界会报错；切片越界通常不会报错，但取不到不存在的部分。读题时先确认下标是从 0 开始，还是题目自己从 1 开始编号。</div>
+</section>
+
+<section id="s6">
+  <h2>6. 函数</h2>
+
+  <p>函数把一段会重复使用的代码打包起来，起一个名字，需要时调用。它和 C++ 的函数作用相同，只是 Python 不写返回类型和参数类型。</p>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="function-average">def average(scores):  # 定义函数，参数 scores 是列表
+    total = 0  # 局部变量：总分
+    for x in scores:  # 遍历列表中的每个成绩
+        total += x  # 累加
+    return total / len(scores)  # 返回平均分（浮点数）
+
+scores = [80, 90, 70]  # 准备一个成绩列表
+print(average(scores))  # 调用函数并输出结果
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">80.0</pre>
+
+  <p><code>def</code> 用来定义函数，函数名后面括号里是参数，<code>return</code> 把结果交回调用处。函数内部定义的 <code>total</code> 是局部变量，只在函数内部有效。如果函数没有写 <code>return</code>，它默认返回 <code>None</code>；这时用 <code>print</code> 打印，会看到 <code>None</code>。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong>C++ 的 <code>double average(vector&lt;int&gt; scores)</code> 要写返回类型和参数类型；Python 写 <code>def average(scores):</code>，不写类型，返回值用 <code>return</code>。没有 <code>return</code> 时，函数返回 <code>None</code>。</div>
+
+  <div class="note"><strong>学考提醒：</strong>函数定义行末尾要有冒号，函数体要缩进；调用函数时别忘了括号，例如 <code>average(scores)</code>，不能只写函数名。</div>
+</section>
+
+<section id="s7">
+  <h2>7. 字典</h2>
+
+  <p>字典保存“键到值”的对应关系，类似 C++ 的 <code>map</code>。键通常是字符串或数字，值可以是数字、字符串、列表等。下面用字典统计每个单词出现的次数。</p>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="dict-count">words = ["banana", "apple", "banana"]  # 待统计的单词列表
+count = {}  # 空字典：键是单词，值是出现次数
+for w in words:  # 逐个单词
+    count[w] = count.get(w, 0) + 1  # 没有这个键时取 0，再加 1
+print(count)  # 输出字典：单词 -> 次数
+for word, times in count.items():  # 同时取出键和值
+    print(word, times)  # 每行输出一个单词和它的次数
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">{'banana': 2, 'apple': 1}
+banana 2
+apple 1</pre>
+
+  <p><code>count.get(w, 0)</code> 的意思是：如果键 <code>w</code> 已经存在，就取出它的值；如果不存在，就返回默认值 0。这样就不需要先判断键是否存在。直接用 <code>count[w]</code> 读取一个不存在的键，会报 <code>KeyError</code>。遍历字典时，<code>items()</code> 可以同时拿到键和值。</p>
+
+  <div class="cpp"><strong>C++ 对照：</strong><code>map&lt;string,int&gt;</code> 对应 <code>dict</code>，C++ 可以写 <code>mp[w]++</code>；Python 访问不存在的键会报 <code>KeyError</code>，所以常用 <code>count.get(w, 0) + 1</code>。C++ 的 <code>map</code> 按 key 排序，Python 3.7 起字典按插入顺序遍历。</div>
+
+  <div class="note"><strong>学考提醒：</strong>字典的键是区分大小写的；统计单词时，<code>Apple</code> 和 <code>apple</code> 会被当成两个不同的键。</div>
+</section>
+
+<section id="s8">
+  <h2>8. 递归</h2>
+
+  <p>递归就是函数在内部调用自己。写递归必须有两部分：终止条件，以及把问题变小的递归调用。用阶乘表示就是 $n! = n \times (n-1)!$，边界是 $0! = 1$。</p>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="recursion-fact-py">def fact(n):  # 定义递归函数，计算 n 的阶乘
+    if n &lt;= 1:  # 终止条件：0! 和 1! 都等于 1
+        return 1  # 直接返回，不再往下递归
+    return n * fact(n - 1)  # 递归调用：n! = n * (n-1)!
+
+print(fact(5))  # 计算 5!，输出 120
+</code></pre>
+
+  <p class="code-label">运行结果</p>
+<pre class="terminal">120</pre>
+
+  <p>调用过程可以写成下面这样，从 <code>fact(5)</code> 一路展开到 <code>fact(1)</code>，再一层层把结果乘回来：</p>
+
+<pre class="derivation">fact(5)
+= 5 * fact(4)
+= 5 * 4 * fact(3)
+= 5 * 4 * 3 * fact(2)
+= 5 * 4 * 3 * 2 * fact(1)
+= 120</pre>
+
+  <p>如果没有终止条件，递归会一直调用下去，最后报 <code>RecursionError</code>。Python 对递归深度有限制，日常学考程序不会用到很深的递归；读懂简单递归、写对终止条件就够了。</p>
+
+  <p class="code-label">C++14 对照写法</p>
+<pre><code data-code-id="recursion-fact-cpp">#include &lt;bits/stdc++.h&gt;  // 万能头：引入常用标准库
+using namespace std;  // 展开 std 名字空间
+
+long long fact(int n) {  // 定义递归函数，返回 long long
+    if (n &lt;= 1) {  // 终止条件
+        return 1;  // 0! 和 1! 都是 1
+    }
+    return 1LL * n * fact(n - 1);  // 递归调用，1LL 防止中间结果溢出
+}
+
+int main() {  // 主函数
+    int n;  // 输入的整数
+    cin &gt;&gt; n;  // 读入 n
+    cout &lt;&lt; fact(n) &lt;&lt; endl;  // 输出 n!
+    return 0;  // 正常结束
+}
+</code></pre>
+
+  <p class="code-label">C++ 样例输入</p>
+<pre class="terminal">5</pre>
+
+  <p class="code-label">C++ 样例输出</p>
+<pre class="terminal">120</pre>
+
+  <div class="cpp"><strong>C++ 对照：</strong>两边的递归结构相同：先写终止条件，再调用自己。C++ 要写返回类型和参数类型，Python 不写；C++ 用 <code>long long</code> 也会溢出，Python 整数可以更大，但递归太深会报 <code>RecursionError</code>。</div>
+
+  <div class="note"><strong>学考提醒：</strong>递归函数一定要先检查终止条件。把 <code>fact(0)</code> 代进去，应该直接得到 1，而不是继续调用 <code>fact(-1)</code>。</div>
+</section>
+
+<section id="s9">
+  <h2>9. 学考常见题型</h2>
+
+  <p>学考的程序题通常不要求写很长的算法，更常见的是读程序写结果、补全填空、找出错误，以及写一段几十行以内的小程序。下面按题型各看一个例子。</p>
+
+  <h3>9.1 输出结果题</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="choice-output">print(7 // 2, 7 % 2, 7 / 2)  # 整除、取余、普通除法
+</code></pre>
+
+  <p class="code-label">输出</p>
+<pre class="terminal">3 1 3.5</pre>
+
+  <p>这道题只考三个运算符的区别：<code>//</code> 得到整数商，<code>%</code> 得到余数，<code>/</code> 得到浮点数。C++ 中 <code>7 / 2</code> 是 3，这是两种语言最容易混淆的地方之一。</p>
+
+  <h3>9.2 程序阅读题</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="reading-loop">s = 0  # 累加器清零
+for i in range(1, 6):  # i 依次取 1、2、3、4、5
+    if i % 2 == 0:  # 只处理偶数
+        s += i  # 把偶数加到 s
+print(s)  # 输出累加结果
+</code></pre>
+
+  <p class="code-label">输出</p>
+<pre class="terminal">6</pre>
+
+  <p>读程序时，先在纸上列出变量表，再按循环一轮一轮往后走。这题只把偶数加进 <code>s</code>：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>i</th><th>i % 2</th><th>执行后 s</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>2</td><td>0</td><td>2</td></tr>
+        <tr><td>3</td><td>1</td><td>2</td></tr>
+        <tr><td>4</td><td>0</td><td>6</td></tr>
+        <tr><td>5</td><td>1</td><td>6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>循环结束后 <code>s</code> 是 6。阅读题不要只在脑子里算，把 <code>i</code>、条件结果、累加结果写出来，最不容易错。</p>
+
+  <h3>9.3 程序填空题</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="fill-even">n = int(input())  # 读入 n
+count = 0  # 偶数个数清零
+for i in range(1, n + 1):  # 填空 1：右端写 n + 1，才能取到 n
+    if i % 2 == 0:  # 填空 2：判断 i 是不是偶数
+        count += 1  # 是偶数，计数器加一
+print(count)  # 输出 1 到 n 中偶数的个数
+</code></pre>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">10</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">5</pre>
+
+  <p>填空题常挖三个位置：循环范围、条件、累加或计数变量。这里循环要取到 n，所以右端写 <code>n + 1</code>；判断偶数用 <code>i % 2 == 0</code>；每找到一个偶数，<code>count</code> 加一。</p>
+
+  <h3>9.4 改错题</h3>
+
+  <p>改错题先看语法，再看逻辑。下面这些写法都来自常见错误：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>错误写法</th><th>问题</th><th>正确写法</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>if score &gt;= 60</code></td>
+          <td>条件后少了冒号</td>
+          <td><code>if score &gt;= 60:</code></td>
+        </tr>
+        <tr>
+          <td><code>age = input()</code> 后写 <code>age + 1</code></td>
+          <td><code>input()</code> 返回字符串</td>
+          <td><code>age = int(input())</code></td>
+        </tr>
+        <tr>
+          <td><code>for i in range(1, n):</code></td>
+          <td>右端不包含，取不到 n</td>
+          <td><code>for i in range(1, n + 1):</code></td>
+        </tr>
+        <tr>
+          <td><code>if x = 1:</code></td>
+          <td>把赋值写进了条件</td>
+          <td><code>if x == 1:</code></td>
+        </tr>
+        <tr>
+          <td><code>while n &gt; 0: print(n)</code></td>
+          <td>循环变量没有更新，会死循环</td>
+          <td>循环体里补 <code>n -= 1</code></td>
+        </tr>
+        <tr>
+          <td><code>count["及格"] += 1</code></td>
+          <td>键不存在时直接加一会报 <code>KeyError</code></td>
+          <td>先初始化，或用 <code>count.get("及格", 0) + 1</code></td>
+        </tr>
+        <tr>
+          <td><code>def fact(n): return n * fact(n - 1)</code></td>
+          <td>没有终止条件，会无限递归</td>
+          <td>先写 <code>if n &lt;= 1: return 1</code></td>
+        </tr>
+        <tr>
+          <td>函数里算了结果但没有 <code>return</code></td>
+          <td>调用结果默认是 <code>None</code></td>
+          <td>在函数末尾写 <code>return</code> 结果</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cpp"><strong>C++ 对照：</strong>阅读 C++ 循环时看 <code>i &lt;= 5</code>；对应的 Python 是 <code>range(1, 6)</code>，右端 6 不取。填空时先确定右端，再确定条件。</div>
+
+  <div class="note"><strong>学考提醒：</strong>改错题不要只改一个字符就交卷。改完后把整段程序重新读一遍，确认缩进、冒号、变量名和循环边界都还对。</div>
+</section>
+
+<section id="s10">
+  <h2>10. 综合例题：成绩统计</h2>
+
+  <p><strong>题目：</strong>输入学生人数 n，再输入一行 n 个整数成绩；输出及格人数和平均分，平均分保留一位小数。假定 n 大于 0，且成绩个数与 n 一致。</p>
+
+  <p class="code-label">样例输入</p>
+<pre class="terminal">5
+85 59 72 90 48</pre>
+
+  <p class="code-label">样例输出</p>
+<pre class="terminal">3
+70.8</pre>
+
+  <h3>10.1 思路</h3>
+
+  <p>按照输入、处理、输出三步拆：</p>
+  <ol>
+    <li>输入：读入人数 n，再读入一行成绩，转成整数列表。</li>
+    <li>处理：遍历成绩，统计大于等于 60 的人数；再求总分，用 $\frac{\text{总分}}{\text{人数}}$ 算平均分。</li>
+    <li>输出：先输出及格人数，再输出保留一位小数的平均分。</li>
+  </ol>
+
+  <p>平均分用一个函数 <code>average(scores)</code> 来计算，主程序只负责读入、计数和输出。这样把“求平均分”这件事单独封装起来，程序更清楚。</p>
+
+  <h3>10.2 代码</h3>
+
+  <p class="code-label">Python 3</p>
+<pre><code data-code-id="score-program">def average(scores):  # 定义函数：求平均分
+    total = 0  # 总分清零
+    for x in scores:  # 逐个成绩
+        total += x  # 累加
+    return total / len(scores)  # 返回平均分
+
+n = int(input())  # 读入学生人数
+scores = list(map(int, input().split()))  # 读入一行成绩，转成整数列表
+pass_count = 0  # 及格人数清零
+for score in scores:  # 逐个成绩判断
+    if score &gt;= 60:  # 达到 60 分
+        pass_count += 1  # 及格人数加一
+print(pass_count)  # 输出及格人数
+print(f"{average(scores):.1f}")  # 输出平均分，保留一位小数
+</code></pre>
+
+  <h3>10.3 手动推演</h3>
+
+  <p>样例中的五个成绩依次是 85、59、72、90、48。主循环只统计及格人数：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>score</th><th>是否大于等于 60</th><th>执行后 pass_count</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>85</td><td>是</td><td>1</td></tr>
+        <tr><td>59</td><td>否</td><td>1</td></tr>
+        <tr><td>72</td><td>是</td><td>2</td></tr>
+        <tr><td>90</td><td>是</td><td>3</td></tr>
+        <tr><td>48</td><td>否</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>所以及格人数是 3。函数内部计算总分：85 + 59 + 72 + 90 + 48 = 354，平均分是 $354 \div 5 = 70.8$。最后两行输出分别是 <code>3</code> 和 <code>70.8</code>，与样例一致。</p>
+
+  <h3>10.4 易错点</h3>
+
+  <ul>
+    <li>读入成绩后忘了转整数，列表里会是字符串，比较 <code>score &gt;= 60</code> 时出错。</li>
+    <li>把平均分写成 <code>total // len(scores)</code>，得到的是整数商，不是 70.8。</li>
+    <li>函数里忘记写 <code>return</code>，<code>average(scores)</code> 得到 <code>None</code>，格式化时会报错。</li>
+    <li>输出的 f-string 写成 <code>{average(scores):.1f}</code> 时，冒号和小数点都要写对。</li>
+    <li>读题的 n 和实际成绩个数不一致时，先检查样例输入是不是一行给出了所有成绩。</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <h2>11. 易错点、总结与自测</h2>
+
+  <h3>11.1 高频错误清单</h3>
+
+  <ol>
+    <li>条件、循环、函数定义行末尾少冒号。</li>
+    <li>代码块缩进不一致；Python 用缩进表示代码块。</li>
+    <li><code>input()</code> 读进来的是字符串，没有用 <code>int()</code> 或 <code>float()</code> 转换。</li>
+    <li>把 <code>/</code> 当成整除；需要整数商时用 <code>//</code>。</li>
+    <li>把赋值 <code>=</code> 写进条件，判断相等要用 <code>==</code>。</li>
+    <li><code>range(1, n)</code> 取不到 n；要取到 n 就写 <code>range(1, n + 1)</code>。</li>
+    <li>函数没有 <code>return</code>，调用结果是 <code>None</code>。</li>
+    <li>字典键不存在时直接用 <code>[]</code> 读取；先用 <code>in</code> 判断或用 <code>get</code>。</li>
+    <li>递归没有终止条件，或者终止条件写错。</li>
+  </ol>
+
+  <h3>11.2 从 C++ 迁移的三条提醒</h3>
+
+  <ul>
+    <li>C++ 用分号和大括号，Python 用换行、冒号和缩进；不要习惯性在行尾加分号。</li>
+    <li>C++ 的 <code>int / int</code> 会截断，Python 的 <code>/</code> 一定得到浮点数；整除要写 <code>//</code>。</li>
+    <li>C++ 的 <code>for (int i = 1; i &lt;= n; ++i)</code> 对应 <code>range(1, n + 1)</code>，右端不包含，这是最容易错的边界。</li>
+  </ul>
+
+  <h3>11.3 自测</h3>
+
+  <details>
+    <summary>1. input() 返回什么类型？</summary>
+    <p>返回字符串。要参与算术，先用 <code>int()</code> 或 <code>float()</code> 转换。</p>
+  </details>
+
+  <details>
+    <summary>2. 7 // 2、7 % 2、7 / 2 分别是什么？</summary>
+    <p>分别是 3、1、3.5。<code>//</code> 是整除，<code>%</code> 是取余，<code>/</code> 是普通除法。</p>
+  </details>
+
+  <details>
+    <summary>3. range(1, 5) 会取到哪些数？</summary>
+    <p>取 1、2、3、4，不取 5。右端不包含。</p>
+  </details>
+
+  <details>
+    <summary>4. 函数没有 return，调用结果是什么？</summary>
+    <p>默认返回 <code>None</code>；如果直接打印，会看到 <code>None</code>。</p>
+  </details>
+
+  <details>
+    <summary>5. 字典 d 中没有键 "x" 时，d.get("x", 0) 和 d["x"] 有什么区别？</summary>
+    <p><code>d.get("x", 0)</code> 返回默认值 0；<code>d["x"]</code> 会报 <code>KeyError</code>。</p>
+  </details>
+
+  <details>
+    <summary>6. 递归函数缺少终止条件会怎样？</summary>
+    <p>会一直调用自己，最后报 <code>RecursionError</code>。写递归先写终止条件。</p>
+  </details>
+
+  <details>
+    <summary>7. 阅读程序时，怎样减少算错？</summary>
+    <p>在纸上列出变量表，按循环一轮一轮记录变量的值；遇到条件、<code>break</code>、<code>continue</code> 时单独标记。</p>
+  </details>
+
+  <details>
+    <summary>8. C++ 的 for (int i = 1; i &lt;= n; ++i) 对应 Python 的什么写法？</summary>
+    <p>对应 <code>for i in range(1, n + 1)</code>；<code>range</code> 的右端不包含。</p>
+  </details>
+
+  <h3>11.4 总结</h3>
+
+  <p>学考先把前 5 节和常见题型练熟：输入输出、类型转换、判断、循环、列表与字符串。函数、字典、递归按“能读懂、能写最短例子”的要求掌握即可；C++ 对照用来帮助迁移，不需要把 C++ 的写法逐字搬过来。</p>
+
+  <p>写程序时先搭框架：先读入，再处理，最后输出。读程序时先列变量表，再逐行跟踪。检查时优先看冒号、缩进、类型转换和循环边界，这四类错误最常见。</p>
+</section>
+
+
+
+</body>
+</html>
