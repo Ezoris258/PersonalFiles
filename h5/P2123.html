@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2123 【皇后游戏】题解</title>
+
+    <!-- 使用国内 BootCDN 极速加载 KaTeX -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.8/katex.min.css">
+    <script src="https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --code-bg: #f5f5f5;
+            --code-border: #e0e0e0;
+            --blockquote-color: #555555;
+            --blockquote-border: #cccccc;
+        }
+
+        /* 暗黑模式变量 */
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #d4d4d4;
+            --code-bg: #2d2d2d;
+            --code-border: #444444;
+            --blockquote-color: #a0a0a0;
+            --blockquote-border: #555555;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-color: #1a1a1a;
+                --text-color: #d4d4d4;
+                --code-bg: #2d2d2d;
+                --code-border: #444444;
+                --blockquote-color: #a0a0a0;
+                --blockquote-border: #555555;
+            }
+        }
+
+        body {
+            font-family: "Times New Roman", "Songti SC", "SimSun", serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: justify;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        p {
+            margin: 12px 0;
+            text-indent: 2em;
+        }
+
+        /* 数学公式取消缩进 */
+        .katex-display {
+            text-indent: 0;
+            margin: 1.5em 0;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--code-border);
+            padding: 15px;
+            overflow-x: auto;
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            text-indent: 0;
+        }
+
+        code {
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+        }
+
+        p code {
+            background-color: var(--code-bg);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+
+        blockquote {
+            border-left: 3px solid var(--blockquote-border);
+            margin: 20px 0;
+            padding-left: 20px;
+            color: var(--blockquote-color);
+            text-indent: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 1px solid var(--blockquote-border);
+            color: var(--text-color);
+            padding: 5px 12px;
+            cursor: pointer;
+            font-family: sans-serif;
+            font-size: 12px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .theme-toggle:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">切换主题</button>
+
+    <div class="container">
+        <h1>P2123 【皇后游戏】题解</h1>
+
+        <h2>题目大意</h2>
+        <p>有 \(n\) 个大臣，第 \(i\) 位大臣左手的数为 \(a_i\)，右手的数为 \(b_i\)，且 \(a_i\) 和 \(b_i\) 均为正整数。他能获得的数 \(c_i\) 由以下关系给出：</p>
+        <p>\[
+            c_i = \begin{cases} a_1 + b_1 & i = 1 \\ \max(c_{i-1}, \sum_{k=1}^i a_k) + b_i & i > 1 \end{cases}
+            \]</p>
+        <p>求 \(c_i\) 最大的大臣的 \(c_i\) 最小为多少。</p>
+
+        <h2>题目思路</h2>
+        <p>乍一看，这题和 NOIP 2012 提高组 Day1 的国王游戏很像，做题方法应该也差不多：找出一个排序方法，使得以这样排序得到的序列会使最大的 \(c_i\) 最小。观察可知，\(c_i\)
+            是逐渐递增的。我们用相邻交换法考虑。设某个位置上的大臣编号为 \(i\)，后面一位大臣的编号为 \(j\)。设 \(i\) 前面所有大臣的 \(a\) 值之和为 \(x\)，\(i\) 前面那一位大臣的 \(c\)
+            值为 \(y\)。</p>
+
+        <p>若不交换，则 \(c\) 值较大的大臣的 \(c\) 值（\(c_j\)）为：</p>
+        <p>\[
+            \max\big(\max(y, x+a_i)+b_i,\; x+a_i+a_j\big)+b_j
+            \]</p>
+        <p>化简后为：</p>
+        <p>\[
+            \max(y+b_i+b_j,\; x+a_i+b_i+b_j,\; x+a_i+a_j+b_j)
+            \]</p>
+
+        <p>同理，这两位大臣交换后，\(c\) 值较大的大臣的 \(c\) 值（\(c_i\)）为：</p>
+        <p>\[
+            \max(y+b_i+b_j,\; x+a_j+b_i+b_j,\; x+a_i+a_j+b_i)
+            \]</p>
+
+        <p>假设不交换更优，则有：</p>
+        <p>\[
+            \max(y+b_i+b_j,\; x+a_i+b_i+b_j,\; x+a_i+a_j+b_j) \le \max(y+b_i+b_j,\; x+a_j+b_i+b_j,\; x+a_i+a_j+b_i)
+            \]</p>
+
+        <p>发现两边都有 \(y+b_i+b_j\)，接下来证明它可以被消去。</p>
+
+        <h2>关于消去 \(y+b_i+b_j\) 的证明</h2>
+        <p>把前面的式子概括一下，可变成：</p>
+        <p>\[
+            \max(a, c) \le \max(b, c) \tag{1}
+            \]</p>
+        <p>现在要证明在本题中 \(c\) 可以消掉，即该式等价于 \(a \le b\)。我们进行分类讨论：</p>
+        <p>1. 若 \(a \le b\)，则 \(a\) 和 \(b\) 不用交换，此时显然满足式 (1)。</p>
+        <p>2. 若 \(a > b\)，按照题意，则需交换 \(a\) 和 \(b\)，交换后自然满足式 (1)。</p>
+        <p>注意，如果 \(c \ge \max(a,b)\)，则式 (1) 左右均为 \(c\)，无论 \(a,b\) 大小关系如何，不等式均成立。此时交换不交换不影响最终结果。因此，在需要考虑交换（即 \(c <
+                \max(a,b)\)）的情况下，式 (1) 等价于 \(a \le b\)。故在本题的排序逻辑中，\(y+b_i+b_j\) 可以安全消去。</p>
+
+                <p>消去后有：</p>
+                <p>\[
+                    \max(x+a_i+b_i+b_j,\; x+a_i+a_j+b_j) \le \max(x+a_j+b_i+b_j,\; x+a_i+a_j+b_i)
+                    \]</p>
+                <p>然后可以把 \(x\) 消去（因为 \(x\) 是公共部分，且非负）：</p>
+                <p>\[
+                    \max(a_i+b_i+b_j,\; a_i+a_j+b_j) \le \max(a_j+b_i+b_j,\; a_i+a_j+b_i) \tag{2}
+                    \]</p>
+                <p>再进行化简：</p>
+                <p>\[
+                    \max(b_i,\; a_j) + a_i + b_j \le \max(b_j,\; a_i) + a_j + b_i \tag{3}
+                    \]</p>
+                <p>移项：</p>
+                <p>\[
+                    \max(b_i,\; a_j) - a_j - b_i \le \max(b_j,\; a_i) - a_i - b_j \tag{4}
+                    \]</p>
+                <p>观察左式，\(a_j\) 和 \(b_i\) 中大的数被消掉了，只剩下 \(a_j\) 和 \(b_i\) 中较小数的相反数，即 \(-\min(a_j, b_i)\)；同理右式为
+                    \(-\min(a_i, b_j)\)。那么式 (4) 可以变成：</p>
+                <p>\[
+                    -\min(a_j,\; b_i) \le -\min(a_i,\; b_j) \tag{5}
+                    \]</p>
+                <p>再把负号处理掉：</p>
+                <p>\[
+                    \min(a_i,\; b_j) \le \min(a_j,\; b_i) \tag{6}
+                    \]</p>
+                <p>于是我们得到了一个非常简单的式子。</p>
+
+                <h2>错误的排序方法及其原因</h2>
+                <p>根据式 (6) 重载小于号，然后进行排序。有了排完序的序列，后面只需要模拟求出每个数的 \(c\) 值就行了。注意，重载小于号时不能写小于等于，否则在快排实现中如果所有元素相等，可能会越界死循环。
+                </p>
+                <p>但是，这种方法是<strong>错误</strong>的。洛谷上曾有一组 hack 数据：</p>
+                <pre><code>输入：
+2
+7
+6 3
+1 1
+7 3
+1 1
+1 6
+1 1
+6 10
+
+7
+6 10
+1 1
+6 3
+1 1
+7 3
+1 1
+1 6
+
+输出：
+26
+26</code></pre>
+                <p>两组数据只是初始顺序不同，但用上述程序输出的结果可能不同。为什么会这样？假设有三位大臣，他们的 \((a_i, b_i)\)
+                    分别是：<code>(7, 3), (1, 1), (1, 6)</code>。</p>
+                <p>如果按照 <code>(7,3), (1,1), (1,6)</code> 排序，两两之间用条件判断都是等于，程序可能认为它们是“相等的”。这样算出来的答案是 17。而如果排成
+                    <code>(1,1), (1,6), (7,3)</code>，答案是 12，显然这样更优。</p>
+                <p>虽然按条件判断相等的两组数交换一次对后面确实不会产生影响，但可以通过多次交换对最终结果产生影响。<strong>错误的根本原因就是：这个判断条件不满足传递性。</strong>即 \(A \prec
+                    B\) 且 \(B \prec C\) 推不出 \(A \prec C\)，导致排序结果依赖于初始顺序。</p>
+
+                <h2>正确解法</h2>
+                <p>既然要使排序满足传递性，就应该想出一个对所有数普遍适用的排序条件，而不只针对相邻的两个数。上面得到的式 (6) 肯定要被用起来。仔细观察：</p>
+                <p>\[
+                    \min(a_i, b_j) \le \min(a_j, b_i)
+                    \]</p>
+                <p>可以发现，大概应该和 \(a\) 与 \(b\) 的大小关系有关（\(a_i\) 和 \(b_i\) 哪个大）。还有，要使一个数排在前面，那么 \(a\) 越小越好，\(b\) 越大越好。我们先按
+                    \(a\) 与 \(b\) 的大小关系把所有数据分为三大组，然后开始讨论：</p>
+                <p>1. 当 \(a_i < b_i\)，\(a_j < b_j\) 时，\(a_i \le a_j\)，应该按 \(a\) 升序排序（\(a_i\) 和 \(a_j\) 相等时无所谓）。</p>
+                        <p>2. 当 \(a_i = b_i\)，\(a_j = b_j\) 时，爱怎么排怎么排。</p>
+                        <p>3. 当 \(a_i > b_i\)，\(a_j > b_j\) 时，\(b_i \ge b_j\)，应该按 \(b\) 降序排序。</p>
+                        <p>那么这三大组之间应该怎样排序呢？</p>
+                        <p>1 组和 2 组，1 组在 2 组前肯定能保证满足条件。2 组和 3 组，2 组在 3 组前面肯定能保证满足条件。那么 1 组在前，2 组在中，3 组在后，是肯定能保证满足要求的。
+                        </p>
+                        <p>我们令 \(d_i = \operatorname{sign}(a_i - b_i)\)，即：</p>
+                        <p>\[
+                            d_i = \begin{cases} -1 & a_i < b_i \\ 0 & a_i=b_i \\ 1 & a_i> b_i \end{cases}
+                                \]</p>
+                        <p>于是我们得到了最终的排序条件：</p>
+                        <p>1. 先按 \(d_i\) 从小到大排序；</p>
+                        <p>2. 若 \(d_i = d_j \le 0\)，按 \(a_i\) 升序排序；</p>
+                        <p>3. 若 \(d_i = d_j > 0\)，则按 \(b_i\) 降序排序。</p>
+                        <p>这样就可以满足传递性了。</p>
+
+                        <h2>代码实现</h2>
+                        <pre><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+struct node {
+    int x, y, d;
+    bool operator &lt;(node a) const {
+        if (d != a.d) return d &lt; a.d;
+        if (d &lt;= 0) return x &lt; a.x;
+        return y &gt; a.y;
+    }
+} a[20005];
+
+int t, n;
+long long c[20005];
+
+int main() {
+    cin &gt;&gt; t;
+    for (int k = 1; k &lt;= t; k++) {
+        cin &gt;&gt; n;
+        for (int i = 1; i &lt;= n; i++) {
+            cin &gt;&gt; a[i].x &gt;&gt; a[i].y;
+            if (a[i].x &gt; a[i].y) a[i].d = 1;
+            else if (a[i].x &lt; a[i].y) a[i].d = -1;
+            else a[i].d = 0;
+        }
+        sort(a + 1, a + n + 1);
+        long long s = 0;
+        for (int i = 1; i &lt;= n; i++) {
+            s += a[i].x;
+            c[i] = max(c[i-1], s) + a[i].y;
+        }
+        cout &lt;&lt; c[n] &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+
+                        <h2>总结</h2>
+                        <p>这一道题是一道不错的题，美中不足的是，数据太弱了，以致于让错误的解法鱼目混珠。这一道题对得起省选/NOI- 的难度评定。希望下次来看的时候，数据已经加强了，正确的解法已经深入人心了。
+                        </p>
+    </div>
+
+    <script>
+        // 主题切换逻辑
+        function toggleTheme() {
+            const root = document.documentElement;
+            const current = root.getAttribute('data-theme');
+            if (current === 'dark') {
+                root.setAttribute('data-theme', 'light');
+            } else if (current === 'light') {
+                root.removeAttribute('data-theme');
+            } else {
+                root.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        // 页面加载完成后立即执行公式渲染
+        window.onload = function () {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '\\[', right: '\\]', display: true },
+                    { left: '$', right: '$', display: false },
+                    { left: '\\(', right: '\\)', display: false }
+                ],
+                throwOnError: false
+            });
+        };
+    </script>
+</body>
+
+</html>
