@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="讲解 VBScript、CMD 批处理、PowerShell 与 Ubuntu 终端里 Bash 的基础语法、常用命令和练习。">
+<title>VBScript、CMD、PowerShell 与 Ubuntu · 脚本基础讲解</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1218;
+    --panel: #151e27;
+    --panel-2: #1c2732;
+    --fg: #e7eef5;
+    --muted: #9eafbf;
+    --line: #2b3946;
+    --line-strong: #425565;
+    --code-bg: #090e13;
+    --accent: #7db8ff;
+    --accent-soft: rgba(125, 184, 255, .11);
+    --warm: #e9b778;
+    --warm-soft: rgba(233, 183, 120, .11);
+    --danger: #f2a3a3;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f8f5ee;
+    --panel: #fffdf8;
+    --panel-2: #f0ebe0;
+    --fg: #1d2832;
+    --muted: #596775;
+    --line: #d8d2c5;
+    --line-strong: #b9b09e;
+    --code-bg: #f1ede4;
+    --accent: #0b5b9c;
+    --accent-soft: rgba(11, 91, 156, .08);
+    --warm: #8c5000;
+    --warm-soft: rgba(140, 80, 0, .08);
+    --danger: #9d3434;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0 auto;
+    max-width: 860px;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 16px;
+    line-height: 1.75;
+    font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:hover { text-decoration-thickness: 2px; }
+  p { margin: .75em 0; }
+  ul, ol { padding-left: 1.5em; }
+  li { margin: .3em 0; }
+  strong { font-weight: 700; }
+  h1, h2, h3 { line-height: 1.35; }
+  h1 { margin: 0 0 .5em; font-size: 1.6rem; }
+  h2 {
+    margin: 2.6rem 0 1rem;
+    padding-bottom: .45rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.3rem;
+  }
+  h3 { margin: 2rem 0 .6rem; font-size: 1.1rem; }
+  [id] { scroll-margin-top: 1.25rem; }
+
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 10;
+    padding: 8px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--fg);
+  }
+  .skip-link:focus { top: 12px; }
+  .hero { padding: 12px 0 26px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .65em;
+    margin: 0;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .lead { margin-top: .7em; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill {
+    padding: .1em .7em;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--panel);
+    line-height: 1.8;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .toolbar button {
+    padding: .35em .95em;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+  }
+  .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toc {
+    margin: 28px 0 8px;
+    padding: 18px 22px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .toc-title { margin: 0 0 .4em; font-weight: 700; }
+  .toc ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc li { margin: 0; }
+  .toc a { display: flex; gap: .5em; padding: .18em 0; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc-num {
+    flex: none;
+    min-width: 2.1em;
+    color: var(--accent);
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  .sec-no { margin-right: .45em; color: var(--accent); }
+  .to-top {
+    margin: 1.6em 0 0;
+    padding-top: .7em;
+    border-top: 1px dashed var(--line);
+    text-align: right;
+  }
+
+  code, pre, .filename, .lang {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  :not(pre) > code {
+    padding: .06em .34em;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--code-bg);
+    font-size: .92rem;
+    overflow-wrap: anywhere;
+  }
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--code-bg);
+    font-size: .92rem;
+    line-height: 1.6;
+    tab-size: 4;
+  }
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    white-space: pre;
+  }
+  .cm { color: var(--muted); }
+  body.no-comment .cm { display: none; }
+
+  figure.example {
+    margin: 20px 0 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--code-bg);
+  }
+  figure.example figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25em 1em;
+    align-items: baseline;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+  .filename { font-weight: 700; }
+  .lang { color: var(--muted); }
+  figure.example pre { border: 0; border-radius: 0; }
+
+  .io {
+    margin: 0 0 30px;
+    padding-left: 14px;
+    border-left: 2px solid var(--line-strong);
+  }
+  .io-label { margin: 10px 0 5px; color: var(--muted); font-weight: 600; }
+  .io .io-label:first-child { margin-top: 0; }
+  .io-run, .output { padding: 8px 12px; border-radius: 7px; background: var(--panel); }
+  .io-run { border: 1px solid var(--line); }
+  .output { border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+
+  .callout {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--accent-soft);
+  }
+  .callout > :first-child { margin-top: 0; }
+  .callout > :last-child { margin-bottom: 0; }
+  .callout.warn { border-left-color: var(--warm); background: var(--warm-soft); }
+
+  .table-wrap {
+    margin: 18px 0 24px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: var(--panel-2); font-weight: 700; }
+  tbody tr:nth-child(even) { background: var(--panel); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .wide { min-width: 940px; }
+  .trace-table { width: auto; }
+  .trace-table th, .trace-table td { padding: 6px 14px; }
+
+  .exercise {
+    margin: 26px 0;
+    padding: 16px 18px 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .exercise h3 { margin: 0 0 .35em; font-size: 1.1rem; }
+  .ex-kicker { margin: 0 0 .1em; color: var(--accent); font-weight: 700; }
+  .hint { color: var(--muted); }
+  details.answer {
+    margin: 14px 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+  }
+  details.answer summary {
+    padding: 9px 13px;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  details.answer[open] summary { border-bottom: 1px solid var(--line); }
+  .answer-body { padding: 2px 14px 12px; }
+  .answer-body > :first-child { margin-top: 0; }
+
+  .refs li { margin: .55em 0; }
+  footer {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  footer strong { color: var(--fg); }
+
+  @media (max-width: 640px) {
+    body { padding: 20px 14px 48px; }
+    .hero { padding-top: 10px; }
+    .toc { padding: 16px 16px 14px; }
+    .toc ol { grid-template-columns: 1fr; }
+    .exercise { padding: 14px 14px 6px; }
+    .io { padding-left: 10px; }
+    h2 { margin-top: 2.2rem; }
+  }
+</style>
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("shell-lecture-theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch (error) {
+      /* file:// 等环境可能禁止 localStorage；读不到时保持默认深色。 */
+    }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="hero">
+  <p class="eyebrow">命令行与脚本 · 基础讲义</p>
+  <h1>VBScript、CMD、PowerShell 与 Ubuntu</h1>
+  <p class="lead">四套环境各有自己的语法。本页从“怎样运行第一行”开始，逐套讲清变量、判断、循环、函数与常用命令，再用同一道求和题和几段文件操作把它们串起来。每部分末尾都有三道练习。</p>
+  <div class="hero-meta" aria-label="讲义信息">
+    <span class="pill">4 套环境</span>
+    <span class="pill">12 道练习</span>
+    <span class="pill">Windows 示例已实测</span>
+  </div>
+  <div class="toolbar" role="group" aria-label="页面设置">
+    <button id="toggle-theme" type="button">浅色模式</button>
+    <button id="toggle-comments" type="button">隐藏注释</button>
+  </div>
+  <noscript>
+    <p class="callout warn">这个页面的主题切换和注释隐藏需要 JavaScript。脚本被禁用时，正文和代码仍然可读，但两个按钮不会生效。</p>
+  </noscript>
+</header>
+
+<nav class="toc" id="toc" aria-label="页面目录">
+  <p class="toc-title">目录</p>
+  <ol>
+    <li><a href="#overview"><span class="toc-num">00</span>先把四套环境分清</a></li>
+    <li><a href="#vbs"><span class="toc-num">01</span>VBScript</a></li>
+    <li><a href="#cmd"><span class="toc-num">02</span>CMD 批处理</a></li>
+    <li><a href="#pwsh"><span class="toc-num">03</span>PowerShell</a></li>
+    <li><a href="#ubuntu"><span class="toc-num">04</span>Ubuntu 与 Bash</a></li>
+    <li><a href="#compare"><span class="toc-num">05</span>四种写法对照</a></li>
+    <li><a href="#check"><span class="toc-num">06</span>自测与参考资料</a></li>
+  </ol>
+</nav>
+
+<main id="content">
+<section id="overview">
+  <h2><span class="sec-no">00</span>先把四套环境分清</h2>
+  <p>脚本（script）是一串写进文件、可以重复执行的指令。这四种东西常在 Windows 和 Linux 的教程里一起出现，但它们所在的位置并不相同：VBScript 和 CMD 批处理是在 Windows 上使用的老式脚本工具，PowerShell 是微软的跨平台 shell 与脚本语言，Ubuntu 则是操作系统，终端里默认使用的 Bash 才是解释命令的 shell（命令行解释器）。</p>
+  <div class="table-wrap" tabindex="0">
+    <table>
+      <thead>
+        <tr><th>名字</th><th>它是什么</th><th>文件与入口</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>VBScript</strong></td>
+          <td>Visual Basic Scripting Edition，由 Windows Script Host（WSH，Windows 脚本宿主）解释的旧式脚本语言。</td>
+          <td>文件 <code>hello.vbs</code>；在命令行运行 <code>cscript //nologo hello.vbs</code>，或双击交给 <code>wscript</code>。</td>
+        </tr>
+        <tr>
+          <td><strong>CMD</strong></td>
+          <td>Windows 的命令解释器 <code>cmd.exe</code>。批处理文件（batch file）把多条命令保存在 <code>.bat</code> 或 <code>.cmd</code> 里。</td>
+          <td>文件 <code>hello.bat</code>；在“命令提示符”中运行 <code>hello.bat</code>。</td>
+        </tr>
+        <tr>
+          <td><strong>PowerShell</strong></td>
+          <td>微软的跨平台 shell 与脚本语言。命令输出是对象（object），不只是排好版的文字。</td>
+          <td>文件 <code>hello.ps1</code>；用 <code>pwsh -NoProfile -File .\hello.ps1</code> 运行。</td>
+        </tr>
+        <tr>
+          <td><strong>Ubuntu 与 Bash</strong></td>
+          <td>Ubuntu 是基于 Linux 的操作系统；终端里默认交互的 shell 是 Bash（Bourne Again SHell）。</td>
+          <td>在 Ubuntu 终端编辑 <code>.sh</code>；用 <code>bash hello.sh</code> 或 <code>./hello.sh</code> 运行。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>从用途看，在 Windows 上只把几条现成命令串起来、或维护已有的 <code>.bat</code>，用 CMD 就够了；需要按文件大小、名称等属性筛选，处理命令返回的对象时，用 PowerShell 更合适。微软已经把 VBScript 标记为弃用，并分阶段调整它在 Windows 中的可用性；<code>cscript</code> 的文档也建议把 VBScript 自动化迁移到 PowerShell（见<a href="#refs">参考资料</a>）。所以 VBScript 放在第一项，是为了阅读和维护旧文件，新自动化应优先考虑 PowerShell。至于 Ubuntu，它不是一种 shell，而是操作系统；第四部分的主角是系统里的 Bash。</p>
+
+  <h3>怎样读这页</h3>
+  <ul>
+    <li>代码块上方的文件标签写着要保存的文件名。标着“运行”的代码框中是要输入的命令，标着“实际输出”的代码框中是终端随后显示的内容；不要把标签或输出一起抄进终端。</li>
+    <li>顶部“隐藏注释”按钮会隐藏全页的代码注释，再点一次恢复；默认显示注释。隐藏以后，这页的示例代码仍然可以运行。</li>
+    <li>每道练习先自己写，再点“查看参考答案与输出”。参考答案里的代码注释也受顶部按钮控制。</li>
+    <li>所有示例都以当前目录为基准读写文件。运行前先确认自己已经进入了对应的练习目录，否则 <code>notes.txt</code>、<code>table.txt</code> 之类的文件会落到别处。</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>实测范围。</strong>本页的 Windows 示例已在编写时用 <code>cscript</code>、<code>cmd.exe</code> 和 PowerShell 7.6.8 实际运行，“实际输出”来自这些运行；<code>wscript</code> 双击和 Windows PowerShell 5.1 没有单独实测；1.9 里带 <code>shutdown</code> 参数的真实重启也没有执行，只验证了不带该参数的完整流程。Ubuntu 部分依照 Bash 和 GNU 工具的文档编写，<strong>没有在 Ubuntu 实机运行</strong>，对应的 Ubuntu 输出是按命令行为写出的预期结果。</p>
+  </div>
+
+  <h3>准备练习目录</h3>
+  <p>把不同环境的文件分开放，避免同名的 <code>notes.txt</code>、<code>table.txt</code> 互相覆盖。下面每项先建立目录，再进入目录：</p>
+  <ul class="setup-list">
+    <li><strong>VBScript：</strong>在命令提示符中执行 <code>mkdir "%TEMP%\shell-practice\vbs"</code>，再执行 <code>cd /d "%TEMP%\shell-practice\vbs"</code>。目录已存在时第一条命令可能提示“已存在”，可以忽略，继续执行第二条。</li>
+    <li><strong>CMD：</strong>在命令提示符中执行 <code>mkdir "%TEMP%\shell-practice\cmd"</code>，再执行 <code>cd /d "%TEMP%\shell-practice\cmd"</code>。</li>
+    <li><strong>PowerShell：</strong>在 PowerShell 7 中执行 <code>New-Item -ItemType Directory -Force -Path "$env:TEMP\shell-practice\pwsh" | Out-Null</code>，再执行 <code>Set-Location "$env:TEMP\shell-practice\pwsh"</code>。</li>
+    <li><strong>Ubuntu：</strong>在 Ubuntu 终端执行 <code>mkdir -p ~/shell-practice</code>，再执行 <code>cd ~/shell-practice</code>。</li>
+  </ul>
+  <div class="callout warn">
+    <p><strong>安全边界。</strong>练习不需要管理员权限或 <code>sudo</code>。CMD 的 <code>del</code> 和 Ubuntu 的 <code>rm</code> 不会把文件放进回收站；不要为了试命令而删除自己还不确定的文件。也不要运行来源不明、尤其是要求管理员权限的脚本。</p>
+  </div>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="vbs">
+  <h2><span class="sec-no">01</span>VBScript：读懂 Windows 上的老脚本</h2>
+  <p>VBScript 是 Visual Basic 语法的一个脚本子集，源代码由 Windows Script Host 解释执行。它有常用的两个宿主程序：<code>cscript.exe</code> 在命令行里运行，把 <code>WScript.Echo</code> 的内容打印到终端；<code>wscript.exe</code> 常用于双击运行，同样一句 <code>WScript.Echo</code> 会变成弹窗。这一节的代码都用 <code>cscript</code>，这样输出可以直接复制和核对。</p>
+  <p>在命令提示符进入 VBScript 练习目录后，用 <code>cscript //nologo hello.vbs</code> 运行脚本。两个斜杠是 <code>cscript</code> 的选项前缀，<code>//nologo</code> 去掉启动时的版本横幅；文件路径相对于当前工作目录。若双击 <code>.vbs</code> 文件，Windows 通常交给 <code>wscript</code>，多个 <code>Echo</code> 就会连续弹出窗口。要在终端里看文字，就用 <code>cscript</code>。</p>
+
+  <h3>1.1 第一个脚本：变量、字符串和输出</h3>
+  <figure class="example" data-test="vbs-hello" data-file="hello.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">hello.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求每个变量先用 Dim 声明，拼错变量名时能发现</span>
+Dim name<span class="cm">                                ' 声明变量 name，用来保存名字</span>
+name = "Ada"<span class="cm">                            ' 用 = 把字符串赋给变量；VBScript 不区分大小写</span>
+WScript.Echo "Hello, " &amp; name<span class="cm">           ' &amp; 连接两段文字；cscript 会把 Echo 的内容打印到终端</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>cscript //nologo hello.vbs</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Hello, Ada</code></pre>
+  </div>
+  <p><code>Option Explicit</code> 要求每个变量先用 <code>Dim</code> 声明，这样拼错变量名时会立即报错；它不是强制的，但建议保留。VBScript 的变量只有一种通用类型 Variant，能按需要保存文字、整数或小数；<code>CInt("12")</code> 可以把文字转成整数，<code>CStr(12)</code> 可以转回文字，<code>IsNumeric(x)</code> 可以判断一个值能不能当作数字。</p>
+  <p><code>=</code> 在普通语句里表示赋值，在判断表达式里表示“相等”；“不等”写作 <code>&lt;&gt;</code>，没有 <code>==</code> 和 <code>!=</code>。字符串用英文双引号包住，连接两段文字用 <code>&amp;</code>；单引号 <code>'</code> 从这里到行尾都是注释。VBScript 的变量名和关键字不区分大小写。</p>
+
+  <h3>1.2 条件与循环</h3>
+  <figure class="example" data-test="vbs-flow" data-file="flow.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">flow.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求变量必须先声明，避免拼写错误悄悄变成新变量</span>
+Dim score<span class="cm">                               ' 声明变量 score，用来保存分数</span>
+score = 75<span class="cm">                              ' 给 score 赋值 75；VBScript 没有单独的整数变量类型</span>
+If score &gt;= 90 Then<span class="cm">                     ' 如果分数不低于 90，就执行下一行</span>
+    WScript.Echo "excellent"<span class="cm">            ' 输出 excellent</span>
+ElseIf score &gt;= 60 Then<span class="cm">                 ' 否则如果分数不低于 60，就执行下一行</span>
+    WScript.Echo "pass"<span class="cm">                ' 输出 pass</span>
+Else<span class="cm">                                    ' 上面两个条件都不成立时，执行下一行</span>
+    WScript.Echo "fail"<span class="cm">                 ' 输出 fail</span>
+End If<span class="cm">                                  ' 结束这个 If 判断</span>
+
+Dim i<span class="cm">                                   ' 声明循环变量 i</span>
+For i = 1 To 5 Step 2<span class="cm">                   ' i 从 1 开始，到 5 为止，每轮增加 2</span>
+    WScript.Echo "for " &amp; i<span class="cm">             ' 输出当前这一轮的 i</span>
+Next<span class="cm">                                    ' 回到 For 的下一轮</span>
+
+i = 1<span class="cm">                                   ' 把 i 设为 1，作为 while 循环的起点</span>
+Do While i &lt;= 3<span class="cm">                         ' 只要 i 不大于 3，就重复执行循环体</span>
+    WScript.Echo "while " &amp; i<span class="cm">           ' 输出当前这一轮的 i</span>
+    i = i + 1<span class="cm">                           ' VBScript 没有 i++，要手动把 i 增加 1</span>
+Loop<span class="cm">                                    ' 回到 Do While 再检查条件</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>cscript //nologo flow.vbs</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>pass
+for 1
+for 3
+for 5
+while 1
+while 2
+while 3</code></pre>
+  </div>
+  <p>块状 <code>If</code> 在条件后写 <code>Then</code>，并以 <code>End If</code> 结束。多分支用 <code>ElseIf ... Then</code>（连写），最后的 <code>Else</code> 可以省略。比较符号为 <code>=</code>、<code>&lt;&gt;</code>、<code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code>；逻辑组合写 <code>And</code>、<code>Or</code>、<code>Not</code>。</p>
+  <p><code>For i = 1 To 5 Step 2</code> 在开始前设置 <code>i = 1</code>，每一轮结束后加 2；当 <code>i</code> 会超过 5 时停止。<code>Do While ... Loop</code> 每轮开始先检查条件，<code>Do ... Loop Until 条件</code> 会先执行循环体再判断是否继续。次数未知时用 <code>Do</code>，知道起点、终点和步长时用 <code>For</code>。VBScript 没有 <code>i++</code>，所以手动写 <code>i = i + 1</code>；用 <code>Exit For</code> 或 <code>Exit Do</code> 可以提前退出。</p>
+
+  <h3>1.3 数组与过程</h3>
+  <figure class="example" data-test="vbs-arrays" data-file="arrays.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">arrays.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求所有变量先声明</span>
+Dim fruits(2)<span class="cm">                           ' 声明下标 0 到 2 的数组，共 3 个元素</span>
+fruits(0) = "apple"<span class="cm">                     ' 给下标 0 的元素赋值</span>
+fruits(1) = "banana"<span class="cm">                    ' 给下标 1 的元素赋值</span>
+fruits(2) = "cherry"<span class="cm">                    ' 给下标 2 的元素赋值</span>
+Dim item<span class="cm">                                ' 声明变量 item，用来逐个保存数组元素</span>
+For Each item In fruits<span class="cm">                 ' 依次取出数组中的每个元素</span>
+    WScript.Echo item<span class="cm">                   ' 输出当前元素</span>
+Next<span class="cm">                                    ' 继续取下一个元素</span>
+Function Add(a, b)<span class="cm">                      ' 定义函数 Add，它接收两个参数</span>
+    Add = a + b<span class="cm">                         ' 把结果赋给函数名，这就是函数返回值</span>
+End Function<span class="cm">                            ' 结束函数定义</span>
+WScript.Echo "2 + 3 = " &amp; Add(2, 3)<span class="cm">     ' 调用 Add，并把返回值拼到文字后面</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>cscript //nologo arrays.vbs</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>apple
+banana
+cherry
+2 + 3 = 5</code></pre>
+  </div>
+  <p><code>Dim fruits(2)</code> 声明的是下标从 0 到 2 的数组，共有 3 个元素，不是 2 个。<code>For Each item In fruits</code> 依次把每个元素交给 <code>item</code>，不需要自己维护下标。<code>Function</code> 定义一个会返回值的过程：在函数体里给函数名赋值就是设置返回值，<code>End Function</code> 结束定义。不返回值的过程用 <code>Sub ... End Sub</code>，调用时可以写 <code>SayHi "Ada"</code>，也可以写 <code>Call SayHi("Ada")</code>。</p>
+
+  <h3>1.4 对象与文本文件</h3>
+  <figure class="example" data-test="vbs-notes" data-file="notes.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">notes.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求所有变量先声明</span>
+Dim fso, notes<span class="cm">                          ' 声明两个对象变量，先不创建对象</span>
+Set fso = CreateObject("Scripting.FileSystemObject")<span class="cm">  ' 创建文件系统对象，用它读写文件</span>
+Set notes = fso.CreateTextFile("notes.txt", True)<span class="cm">     ' 新建 notes.txt；True 表示已有同名文件就覆盖</span>
+notes.WriteLine "first line"<span class="cm">            ' 写入第一行，并自动换行</span>
+notes.WriteLine "second line"<span class="cm">           ' 写入第二行，并自动换行</span>
+notes.Close<span class="cm">                             ' 关闭文件，让写入内容完整保存</span>
+WScript.Echo "written notes.txt"<span class="cm">        ' 在终端报告写入完成</span>
+
+Set notes = fso.OpenTextFile("notes.txt", 1)<span class="cm">          ' 以只读方式打开文本文件；1 表示读取</span>
+Do While Not notes.AtEndOfStream<span class="cm">        ' 只要还没有读到文件末尾，就继续循环</span>
+    WScript.Echo notes.ReadLine<span class="cm">         ' 读出一行并输出到终端</span>
+Loop<span class="cm">                                    ' 回到循环条件，检查下一行是否还存在</span>
+notes.Close<span class="cm">                             ' 关闭文件，释放占用</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>cscript //nologo notes.vbs</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>written notes.txt
+first line
+second line</code></pre>
+  </div>
+  <p>对象（object）把数据和操作它的方法放在一起，例如这里的文件系统对象 <code>Scripting.FileSystemObject</code>。把对象赋给变量必须写 <code>Set</code>，普通值才用 <code>=</code>。<code>CreateTextFile("notes.txt", True)</code> 的第二个参数为 <code>True</code> 时，已有同名文件会被覆盖；<code>WriteLine</code> 写一行并换行，<code>Close</code> 关闭文件。后面用 <code>OpenTextFile("notes.txt", 1)</code> 以只读方式重新打开：读到文件末尾时 <code>AtEndOfStream</code> 为真，<code>ReadLine</code> 每次取一行。文件路径是相对的，所以内容会写到当前工作目录。</p>
+
+  <h3>1.5 常用函数与语句</h3>
+  <div class="table-wrap" tabindex="0">
+    <table>
+      <thead><tr><th>写法</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><code>WScript.Echo 值</code></td><td>输出一行。用 <code>cscript</code> 时写到终端，用 <code>wscript</code> 时通常是弹窗。</td></tr>
+        <tr><td><code>WScript.Sleep 毫秒</code></td><td>暂停指定的毫秒数，例如 <code>WScript.Sleep 800</code> 会暂停 0.8 秒。</td></tr>
+        <tr><td><code>MsgBox 值</code>、<code>InputBox("提示")</code></td><td>显示对话框、读取一行输入。<code>InputBox</code> 返回字符串，用户取消时得到空字符串。</td></tr>
+        <tr><td><code>WScript.Arguments.Count</code>、<code>.Item(0)</code></td><td>命令行参数的个数，以及第一个参数（下标从 0 开始）。</td></tr>
+        <tr><td><code>CInt(x)</code>、<code>CDbl(x)</code>、<code>CStr(x)</code></td><td>把值转换成整数、浮点数、字符串；<code>IsNumeric(x)</code> 用来先判断能不能当数字。</td></tr>
+        <tr><td><code>Len(s)</code>、<code>UCase(s)</code>、<code>Trim(s)</code></td><td>字符串长度、转大写、去掉首尾空格。</td></tr>
+        <tr><td><code>LBound(a)</code>、<code>UBound(a)</code></td><td>数组的最小下标和最大下标；没有另外指定时下界是 0。</td></tr>
+        <tr><td><code>WScript.Quit n</code></td><td>以状态码 <code>n</code> 结束脚本；0 通常表示成功。</td></tr>
+        <tr><td><code>CreateObject("Scripting.FileSystemObject")</code></td><td>创建文件系统对象；赋给对象变量时记得用 <code>Set</code>，用法见 1.4。</td></tr>
+        <tr><td><code>Exit For</code>、<code>Exit Do</code></td><td>提前离开当前循环。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>分支很多时，可以用 <code>Select Case x</code>、<code>Case 1</code>、<code>Case Else</code>、<code>End Select</code> 代替连续的 <code>ElseIf</code>；这页的例子只用 <code>If</code>。其它过程或对象的细节，先在 <code>cscript</code> 里用一行小例子验证，再写进长脚本。</p>
+
+  <h3>1.6 完整示例：把 1 加到 N</h3>
+  <p>题意：从命令行接收一个正整数 N，输出 <code>sum = 1 + 2 + ... + N</code> 的计算结果。思路是把 <code>total</code> 先设为 0，再让 <code>i</code> 从 1 走到 N，每轮把 <code>i</code> 加进 <code>total</code>，循环结束后输出 <code>total</code>。循环恰好执行 N 次。</p>
+  <figure class="example" data-test="vbs-sum" data-file="sum_to.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">sum_to.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求变量先声明</span>
+Dim n, i, total<span class="cm">                         ' 声明输入、循环变量和累加结果</span>
+If WScript.Arguments.Count = 0 Then<span class="cm">     ' 没有收到命令行参数时，进入错误处理</span>
+    WScript.Echo "Usage: cscript //nologo sum_to.vbs N"<span class="cm">  ' 打印正确用法</span>
+    WScript.Quit 1<span class="cm">                      ' 用状态码 1 结束，表示没有按用法运行</span>
+End If<span class="cm">                                  ' 结束“没有参数”的判断</span>
+n = CInt(WScript.Arguments.Item(0))<span class="cm">     ' 把第一个命令行参数从文字转成整数</span>
+total = 0<span class="cm">                               ' 累加前先把结果设为 0</span>
+For i = 1 To n<span class="cm">                          ' i 从 1 逐次增加到 n</span>
+    total = total + i<span class="cm">                   ' 把这一轮的 i 累加到 total</span>
+Next<span class="cm">                                    ' 继续下一轮</span>
+WScript.Echo "sum = " &amp; total<span class="cm">           ' 输出最终结果</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>cscript //nologo sum_to.vbs 10</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>sum = 55</code></pre>
+  </div>
+  <p>把 N=10 代进去，每一轮的变化如下：</p>
+  <div class="table-wrap" tabindex="0">
+    <table class="trace-table">
+      <thead><tr><th>轮次 i</th><th>加法</th><th>total 更新后</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0 + 1</td><td>1</td></tr>
+        <tr><td>2</td><td>1 + 2</td><td>3</td></tr>
+        <tr><td>3</td><td>3 + 3</td><td>6</td></tr>
+        <tr><td>4</td><td>6 + 4</td><td>10</td></tr>
+        <tr><td>5</td><td>10 + 5</td><td>15</td></tr>
+        <tr><td>6</td><td>15 + 6</td><td>21</td></tr>
+        <tr><td>7</td><td>21 + 7</td><td>28</td></tr>
+        <tr><td>8</td><td>28 + 8</td><td>36</td></tr>
+        <tr><td>9</td><td>36 + 9</td><td>45</td></tr>
+        <tr><td>10</td><td>45 + 10</td><td>55</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>第 10 轮结束后，<code>i</code> 再增加会变成 11，超过 N，所以循环停止，脚本输出 <code>sum = 55</code>。不传参数时，脚本会打印用法并以状态码 1 退出。这里的示例假设 N 是正整数；<code>CInt</code> 遇到无法转换的文字会报错，正式脚本还应先检查输入。</p>
+
+  <h3>1.7 常见错误</h3>
+  <ul>
+    <li><strong>把 <code>==</code> 或 <code>!=</code> 当作运算符。</strong>VBScript 用 <code>=</code> 判断相等，用 <code>&lt;&gt;</code> 判断不等；<code>==</code> 本身不合法。</li>
+    <li><strong>用单引号写字符串。</strong>单引号开始注释，字符串要写英文双引号；字符串里的双引号需要连写两次。</li>
+    <li><strong>给对象变量赋值时忘记写 <code>Set</code>。</strong><code>Set fso = CreateObject(...)</code> 才会把对象交给变量。</li>
+    <li><strong>把 <code>Dim fruits(2)</code> 当成“两个元素”。</strong>下标从 0 开始，所以 <code>fruits(2)</code> 是第三个元素；访问不存在的下标会报“下标越界”。</li>
+    <li><strong>漏掉成对的关键字。</strong><code>If</code> 必须有 <code>Then</code> 和 <code>End If</code>，<code>For</code> 要配 <code>Next</code>，<code>Do</code> 要配 <code>Loop</code>，<code>Function</code> 要配 <code>End Function</code>。另外 <code>ElseIf</code> 连写，<code>End If</code> 中间有空格。</li>
+    <li><strong>没有检查命令行参数就直接取 <code>.Item(0)</code>。</strong>参数不存在时这一句会报错；先用 <code>WScript.Arguments.Count</code> 判断。</li>
+    <li><strong>中文乱码或输出变成弹窗。</strong>用 <code>cscript</code> 才能在终端里看文字；VBScript 文件对编码也比较敏感，自己写中文提示时可尝试存为带 BOM 的 UTF-16 LE，本页的 VBScript 输出统一用英文。若系统禁用了 WSH，改用 PowerShell，不必为了练习强行开启旧组件。</li>
+  </ul>
+
+  <h3>1.8 轻量版整蛊：让输出变成弹窗</h3>
+  <p>前面一直用 <code>cscript</code> 运行脚本，所以 <code>WScript.Echo</code> 只往终端打印。把运行命令里的 <code>cscript</code> 换成 <code>wscript</code>，同一个脚本里每遇到一条 <code>WScript.Echo</code> 就会弹出一个带“确定”按钮的对话框，脚本会等朋友按下“确定”才继续。下面这段“友情鉴定”用的就是这个效果：先给朋友一个好消息，再把剩下的一点点“友情”换成一杯奶茶。</p>
+  <figure class="example" data-test="vbs-prank" data-file="friend_check.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">friend_check.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                               ' 要求变量先声明，拼错变量名会立刻报错</span>
+Dim friendName<span class="cm">                                    ' 用来保存朋友名字的变量</span>
+If WScript.Arguments.Count = 0 Then<span class="cm">           ' 命令行没有给名字时走输入框</span>
+    friendName = InputBox("Who is your best friend?", "Friendship check")<span class="cm">  ' 弹出输入框；取消时会得到空文字</span>
+Else<span class="cm">                                            ' 命令行已经给了名字时</span>
+    friendName = WScript.Arguments.Item(0)<span class="cm">        ' 取第一个参数作为名字</span>
+End If<span class="cm">                                        ' 结束取名字的判断</span>
+If Trim(friendName) = "" Then<span class="cm">               ' 去掉首尾空格后为空，说明没填或取消</span>
+    WScript.Quit<span class="cm">                               ' 直接结束，不显示后面的消息</span>
+End If<span class="cm">                                        ' 结束空名字检查</span>
+WScript.Echo "Friendship check for " &amp; friendName &amp; "..."<span class="cm">  ' cscript 打印这一行，wscript 弹出它</span>
+WScript.Sleep 800<span class="cm">                               ' 暂停 800 毫秒，让弹窗之间有停顿</span>
+WScript.Echo "Result: 99% best friend."<span class="cm">           ' 第二条消息，先给朋友一个好消息</span>
+WScript.Sleep 800<span class="cm">                               ' 再等 800 毫秒</span>
+WScript.Echo "The last 1%: one cup of milk tea."<span class="cm">   ' 最后一句，把玩笑落到一杯奶茶上</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">先在终端核对文字</p>
+    <pre class="io-run"><code>cscript //nologo friend_check.vbs Ada</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Friendship check for Ada...
+Result: 99% best friend.
+The last 1%: one cup of milk tea.</code></pre>
+  </div>
+  <p>脚本只有三条消息，中间用两次 <code>WScript.Sleep 800</code> 各停 0.8 秒，所以总共等待约 1.6 秒，没有循环。到朋友面前再改成 <code>wscript //nologo friend_check.vbs Ada</code> 运行，三条 <code>WScript.Echo</code> 会依次变成三个弹窗；如果直接双击 <code>friend_check.vbs</code>，因为没带名字参数，它会先弹出 <code>InputBox</code> 让你输入名字。如果输入框为空或点了取消，脚本不会弹出后面的消息。</p>
+  <p>把命令里的 <code>Ada</code> 换成朋友的英文名或拼音，或者修改引号里的句子，就能换成自己的玩笑。本页 VBScript 示例中的输出文字仍然只用 ASCII，避免不同 Windows 编码设置下出现乱码；想改成中文，按 1.7 说的把 <code>.vbs</code> 文件另存为带 BOM 的 UTF-16 LE，并先在 <code>cscript</code> 中核对显示。把源码用记事本打开给朋友看一眼，也能直接说明它只显示了几句话。</p>
+  <div class="callout warn">
+    <p><strong>先确认边界。</strong>只在对方明确同意、知道这是玩笑时用，也别挑对方上课、考试或演示的时候。普通版的三个弹窗每个按“确定”就结束，不要把它改成停不下来的循环，也不要伪装成杀毒或登录窗口去索要密码。如果对方说“停”，就马上结束脚本。</p>
+    <p>如果对方已经同意更完整的恶作剧，而且你们用的是专用虚拟机，可以接着看 1.9。加强版会连续弹窗、用语音说话，并可以选择安排一次 120 秒后执行的重启；先在虚拟机里做快照。</p>
+  </div>
+
+  <h3>1.9 虚拟机加强版：一场假更新</h3>
+  <p>对方已经明确同意，而且你们在专用虚拟机里玩时，可以把上面的三连弹升级成一场“系统更新”：先提示正在准备，再让进度从 10% 走到 100%，最后报告更新失败并要求重启。脚本会用 Windows 自带的语音对象 <code>SAPI.SpVoice</code> 念出两句话，比只有弹窗更像那么回事。它只弹窗和发声；只有再加上第二个参数 <code>shutdown</code>，才会在两分钟后真的重启虚拟机。</p>
+  <figure class="example" data-test="vbs-fake-update" data-file="fake_update.vbs" data-lang="VBScript">
+    <figcaption><span class="filename">fake_update.vbs</span><span class="lang">VBScript</span></figcaption>
+    <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                                                                    ' 要求变量先声明，避免拼错名字时悄悄创建新变量</span>
+If WScript.Arguments.Count = 0 Then<span class="cm">                                   ' 一个参数都没有时，只显示用法</span>
+    WScript.Echo "Usage: wscript //nologo fake_update.vbs go [shutdown]"<span class="cm">    ' 告诉使用者两个参数的顺序</span>
+    WScript.Quit 1<span class="cm">                                                         ' 用状态码 1 结束，表示这次没有启动</span>
+End If<span class="cm">                                                                 ' 结束“没有参数”的判断</span>
+If LCase(WScript.Arguments.Item(0)) &lt;&gt; "go" Then<span class="cm">                         ' 第一个参数不是 go 时拒绝启动</span>
+    WScript.Echo "Add go only after both of you agree to this prank."<span class="cm">       ' 提示必须先得到对方同意</span>
+    WScript.Quit 1<span class="cm">                                                         ' 保险栓拦下时同样用状态码 1 结束</span>
+End If<span class="cm">                                                                 ' 结束保险栓判断</span>
+Dim shell, voice, i<span class="cm">                                                     ' 分别保存命令行对象、语音对象和循环变量</span>
+Set shell = CreateObject("WScript.Shell")<span class="cm">                              ' 用 WScript.Shell 调出带标题的计时弹窗</span>
+Set voice = CreateObject("SAPI.SpVoice")<span class="cm">                               ' 创建 Windows 自带的文字转语音对象</span>
+voice.Volume = 70<span class="cm">                                                          ' 把音量调到 70，别把玩笑开成惊吓</span>
+voice.Rate = 1<span class="cm">                                                             ' 语速设为 1，比默认稍快一点</span>
+shell.Popup "Windows Update is preparing this virtual machine.", 3, "Windows Update", 64<span class="cm">  ' 显示 3 秒准备提示，64 表示信息图标</span>
+voice.Speak "Update ready. Please do not turn off your computer.", 0<span class="cm">        ' 念第一句；第二个参数 0 表示念完才继续</span>
+For i = 1 To 10<span class="cm">                                                         ' 让进度从 10% 走到 100%</span>
+    shell.Popup "Installing update... " &amp; (i * 10) &amp; "%", 1, "Windows Update", 64<span class="cm">  ' 每条进度弹窗停留 1 秒后自动关闭</span>
+Next<span class="cm">                                                                  ' i 到 10 后结束循环</span>
+shell.Popup "Update failed. A restart is required.", 4, "Windows Update", 16<span class="cm">               ' 用 4 秒“错误”弹窗宣布更新失败</span>
+If WScript.Arguments.Count &gt; 1 Then<span class="cm">                                       ' 只有给了第二个参数才可能加关机料</span>
+    If LCase(WScript.Arguments.Item(1)) = "shutdown" Then<span class="cm">                 ' 第二个参数是 shutdown 才安排重启</span>
+        shell.Run "shutdown.exe /r /t 120 /c ""Windows update failed. Save your work.""", 0, False<span class="cm">  ' 120 秒后重启；0 隐藏窗口，False 表示不等它结束</span>
+    End If<span class="cm">                                                                ' 结束第二个参数的判断</span>
+End If<span class="cm">                                                                    ' 结束“有没有第二个参数”的判断</span>
+voice.Speak "Gotcha. This was a prank. No files were changed.", 0<span class="cm">               ' 用第二句话揭晓玩笑；脚本没有删改文件</span>
+WScript.Echo "Prank complete. No files were changed."<span class="cm">                     ' 在终端打印结束提示；wscript 下会弹出一个框</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">先在终端用 cscript 跑一次（不带 shutdown）</p>
+    <pre class="io-run"><code>cscript //nologo fake_update.vbs go</code></pre>
+    <p class="io-label">实际输出（约 29 秒后；中途不用点弹窗，它们会按各自的秒数自动关闭）</p>
+    <pre class="output"><code>Prank complete. No files were changed.</code></pre>
+  </div>
+  <p>第一次先不要加第二个参数。<code>go</code> 是保险栓：没有它或写成别的单词时，脚本只打印用法或提示，并以状态码 1 退出。不带 <code>shutdown</code> 时，<code>cscript</code> 会依次显示十二个计时弹窗（一个准备、十个进度、一个失败）、朗读两句话，最后在终端打印一行字；如果改用 <code>wscript</code> 运行，最后这行 <code>WScript.Echo</code> 也会变成一个需要点掉的弹窗。脚本只显示这些窗口、发出声音并打印文字，不会删除或修改文件。若虚拟机没有音频设备，语音那一行可能报错；把两行 <code>voice.Speak</code> 删掉，剩下的弹窗部分仍能运行。</p>
+  <p>想让玩笑更“真”一点，再把命令换成 <code>wscript //nologo fake_update.vbs go shutdown</code>。它会在“更新失败”的弹窗之后执行 <code>shutdown.exe /r /t 120</code>，让 Windows 显示重启通知，并在两分钟后重启。Windows 会先给出 120 秒的缓冲时间；想取消，就在倒计时结束前打开一个新的命令提示符，运行 <code>shutdown /a</code>，看到 Windows 报告已取消这次关闭后再放心。这个参数会真的安排系统重启，<strong>本页没有在本机执行它</strong>；第一次用之前先做好虚拟机快照，并在快照里单独确认能在 120 秒内运行 <code>shutdown /a</code> 取消。倒计时开始后，结束 <code>wscript.exe</code> 并不会取消已经安排好的重启，仍然要用 <code>shutdown /a</code>。</p>
+  <div class="callout warn">
+    <p><strong>加强版的底线。</strong>先取得对方明确同意、做好虚拟机快照，再考虑带 <code>shutdown</code> 的命令；测试结束前运行 <code>shutdown /a</code> 确认倒计时已取消。不要在别人的电脑、无人看管的机器或还有未保存作业的虚拟机上用它，也不要设成开机启动、改注册表或删除文件。如果对方说“停”，先取消重启，再关掉脚本窗口。</p>
+  </div>
+
+  <h3>1.10 练习</h3>
+  <article class="exercise" id="vbs-ex1">
+    <p class="ex-kicker">练习 01</p>
+    <h3>给脚本加一个名字参数</h3>
+    <p>写 <code>greet.vbs</code>：收到一个名字参数时输出 <code>Hello, NAME!</code>；没有参数时输出 <code>Usage: cscript //nologo greet.vbs NAME</code>，并以状态码 1 退出。用 <code>cscript //nologo greet.vbs Ada</code> 验证。</p>
+    <p class="hint">提示：用 <code>WScript.Arguments.Count</code> 判断有没有参数，用 <code>WScript.Quit</code> 设置退出码。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="vbs-greet" data-file="greet.vbs" data-lang="VBScript">
+          <figcaption><span class="filename">greet.vbs</span><span class="lang">VBScript</span></figcaption>
+          <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求变量先声明</span>
+If WScript.Arguments.Count = 0 Then<span class="cm">     ' 检查命令行里有没有名字参数</span>
+    WScript.Echo "Usage: cscript //nologo greet.vbs NAME"<span class="cm">  ' 缺少参数时提示用法</span>
+    WScript.Quit 1<span class="cm">                      ' 用退出码 1 表示调用方式不对</span>
+End If<span class="cm">                                  ' 结束参数个数判断</span>
+Dim who<span class="cm">                                 ' 声明保存名字的变量</span>
+who = WScript.Arguments.Item(0)<span class="cm">         ' 读取第一个命令行参数</span>
+WScript.Echo "Hello, " &amp; who &amp; "!"<span class="cm">      ' 用 &amp; 把三段文字连起来</span>
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>cscript //nologo greet.vbs Ada</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>Hello, Ada!</code></pre>
+        </div>
+        <p>不带参数时输出 <code>Usage: cscript //nologo greet.vbs NAME</code>，退出码为 1。</p>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="vbs-ex2">
+    <p class="ex-kicker">练习 02</p>
+    <h3>输出正偶数</h3>
+    <p>写 <code>evens.vbs</code>：接收一个正整数 N，每行输出一个不超过 N 的正偶数。<code>cscript //nologo evens.vbs 6</code> 应依次输出 2、4、6。</p>
+    <p class="hint">提示：<code>For ... To ... Step 2</code> 可以让循环变量每轮增加 2。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="vbs-evens" data-file="evens.vbs" data-lang="VBScript">
+          <figcaption><span class="filename">evens.vbs</span><span class="lang">VBScript</span></figcaption>
+          <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求变量先声明</span>
+Dim n, i<span class="cm">                                ' 声明上界和循环变量</span>
+n = CInt(WScript.Arguments.Item(0))<span class="cm">     ' 把第一个参数转成整数，作为上界</span>
+For i = 2 To n Step 2<span class="cm">                   ' i 从 2 开始，每次加 2，直到不超过 n</span>
+    WScript.Echo i<span class="cm">                      ' 输出当前偶数</span>
+Next<span class="cm">                                    ' 继续下一轮</span>
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>cscript //nologo evens.vbs 6</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>2
+4
+6</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="vbs-ex3">
+    <p class="ex-kicker">练习 03</p>
+    <h3>把乘法表写进文件</h3>
+    <p>写 <code>table.vbs</code>：接收正整数 N，在当前目录建立 <code>table.txt</code>，写入 N 行乘法式，每行第一列固定为 N。然后用 <code>cscript //nologo table.vbs 3</code> 验证，<code>table.txt</code> 的三行应依次是 <code>3 x 1 = 3</code>、<code>3 x 2 = 6</code>、<code>3 x 3 = 9</code>，终端最后输出 <code>written table.txt</code>。</p>
+    <p class="hint">提示：在 <code>For</code> 循环里用 <code>out.WriteLine</code> 写文件；拼接乘法结果时给 <code>n * i</code> 加上括号。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="vbs-table" data-file="table.vbs" data-lang="VBScript">
+          <figcaption><span class="filename">table.vbs</span><span class="lang">VBScript</span></figcaption>
+          <pre class="code" tabindex="0"><code>Option Explicit<span class="cm">                         ' 要求变量先声明</span>
+Dim n, i, fso, out<span class="cm">                      ' 声明上界、循环变量和两个对象变量</span>
+n = CInt(WScript.Arguments.Item(0))<span class="cm">     ' 把第一个参数转成整数</span>
+Set fso = CreateObject("Scripting.FileSystemObject")<span class="cm">  ' 创建文件系统对象</span>
+Set out = fso.CreateTextFile("table.txt", True)<span class="cm">       ' 新建或覆盖 table.txt</span>
+For i = 1 To n<span class="cm">                          ' i 从 1 到 n，为每一行生成一项乘法</span>
+    out.WriteLine n &amp; " x " &amp; i &amp; " = " &amp; (n * i)<span class="cm">    ' 写出类似 3 x 1 = 3 的一行</span>
+Next<span class="cm">                                    ' 继续下一行</span>
+out.Close<span class="cm">                               ' 关闭文件，确保内容写入磁盘</span>
+WScript.Echo "written table.txt"<span class="cm">        ' 在终端报告完成</span>
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>cscript //nologo table.vbs 3</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>written table.txt</code></pre>
+          <p class="io-label">table.txt 的内容</p>
+          <pre class="output"><code>3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="cmd">
+  <h2><span class="sec-no">02</span>CMD 批处理：把命令写进 .bat</h2>
+  <p>CMD 是 Windows 的命令解释器 <code>cmd.exe</code>。批处理文件（batch file）把一行行要执行的命令保存进 <code>.bat</code> 或 <code>.cmd</code>，比如复制文件、筛选文字、调用另一个程序，以及用变量和循环控制这些步骤。它通过管道传的是文字，命令的结果通常也是文字或一个退出状态码（errorlevel）；这一点和 PowerShell 不同。</p>
+  <p>打开“命令提示符”后，用 <code>cd /d "%TEMP%\shell-practice\cmd"</code> 进入练习目录，输入 <code>hello.bat</code> 就会执行当前目录里的脚本。如果人在 PowerShell 7 里，可以输入 <code>cmd</code> 先进入命令解释器，或者直接运行 <code>cmd /c .\hello.bat</code>。双击 <code>.bat</code> 文件会在新窗口里运行，脚本一结束窗口就可能关闭；需要在屏幕上慢慢看时，从终端运行，或者在末尾加上 <code>pause</code>。本页用 <code>.bat</code>，基础写法对 <code>.cmd</code> 同样适用。</p>
+
+  <h3>2.1 第一个批处理</h3>
+  <figure class="example" data-test="cmd-hello" data-file="hello.bat" data-lang="CMD">
+    <figcaption><span class="filename">hello.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，只显示脚本自己的输出</span>
+<span class="cm">REM 把本次窗口的代码页设为 UTF-8，避免中文注释在读取时乱码
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 输出一行文字并换行
+</span>echo Hello, CMD!
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>hello.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Hello, CMD!</code></pre>
+  </div>
+  <p>第一行把 <code>@echo off</code> 和一条 <code>REM</code> 注释用 <code>&amp;</code> 接在一起：<code>&amp;</code> 表示前一条命令执行完再执行后一条，<code>@</code> 让这一行本身不被回显。如果注释单独写在 <code>@echo off</code> 前面，那时回显还开着，注释行会连同命令提示符一起被打出来；所以本页把第一行的注释放在 <code>@echo off</code> 后面，点击“隐藏注释”时只会删掉 <code>&amp; REM ...</code> 这一段，留下干净的 <code>@echo off</code>。</p>
+  <p><code>echo</code> 后面跟的文字会原样输出。命令回显（echo）打开时，终端会先显示每条命令本身，再显示它的结果；<code>echo off</code> 关闭这个行为。<code>chcp 65001</code> 把当前控制台的代码页（code page）切到 UTF-8，让保存为 UTF-8 的批处理文件里的中文注释能被正确读取；<code>&gt;nul</code> 把 <code>chcp</code> 的提示送到空设备，所以屏幕上不出现“Active code page: 65001”一类的话。中文乱码时先检查文件保存编码和窗口代码页，通常比逐条检查命令语法更快。</p>
+
+  <h3>2.2 变量和参数</h3>
+  <figure class="example" data-test="cmd-vars" data-file="vars.bat" data-lang="CMD">
+    <figcaption><span class="filename">vars.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，屏幕上就不会出现每条命令本身</span>
+<span class="cm">REM 把窗口的代码页切到 UTF-8，便于正确读取中文注释和输出
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 开始一个局部变量环境，脚本结束后这些变量不会污染当前窗口
+</span>setlocal
+<span class="cm">REM 定义变量时，等号和值之间不要留空格；给整个赋值语句加引号更稳妥
+</span>set "name=Ada"
+<span class="cm">REM /a 让等号右边按整数表达式计算，结果放进 age
+</span>set /a age=12+3
+<span class="cm">REM 用百分号包住变量名，读取 name 和 age 的值
+</span>echo %name% is %age%
+<span class="cm">REM %~1 表示第一个参数的内容，并去掉它两端可能有的引号
+</span>echo Hello, %~1!
+<span class="cm">REM 结束局部变量环境
+</span>endlocal
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>vars.bat "Lin"</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Ada is 15
+Hello, Lin!</code></pre>
+  </div>
+  <p>批处理变量其实就是环境变量，值按文字保存。<code>set "name=Ada"</code> 定义 <code>name</code>；<code>set name=Ada</code> 也常见，但推荐带引号的写法，因为它能把等号右边里的空格和特殊字符一起框住，引号本身不会进入变量的值。写成 <code>set name = Ada</code> 时，等号左边的空格会进入变量名、右边的空格会进入值，所以等号两边不要随手加空格。读取变量用百分号包住变量名：<code>%name%</code>。</p>
+  <p><code>set /a</code> 按整数表达式计算，所以 <code>set /a age=12+3</code> 得到 15；它支持 <code>+ - * /</code> 和取模等运算。想从键盘读一行输入，可以写 <code>set /p "name=Your name: "</code>。用 <code>set</code> 不加参数可以列出当前环境变量，不过输出很长；<code>echo %TEMP%</code> 只读取你关心的那一个。</p>
+  <p>命令行参数用 <code>%1</code> 到 <code>%9</code> 取出，<code>%*</code> 表示全部参数，<code>%0</code> 是脚本本身。<code>%~1</code> 会去掉第一个参数外层的引号，<code>%~nx0</code> 表示当前脚本的文件名和扩展名。因为命令名和变量名通常不区分大小写，<code>%NAME%</code> 和 <code>%name%</code> 指向同一个变量。路径里有空格时，要用英文双引号包住整个路径。</p>
+
+  <h3>2.3 条件、标签与退出码</h3>
+  <figure class="example" data-test="cmd-if" data-file="ifscore.bat" data-lang="CMD">
+    <figcaption><span class="filename">ifscore.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，避免把每条命令本身也显示出来</span>
+<span class="cm">REM 把代码页切到 UTF-8，便于读取中文注释
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 定义数字变量 score，并用 /a 进行整数计算
+</span>set /a score=75
+<span class="cm">REM 比较数字用 geq（大于或等于）；这个判断成立时执行括号里的命令
+</span>if %score% geq 60 (
+    <span class="cm">REM 分数不低于 60 时输出 pass
+</span>    echo pass
+) else (
+    <span class="cm">REM 分数低于 60 时输出 fail
+</span>    echo fail
+)
+<span class="cm">REM 字符串相等要写成 ==，并在两边都加引号，防止空值造成语法错误
+</span>if "%score%"=="75" echo score is seventy-five
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>ifscore.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>pass
+score is seventy-five</code></pre>
+  </div>
+  <p>CMD 的条件用 <code>if</code>。比较数字可以写 <code>equ</code>（等于）、<code>neq</code>（不等）、<code>lss</code>（小于）、<code>leq</code>（小于或等于）、<code>gtr</code>（大于）、<code>geq</code>（大于或等于）；比较字符串时写 <code>if "a"=="b"</code>，并把两边都放进双引号，这样即使变量为空，语法仍然完整。条件后面只有一个命令时可以跟在同一行，有多条命令或需要 <code>else</code> 时用圆括号分块，且 <code>) else (</code> 要写在同一行。还有 <code>if exist 文件</code> 判断路径存在，<code>if defined 变量名</code> 判断变量是否定义，<code>if not</code> 表示取反。</p>
+  <figure class="example" data-test="cmd-labels" data-file="labels.bat" data-lang="CMD">
+    <figcaption><span class="filename">labels.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，只显示脚本要输出的内容</span>
+<span class="cm">REM 调用名为 Add 的子过程，并把 2 和 3 作为两个参数传进去
+</span>call :Add 2 3
+<span class="cm">REM 子过程返回后才会执行这一行
+</span>echo done
+<span class="cm">REM exit /b 结束当前批处理；这里用 0 表示正常结束，避免继续往下执行到子过程
+</span>exit /b 0
+<span class="cm">REM 冒号开头的是标签，不是可执行命令；上面的 call 会跳到这里
+</span>:Add
+<span class="cm">REM 把两个参数当整数相加，结果存入 result；%~1 和 %~2 会去掉外层引号
+</span>set /a result=%~1+%~2
+<span class="cm">REM 输出刚才算出的和
+</span>echo sum = %result%
+<span class="cm">REM 结束子过程并回到 call 之后继续执行
+</span>exit /b 0
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>labels.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>sum = 5
+done</code></pre>
+  </div>
+  <p>以冒号开头的行是标签（label），本身不执行。可以把脚本的一部分当成“子过程”：主流程用 <code>call :Add 2 3</code> 跳进去，子过程结束时执行 <code>exit /b 0</code> 回到 <code>call</code> 之后；所以主流程要在标签前用 <code>exit /b 0</code> 停住，否则会一路执行进子过程。只用 <code>goto :标签</code> 跳过去不会自动返回，它适合做单向跳转；需要返回时用 <code>call</code>。单独的 <code>exit</code> 会结束整个命令行窗口，写 <code>exit /b</code> 才只结束当前批处理或子过程。</p>
+  <p><code>%errorlevel%</code> 保存上一条命令的退出码，通常 0 表示成功、非 0 表示失败。<code>if errorlevel 1</code> 的意思是“退出码大于或等于 1”，不是“等于 1”；要精确比较时写 <code>if %errorlevel% equ 1</code>。外部程序和用 <code>exit /b</code> 的批处理都会设置退出码。</p>
+
+  <h3>2.4 重定向、管道、循环与延迟展开</h3>
+  <p><code>&gt;</code> 把命令的标准输出写进文件并覆盖原内容，<code>&gt;&gt;</code> 追加到文件末尾，<code>|</code>（管道）把前一个命令的标准输出交给后一个命令。<code>nul</code> 是 Windows 的空设备，把输出送到 <code>&gt;nul</code> 就等于丢弃。先运行下面这段，建立后面循环要用的 <code>notes.txt</code>：</p>
+  <figure class="example" data-test="cmd-redirect" data-file="redirect.bat" data-lang="CMD">
+    <figcaption><span class="filename">redirect.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 设置 UTF-8 代码页，使中文注释能正常读取</span>
+chcp 65001 &gt;nul
+<span class="cm">REM 用 &gt; 把 echo 的输出写入新文件；如果 notes.txt 已存在会被覆盖
+</span>echo alpha&gt;notes.txt
+<span class="cm">REM 用 &gt;&gt; 把第二行追加到 notes.txt 末尾
+</span>echo beta&gt;&gt;notes.txt
+<span class="cm">REM 用 type 把整个文件打印到终端
+</span>type notes.txt
+<span class="cm">REM 用管道 | 把 type 的输出交给 findstr，只留下包含 beta 的行
+</span>type notes.txt | findstr "beta"
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>redirect.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>alpha
+beta
+beta</code></pre>
+  </div>
+  <p>现在 <code>notes.txt</code> 里有两行：<code>alpha</code> 和 <code>beta</code>。下面的循环会用它作为输入。注意批处理里的循环变量要写两个百分号（<code>%%i</code>），在命令行提示符里临时敲循环时才写一个（<code>%i</code>）。</p>
+  <figure class="example" data-test="cmd-loops" data-file="loops.bat" data-lang="CMD">
+    <figcaption><span class="filename">loops.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，只保留脚本的输出</span>
+<span class="cm">REM 让后续中文注释按 UTF-8 读取
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 用 /L 让 i 从 1 开始，每次加 1，到 3 为止；批处理里的循环变量要写两个百分号
+</span>for /L %%i in (1,1,3) do echo L %%i
+<span class="cm">REM 遍历当前目录中名字匹配 note*.txt 的文件，%%F 依次代表每个文件
+</span>for %%F in (note*.txt) do echo F %%F
+<span class="cm">REM 逐行读取 notes.txt；delims= 表示一整行不按空格切分，%%L 是当前行
+</span>for /f "delims=" %%L in (notes.txt) do echo T %%L
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>loops.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>L 1
+L 2
+L 3
+F notes.txt
+T alpha
+T beta</code></pre>
+  </div>
+  <p><code>for /L</code> 按“起点, 步长, 终点”生成一串数字；<code>for %%F in (模式) do ...</code> 依次把匹配的文件名交给循环变量；<code>for /f</code> 读取文件内容或另一条命令的输出。<code>/f</code> 默认按空格和制表符把每行拆成字段，<code>"delims="</code> 取消拆分，所以 <code>%%L</code> 拿到的是整行。<code>%%F</code> 和 <code>%%L</code> 都是命名约定，换成别的字母也可以，只要前后一致。</p>
+  <p>如果在圆括号包起来的代码块里改变量，再用 <code>%变量%</code> 读取，CMD 会在“进入块之前”就把值填好，于是每一轮看到的都是旧值。下面这段必须在真正执行到那一行时才取值，所以先打开延迟展开，再把读取写法换成感叹号：</p>
+  <figure class="example" data-test="cmd-delayed" data-file="delayed.bat" data-lang="CMD">
+    <figcaption><span class="filename">delayed.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭回显，避免命令本身出现在输出中</span>
+<span class="cm">REM 开启延迟展开；括号块里的 !变量名! 会在执行到那一行时才取值
+</span>setlocal enabledelayedexpansion
+<span class="cm">REM 定义计数器并设初值 0
+</span>set /a count=0
+<span class="cm">REM 让 i 从 1 到 3，每次加 1；循环体被括号包成一个整体
+</span>for /L %%i in (1,1,3) do (
+    <span class="cm">REM /a 让 count 在旧值上加 1
+</span>    set /a count+=1
+    <span class="cm">REM 用 !count! 读取每轮更新后的值；这里若写 %count% 只会得到进入循环时的 0
+</span>    echo !count!
+)
+<span class="cm">REM 结束局部环境，取消延迟展开
+</span>endlocal
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>delayed.bat</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>1
+2
+3</code></pre>
+  </div>
+  <p>遇到这种“循环里改了变量、循环里马上读”的情况，记住两步：开头 <code>setlocal enabledelayedexpansion</code>，读取时写 <code>!count!</code>。如果没有改变量就不会有这个问题，例如 2.6 的求和脚本用单行循环体，变量在循环结束后才读取，所以用 <code>%total%</code> 就够了。</p>
+
+  <h3>2.5 常用命令</h3>
+  <div class="table-wrap" tabindex="0">
+    <table>
+      <thead><tr><th>想做什么</th><th>写法</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>切换目录</td><td><code>cd /d "D:\work"</code>、<code>cd ..</code>、<code>cd</code></td><td><code>/d</code> 允许同时切换盘符；只输入 <code>cd</code> 会显示当前目录。</td></tr>
+        <tr><td>列出文件</td><td><code>dir</code>、<code>dir /b</code></td><td><code>/b</code> 只显示名字，不显示时间、大小等列。</td></tr>
+        <tr><td>查看文本</td><td><code>type "notes.txt"</code></td><td>一次显示整个文件；很大的文件不适合这样做。</td></tr>
+        <tr><td>建立目录</td><td><code>mkdir "reports"</code></td><td>目录已经存在时可能报错，可先判断再建立。</td></tr>
+        <tr><td>复制、移动</td><td><code>copy "a.txt" "b.txt"</code>、<code>move "a.txt" "backup\a.txt"</code></td><td>路径有空格时用双引号包住。</td></tr>
+        <tr><td>删除文件</td><td><code>del "notes.txt"</code></td><td>不进回收站；<code>del /s</code> 会进入子目录，练习中不要随手使用。</td></tr>
+        <tr><td>搜索文字</td><td><code>findstr "beta" notes.txt</code>、<code>type notes.txt | findstr "beta"</code></td><td>只显示包含文字的行；加 <code>/n</code> 显示行号。</td></tr>
+        <tr><td>查找程序</td><td><code>where notepad</code></td><td>按 <code>PATH</code> 查找并列出匹配的可执行文件位置。</td></tr>
+        <tr><td>看帮助</td><td><code>dir /?</code>、<code>help</code></td><td>每个命令自己的 <code>/?</code> 比网上旧教程更可靠。</td></tr>
+        <tr><td>等待或清屏</td><td><code>pause</code>、<code>cls</code></td><td><code>pause</code> 等待按任意键，适合双击运行时留住窗口。</td></tr>
+        <tr><td>看变量和退出码</td><td><code>echo %TEMP%</code>、<code>echo %errorlevel%</code></td><td>前者读取环境变量，后者读取上一条命令的退出码。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>在 CMD 里，命令的名字、变量名通常不区分大小写，但文件路径是否区分大小写取决于磁盘上的文件系统；路径里有空格时必须加引号。不知道一个命令有哪些参数，优先看 <code>命令 /?</code> 的输出。</p>
+
+  <h3>2.6 完整示例：用批处理求和</h3>
+  <p>题意和 VBScript 的 1.6 相同：从命令行读入正整数 N，输出 <code>sum = 1 + 2 + ... + N</code>。这里用 <code>set /a</code> 做整数运算，用 <code>for /L</code> 让变量 <code>i</code> 从 1 走到 N。和 1.6 一样，N=10 时 <code>total</code> 依次变成 1、3、6、10、15、21、28、36、45、55，最后输出 <code>sum = 55</code>。</p>
+  <figure class="example" data-test="cmd-sum" data-file="sum_to.bat" data-lang="CMD">
+    <figcaption><span class="filename">sum_to.bat</span><span class="lang">CMD 批处理</span></figcaption>
+    <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，让输出只包含结果和提示</span>
+<span class="cm">REM 让中文注释按 UTF-8 读取
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 开始局部变量环境，脚本结束后变量不会留在窗口里
+</span>setlocal
+<span class="cm">REM 没收到参数时打印用法，并以 1 退出；%1 为空时 "%~1" 就是空字符串
+</span>if "%~1"=="" (
+    <span class="cm">REM 没有参数时，提示怎样正确调用这个脚本
+</span>    echo Usage: sum_to.bat N
+    <span class="cm">REM 返回状态码 1，说明调用方式不对
+</span>    exit /b 1
+)
+<span class="cm">REM 把第一个参数转成整数并存入 n
+</span>set /a n=%~1
+<span class="cm">REM 累加前先把 total 设为 0
+</span>set /a total=0
+<span class="cm">REM 让循环变量 i 从 1 到 n，每轮把 i 加到 total；此处是单行循环，不需要延迟展开
+</span>for /L %%i in (1,1,%n%) do set /a total+=%%i
+<span class="cm">REM 循环结束后读取 total，并输出结果
+</span>echo sum = %total%
+<span class="cm">REM 结束局部变量环境
+</span>endlocal
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>sum_to.bat 10</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>sum = 55</code></pre>
+  </div>
+  <p>不带参数时会输出 <code>Usage: sum_to.bat N</code>，退出码为 1。和 VBScript 版本一样，这里的 <code>set /a</code> 假设参数是合法整数；它会把输入当表达式求值，所以不要把这个练习脚本拿去处理陌生输入，更不要在不信任的内容上以管理员身份运行。</p>
+
+  <h3>2.7 常见错误</h3>
+  <ul>
+    <li><strong>在 <code>set</code> 的等号两边加空格。</strong><code>set name = Ada</code> 会定义带空格的变量名和值；改用 <code>set "name=Ada"</code>。</li>
+    <li><strong>在圆括号块里用 <code>%count%</code> 读取刚改过的变量。</strong>进入块之前它就已经被替换成旧值；用 <code>setlocal enabledelayedexpansion</code> 和 <code>!count!</code>。</li>
+    <li><strong>在 <code>.bat</code> 文件里的循环变量只写一个百分号。</strong>批处理里写 <code>%%i</code>，直接敲在命令提示符里才写 <code>%i</code>。</li>
+    <li><strong>比较文字的 <code>if</code> 没给两边加引号。</strong>变量为空时可能变成残缺的语法；写 <code>if "%name%"=="Ada"</code>。</li>
+    <li><strong>把 <code>if errorlevel 1</code> 当成“等于 1”。</strong>它的含义是大于或等于 1；精确判断改用 <code>%errorlevel%</code>。</li>
+    <li><strong><code>exit</code> 与 <code>exit /b</code> 混用。</strong>在子过程里要返回调用处，用 <code>exit /b</code>；主流程要记得在子过程前面先结束。</li>
+    <li><strong>双击后窗口一闪而过。</strong>在末尾加 <code>pause</code>，或者从已有的命令行窗口运行。<code>exit /b</code> 后面的退出码可用来查看是否成功。</li>
+    <li><strong>中文乱码或出现“不是内部或外部命令”。</strong>先把文件保存为无 BOM 的 UTF-8，并用 <code>chcp 65001</code> 切代码页；UTF-8 的 BOM 会被 CMD 当成命令的一部分，所以不要选“带 BOM 的 UTF-8”。</li>
+  </ul>
+
+  <h3>2.8 练习</h3>
+  <article class="exercise" id="cmd-ex1">
+    <p class="ex-kicker">练习 01</p>
+    <h3>带引号的名字也能问候</h3>
+    <p>写 <code>greet.bat</code>：不带参数时输出 <code>Usage: greet.bat NAME</code> 并以退出码 1 结束；带参数时输出 <code>Hello, NAME!</code>。运行 <code>greet.bat "Ada Lovelace"</code> 应输出 <code>Hello, Ada Lovelace!</code>。</p>
+    <p class="hint">提示：<code>%~1</code> 会去掉外层引号；<code>%~nx0</code> 是当前脚本的名字。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="cmd-greet" data-file="greet.bat" data-lang="CMD">
+          <figcaption><span class="filename">greet.bat</span><span class="lang">CMD 批处理</span></figcaption>
+          <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭命令回显，只保留脚本自己的输出</span>
+<span class="cm">REM 把代码页切到 UTF-8，便于显示提示中的中文
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 如果第一个参数是空字符串，就执行括号里的提示和退出
+</span>if "%~1"=="" (
+    <span class="cm">REM 告诉用户正确用法，%~nx0 表示当前脚本文件名
+</span>    echo Usage: %~nx0 NAME
+    <span class="cm">REM 用退出码 1 表示参数不对
+</span>    exit /b 1
+)
+<span class="cm">REM 有参数时输出问候语；%~1 会去掉参数两端的引号
+</span>echo Hello, %~1!
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>greet.bat "Ada Lovelace"</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>Hello, Ada Lovelace!</code></pre>
+        </div>
+        <p>不带参数时输出 <code>Usage: greet.bat NAME</code>，退出码为 1。</p>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="cmd-ex2">
+    <p class="ex-kicker">练习 02</p>
+    <h3>判断奇数还是偶数</h3>
+    <p>写 <code>parity.bat</code>：接收一个整数 N，输出 <code>even</code>（偶数）或 <code>odd</code>（奇数）；没有参数时输出用法并以退出码 1 结束。用 <code>parity.bat 10</code> 和 <code>parity.bat 7</code> 分别验证。</p>
+    <p class="hint">提示：在 <code>set /a</code> 里，取模的百分号要翻倍写成 <code>%%</code>；余数等于 0 就是偶数。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="cmd-parity" data-file="parity.bat" data-lang="CMD">
+          <figcaption><span class="filename">parity.bat</span><span class="lang">CMD 批处理</span></figcaption>
+          <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭回显，让输出只有结果</span>
+<span class="cm">REM 让提示信息里的中文正常读取
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 没有参数时提示用法并退出
+</span>if "%~1"=="" (
+    <span class="cm">REM 说明正确的调用方法
+</span>    echo Usage: parity.bat N
+    <span class="cm">REM 用非 0 状态码表示出错
+</span>    exit /b 1
+)
+<span class="cm">REM 把参数转成整数保存到 n
+</span>set /a n=%~1
+<span class="cm">REM 在批处理里，取模运算符 % 要写成 %%；余数存入 r
+</span>set /a r=n %% 2
+<span class="cm">REM 余数为 0 就是偶数，否则就是奇数
+</span>if %r%==0 (
+    <span class="cm">REM 输出偶数结果
+</span>    echo even
+) else (
+    <span class="cm">REM 输出奇数结果
+</span>    echo odd
+)
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>parity.bat 10
+parity.bat 7</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>even
+odd</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="cmd-ex3">
+    <p class="ex-kicker">练习 03</p>
+    <h3>把乘法表写进文件并显示</h3>
+    <p>写 <code>table.bat</code>：接收正整数 N，把 N 行乘法式写入 <code>table.txt</code>，再用 <code>type</code> 显示。运行 <code>table.bat 3</code> 后，屏幕应显示三行 <code>3 x 1 = 3</code>、<code>3 x 2 = 6</code>、<code>3 x 3 = 9</code>，文件内容与屏幕一致。</p>
+    <p class="hint">提示：可以用一对括号把循环包起来，把整个括号块的输出重定向到文件；每轮里既改变了 <code>product</code> 又马上读取它，所以要打开延迟展开。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="cmd-table" data-file="table.bat" data-lang="CMD">
+          <figcaption><span class="filename">table.bat</span><span class="lang">CMD 批处理</span></figcaption>
+          <pre class="code" tabindex="0"><code>@echo off<span class="cm"> &amp; REM 关闭回显，只显示表格内容</span>
+<span class="cm">REM 让中文注释和提示可以按 UTF-8 读取
+</span>chcp 65001 &gt;nul
+<span class="cm">REM 开启延迟展开，括号块里用 !变量! 才能看到每轮刚更新的值
+</span>setlocal enabledelayedexpansion
+<span class="cm">REM 把第一个参数转成整数 n
+</span>set /a n=%~1
+<span class="cm">REM 把整个括号块的输出重定向到 table.txt；&gt; 会在开始时清空旧文件
+</span>&gt; table.txt (
+    <span class="cm">REM 让 i 从 1 到 n，为每一行生成一条乘法等式
+</span>    for /L %%i in (1,1,%n%) do (
+        <span class="cm">REM 计算 n 乘 i，结果存入 product
+</span>        set /a product=n*%%i
+        <span class="cm">REM 输出一行，例如 3 x 1 = 3；!n! 和 !product! 在每一轮读取最新值
+</span>        echo !n! x %%i = !product!
+    )
+)
+<span class="cm">REM 用 type 把刚生成的文件显示到终端
+</span>type table.txt
+<span class="cm">REM 结束局部环境
+</span>endlocal
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>table.bat 3</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="pwsh">
+  <h2><span class="sec-no">03</span>PowerShell：对象在管道里流动</h2>
+  <p>PowerShell 既是交互式 shell，也是一门脚本语言。Windows 自带的 Windows PowerShell 5.1 对应 <code>powershell.exe</code>，跨平台并且持续更新的是 PowerShell 7，对应 <code>pwsh.exe</code>。本页用 PowerShell 7.6.8 实际运行示例；这里用到的基础写法在 5.1 中大多相同，但 5.1 没有单独实测，7 才新增的运算符（例如三元运算符 <code>? :</code>）也没有出现在例子中。</p>
+  <p>PowerShell 7 的脚本用 <code>pwsh -NoProfile -File .\hello.ps1</code> 运行。<code>-NoProfile</code> 表示这次不加载个人配置文件，<code>-File</code> 后面是要执行的脚本。已经打开 PowerShell 7 窗口时，也可以直接输入 <code>.\hello.ps1</code>；用 Windows PowerShell 5.1 时，把命令开头的 <code>pwsh</code> 换成 <code>powershell</code>。它的文件名扩展名是 <code>.ps1</code>。</p>
+  <p>和 CMD 相比，PowerShell 最明显的特点是“管道传对象”。<code>Get-ChildItem</code> 返回的是带 <code>Name</code>、<code>Length</code> 等属性的文件对象；屏幕上的列只是它显示出来的样子。把对象继续交给 <code>Where-Object</code>、<code>Sort-Object</code>，就能按属性筛选和排序，不需要先用文字切分文件名和大小。</p>
+  <div class="callout">
+    <p><strong>执行策略提示。</strong>如果运行 <code>.\hello.ps1</code> 时看到“因为在此系统上禁止运行脚本”或“running scripts is disabled on this system”的报错，那是执行策略（execution policy）在拦截本地脚本。对已经检查过的脚本，可以临时这样运行：<code>pwsh -NoProfile -ExecutionPolicy Bypass -File .\hello.ps1</code>。这只会影响这一次启动；<code>Get-ExecutionPolicy -List</code> 可以查看各作用域当前的值。执行策略是防误运行的设置，不是安全沙箱，不要用 Bypass 去运行来源不明的脚本，也不要为此永久关闭保护。</p>
+  </div>
+
+  <h3>3.1 第一个脚本</h3>
+  <figure class="example" data-test="ps-hello" data-file="hello.ps1" data-lang="PowerShell">
+    <figcaption><span class="filename">hello.ps1</span><span class="lang">PowerShell</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 以 # 开头的部分到行尾都是注释
+</span>$name = "Ada"<span class="cm">                         # 定义变量：变量名以 $ 开头，= 右边是值</span>
+Write-Output "Hello, $name"<span class="cm">           # 双引号里的变量会替换成它的值，然后输出</span>
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>pwsh -NoProfile -File .\hello.ps1</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Hello, Ada</code></pre>
+  </div>
+  <p>PowerShell 的注释从 <code>#</code> 到行尾；跨多行的注释可以写 <code>&lt;# ... #&gt;</code>。变量名以 <code>$</code> 开头，赋值用 <code>=</code>，读取时直接写变量名，不需要再加百分号。字符串用双引号或单引号都可以，区别在于是否替换其中的变量。</p>
+
+  <h3>3.2 值、引号、数组、哈希表与运算符</h3>
+  <figure class="example" data-test="ps-types" data-file="types.ps1" data-lang="PowerShell">
+    <figcaption><span class="filename">types.ps1</span><span class="lang">PowerShell</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 变量名以 $ 开头；这里定义一个字符串变量
+</span>$name = "Ada"
+<span class="cm"># 变量也可以保存整数，后面会在算术表达式中用到
+</span>$age = 12
+<span class="cm"># 用双引号包住文字时，$name 和 $age 会被替换成变量的值
+</span>Write-Output "$name is $age"
+<span class="cm"># 用单引号包住文字时，内容原样输出，不进行变量替换
+</span>Write-Output '$name is not replaced'
+<span class="cm"># $() 表示先计算括号里的表达式，再把结果放进双引号字符串
+</span>Write-Output "Next year: $($age + 1)"
+<span class="cm"># 用 @() 创建数组；下标从 0 开始，Count 是元素个数
+</span>$colors = @("red", "green", "blue")
+<span class="cm"># 数组下标 1 对应第二个元素 green
+</span>Write-Output ($colors[1])
+<span class="cm"># 输出数组长度 3
+</span>Write-Output $colors.Count
+<span class="cm"># 用 @{ } 创建哈希表，通过“键”保存“值”
+</span>$person = @{ Name = "Ada"; Age = 12 }
+<span class="cm"># 用点号读取键 Name 对应的值
+</span>Write-Output $person.Name
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>pwsh -NoProfile -File .\types.ps1</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>Ada is 12
+$name is not replaced
+Next year: 13
+green
+3
+Ada</code></pre>
+  </div>
+  <p>双引号字符串里，<code>$name</code> 会被替换成变量的值；单引号字符串不做替换。要把一个表达式的计算结果插进双引号字符串，就用 <code>$()</code>，例如 <code>$($age + 1)</code>。数组用 <code>@(...)</code> 创建，下标从 0 开始，<code>Count</code> 是元素个数；哈希表用 <code>@{ 键 = 值; ... }</code> 创建，用 <code>$person.Name</code> 或 <code>$person["Name"]</code> 取值。需要类型转换时可以写 <code>[int]"12"</code>。</p>
+  <p>比较运算符用连字符开头：<code>-eq</code>（等于）、<code>-ne</code>、<code>-lt</code>、<code>-le</code>、<code>-gt</code>、<code>-ge</code>；逻辑组合是 <code>-and</code>、<code>-or</code>、<code>-not</code>，算术运算是 <code>+ - * / %</code>。字符串的 <code>-eq</code> 默认不区分大小写，要区分大小写用 <code>-ceq</code>。<code>=</code> 始终是赋值；<code>&gt;</code> 在 PowerShell 里表示输出重定向，不能拿来做“大于”比较。布尔值写作 <code>$true</code> 和 <code>$false</code>，空值写作 <code>$null</code>。</p>
+
+  <h3>3.3 条件、循环与函数</h3>
+  <figure class="example" data-test="ps-flow" data-file="flow.ps1" data-lang="PowerShell">
+    <figcaption><span class="filename">flow.ps1</span><span class="lang">PowerShell</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 用 = 给 score 赋值 75
+</span>$score = 75
+<span class="cm"># if 的条件写在圆括号里，比较用 -ge
+</span>if ($score -ge 90) {
+    <span class="cm"># 分数不低于 90 时执行这一行
+</span>    Write-Output "excellent"
+} elseif ($score -ge 60) {
+    <span class="cm"># 60 到 89 分执行这一行
+</span>    Write-Output "pass"
+} else {
+    <span class="cm"># 分数低于 60 时执行这一行
+</span>    Write-Output "fail"
+}
+<span class="cm"># for 循环分三部分：初始化、继续条件、每轮后的动作
+</span>for ($i = 1; $i -le 3; $i++) {
+    <span class="cm"># 双引号里的 $i 会变成这一轮的数值
+</span>    Write-Output "for $i"
+}
+<span class="cm"># 先把变量设成起点，再在 while 的循环体里手动加 1
+</span>$i = 1
+<span class="cm"># 只要 i 不大于 3，就继续下一轮循环
+</span>while ($i -le 3) {
+    <span class="cm"># 输出这一轮的 i
+</span>    Write-Output "while $i"
+    <span class="cm"># $i++ 等价于 $i = $i + 1
+</span>    $i++
+}
+<span class="cm"># foreach 依次取出数组中的每个值，放进变量 $fruit
+</span>foreach ($fruit in @("apple", "banana")) {
+    <span class="cm"># 输出当前的水果名
+</span>    Write-Output "fruit $fruit"
+}
+<span class="cm"># 用 function 定义函数，param 里列出参数，return 返回结果
+</span>function Get-Square {
+    <span class="cm"># 这一行声明一个整数参数 Value
+</span>    param([int]$Value)
+    <span class="cm"># * 是乘法，函数会把计算值返回给调用者
+</span>    return $Value * $Value
+}
+<span class="cm"># 调用函数，并把返回值输出
+</span>Write-Output (Get-Square 4)
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>pwsh -NoProfile -File .\flow.ps1</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>pass
+for 1
+for 2
+for 3
+while 1
+while 2
+while 3
+fruit apple
+fruit banana
+16</code></pre>
+  </div>
+  <p>条件写在圆括号里，代码块用花括号包住；多分支写 <code>elseif</code>（连写），最后用 <code>else</code>。PowerShell 的条件不写 <code>Then</code>。常见的循环有四种：<code>for</code> 最灵活，分号隔开初始化、继续条件和更新；<code>while</code> 先检查条件；<code>foreach</code> 直接遍历一组值；也可以用 <code>do { ... } while (条件)</code>。函数用 <code>function 名字 { ... }</code> 定义，参数写进 <code>param(...)</code>，<code>return</code> 把值交回给调用者；没有 <code>return</code> 时，函数中产生到输出流的对象也会成为返回值。</p>
+
+  <h3>3.4 对象与管道</h3>
+  <p>下面三行先建立三个只有英文的文件。文件大小会作为 <code>Length</code> 属性留在文件对象里；随后用管道完成筛选、排序和取前两项。</p>
+  <figure class="example" data-test="ps-pipeline" data-file="pipeline.ps1" data-lang="PowerShell">
+    <figcaption><span class="filename">pipeline.ps1</span><span class="lang">PowerShell</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 第一个文件有两行；Set-Content 会把数组里的每项写成一行
+</span>Set-Content -Path .\a.txt -Value @("alpha", "beta")
+<span class="cm"># 第二个文件只有一行，长度较短
+</span>Set-Content -Path .\b.txt -Value @("gamma")
+<span class="cm"># 第三个文件有三行，长度最长
+</span>Set-Content -Path .\c.txt -Value @("delta", "epsilon", "zeta")
+
+<span class="cm"># 取出 .txt 文件对象；下面各步通过管道 | 把对象依次传给下一个命令
+</span>Get-ChildItem -Filter *.txt |
+    <span class="cm"># 只留下 Length 大于 12 的对象（Length 的单位是字节）
+</span>    Where-Object { $_.Length -gt 12 } |
+    <span class="cm"># 按 Length 从大到小排序
+</span>    Sort-Object Length -Descending |
+    <span class="cm"># 只取前两个对象
+</span>    Select-Object -First 2 |
+    <span class="cm"># 把每个对象的 Name 和 Length 拼成一行文字
+</span>    ForEach-Object { "$($_.Name): $($_.Length) bytes" }
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>pwsh -NoProfile -File .\pipeline.ps1</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>c.txt: 22 bytes
+a.txt: 13 bytes</code></pre>
+  </div>
+  <p>这段输出假定 PowerShell 练习目录里只有这三个 <code>.txt</code> 文件；如果目录里另有其它文本文件，符合 <code>Length &gt; 12</code> 的文件也会参与排序。管道的每一段都接收上一段产生的对象：<code>Where-Object</code> 的条件里，<code>$_</code> 指当前对象，所以 <code>$_.Length</code> 就是当前文件的字节数；<code>Sort-Object Length -Descending</code> 按属性降序排列；<code>Select-Object -First 2</code> 取前两个对象；<code>ForEach-Object</code> 对每个对象执行花括号里的字符串表达式。整个过程中没有先用文字切分文件名和数字，这就是“对象管道”和 CMD 的“文字管道”的差别。</p>
+  <p>要查看某个对象有哪些属性、方法，可以在输出后接 <code>| Get-Member</code>；要只看某几个属性，可以用 <code>Select-Object Name, Length</code>。初学者写脚本时，尽量用完整命令名 <code>Get-ChildItem</code>，不要只依赖 <code>ls</code>、<code>dir</code> 这样的别名；它们在交互输入时能省字，但读脚本的人不一定知道别名映射到什么命令。</p>
+
+  <h3>3.5 常用命令</h3>
+  <div class="table-wrap" tabindex="0">
+    <table>
+      <thead><tr><th>想做什么</th><th>写法</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>查帮助和命令</td><td><code>Get-Help Get-ChildItem -Examples</code>、<code>Get-Command Get-ChildItem</code></td><td>前者看示例，后者确认命令是否存在、属于哪个模块。</td></tr>
+        <tr><td>看对象成员</td><td><code>Get-ChildItem | Get-Member</code></td><td>列出对象的属性（Property）和方法（Method）。</td></tr>
+        <tr><td>当前位置与切换</td><td><code>Get-Location</code>、<code>Set-Location .\notes</code></td><td><code>pwd</code>、<code>cd</code> 是它们的别名；<code>Get-Location</code> 显示当前工作目录。</td></tr>
+        <tr><td>列文件</td><td><code>Get-ChildItem</code>、<code>Get-ChildItem -Recurse -Filter *.txt</code></td><td><code>-Recurse</code> 进入子目录；<code>-Filter</code> 按名字过滤。</td></tr>
+        <tr><td>读写文本</td><td><code>Get-Content .\notes.txt</code>、<code>Set-Content .\notes.txt -Value "new"</code>、<code>Add-Content .\notes.txt -Value "more"</code></td><td><code>Set-Content</code> 覆盖，<code>Add-Content</code> 追加；<code>-Encoding UTF8</code> 可让 5.1 和 7 写中文时行为一致。</td></tr>
+        <tr><td>在文件里找文字</td><td><code>Select-String -Path .\*.txt -Pattern "apple"</code></td><td>返回匹配对象，带文件名、行号和匹配行。</td></tr>
+        <tr><td>建目录、复制、移动</td><td><code>New-Item -ItemType Directory -Force -Path .\out</code>、<code>Copy-Item a.txt b.txt</code>、<code>Move-Item a.txt .\out\a.txt</code></td><td><code>-Force</code> 还会自动建立缺少的父目录。</td></tr>
+        <tr><td>删除</td><td><code>Remove-Item .\old.txt</code></td><td>不进回收站；<code>-Recurse</code> 会递归删除，练习中用之前先确认路径。</td></tr>
+        <tr><td>管道处理</td><td><code>Where-Object</code>、<code>Sort-Object</code>、<code>Select-Object -First 2</code>、<code>Measure-Object -Sum -Average</code></td><td><code>Measure-Object</code> 可以统计个数、总和与平均值；<code>ForEach-Object</code> 逐项执行代码块。</td></tr>
+        <tr><td>运行外部程序</td><td><code>git --version</code>、<code>$LASTEXITCODE</code></td><td>PowerShell 也能运行普通程序；<code>$LASTEXITCODE</code> 保存外部程序上一次的退出码。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>别名是交互时的省力写法：<code>ls</code> 和 <code>dir</code> 通常映射到 <code>Get-ChildItem</code>，<code>cd</code> 映射到 <code>Set-Location</code>，<code>cat</code> 映射到 <code>Get-Content</code>。CMD 风格的 <code>%TEMP%</code> 在 PowerShell 里不表示变量；环境变量写作 <code>$env:TEMP</code>，例如 <code>echo $env:TEMP</code>。脚本里使用完整名称，更容易被别人和自己的未来版本读懂。</p>
+
+  <h3>3.6 完整示例：用 PowerShell 求和</h3>
+  <p>题意仍是输入正整数 N，输出 1 到 N 的和。<code>param</code> 给脚本声明了一个整数参数 <code>$N</code>，默认值为 10，所以既可以用 <code>-N 10</code> 指定，也可以直接运行看默认情况。循环中的 <code>$total += $i</code> 等价于 <code>$total = $total + $i</code>；N=10 时结果和 1.6 的表一样，依次累加到 55。</p>
+  <figure class="example" data-test="ps-sum" data-file="sum_to.ps1" data-lang="PowerShell">
+    <figcaption><span class="filename">sum_to.ps1</span><span class="lang">PowerShell</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># param 必须写在脚本最前面；[int] 把参数转换成整数，默认值是 10
+</span>param(
+    [int]$N = 10
+)
+<span class="cm"># 累加前，把结果设为 0
+</span>$total = 0
+<span class="cm"># C 语言风格的 for：初始化、继续条件、每轮后的动作
+</span>for ($i = 1; $i -le $N; $i++) {
+    <span class="cm"># += 表示把右边的数加到左边的变量上
+</span>    $total += $i
+}
+<span class="cm"># 双引号里的 $total 替换成计算出的结果
+</span>Write-Output "sum = $total"
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>pwsh -NoProfile -File .\sum_to.ps1 -N 10</code></pre>
+    <p class="io-label">实际输出</p>
+    <pre class="output"><code>sum = 55</code></pre>
+  </div>
+  <p>脚本参数也可以不写 <code>-N</code> 而直接写成位置参数，不过写名字更清楚。这里的 <code>[int]</code> 会在传入非数字字符串时给出类型转换错误；如果脚本要给其他人使用，仍然应该自己补充范围和类型检查。</p>
+
+  <h3>3.7 常见错误</h3>
+  <ul>
+    <li><strong>在 <code>if</code> 里写 <code>$x = 1</code>。</strong>这是赋值；比较要写 <code>$x -eq 1</code>。数值比较也不是 <code>&lt;</code>、<code>&gt;</code>，而是 <code>-lt</code>、<code>-gt</code>。</li>
+    <li><strong>变量已经赋过值，字符串却用单引号。</strong><code>'Hello, $name'</code> 会原样输出 <code>$name</code>；需要替换时用双引号，或用 <code>$()</code> 插入表达式结果。</li>
+    <li><strong>把 CMD 的环境变量写法搬过来。</strong>PowerShell 读取环境变量用 <code>$env:TEMP</code>，不是 <code>%TEMP%</code>；普通变量用 <code>$name</code>，也不是 <code>%name%</code>。</li>
+    <li><strong>在管道里不使用 <code>$_</code>。</strong><code>Where-Object { Length -gt 12 }</code> 找不到名为 Length 的命令；应该写 <code>{ $_.Length -gt 12 }</code>。</li>
+    <li><strong>用 <code>Write-Host</code> 代替输出。</strong>只显示给人看时它能用，但结果不能继续进入管道或被捕获；脚本结果应使用 <code>Write-Output</code>（或直接写表达式）。</li>
+    <li><strong>忽略执行策略的报错。</strong>先确认脚本来源，再对本地、已检查的脚本使用一次性 Bypass；不要永久关闭执行策略。</li>
+    <li><strong>把 7 的新语法照搬到 5.1。</strong><code>? :</code>、<code>??</code>、<code>&amp;&amp;</code>、<code>||</code> 等写法是 PowerShell 7 才有的；拿不准时在目标版本里用 <code>Get-Help about_</code> 查，或先不学这类简化写法。</li>
+  </ul>
+
+  <h3>3.8 练习</h3>
+  <article class="exercise" id="ps-ex1">
+    <p class="ex-kicker">练习 01</p>
+    <h3>给 PowerShell 脚本加参数</h3>
+    <p>写 <code>greet.ps1</code>：声明字符串参数 <code>Name</code>。收到名字时输出 <code>Hello, NAME!</code>；名字为空或只有空格时，输出 <code>Usage: pwsh -NoProfile -File .\greet.ps1 -Name NAME</code>，并以退出码 1 结束。用 <code>-Name Ada</code> 和完全不传参数两种情况验证。</p>
+    <p class="hint">提示：<code>param([string]$Name)</code> 要写在脚本最前面；<code>[string]::IsNullOrWhiteSpace($Name)</code> 能检查空字符串和全空格字符串。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="ps-greet" data-file="greet.ps1" data-lang="PowerShell">
+          <figcaption><span class="filename">greet.ps1</span><span class="lang">PowerShell</span></figcaption>
+          <pre class="code" tabindex="0"><code><span class="cm"># 声明一个字符串参数；不传时它的值是空字符串
+</span>param([string]$Name)
+<span class="cm"># IsNullOrWhiteSpace 在名字为空、全是空格或没有传入时返回 True
+</span>if ([string]::IsNullOrWhiteSpace($Name)) {
+    <span class="cm"># 提示正确用法，并用非 0 退出码结束脚本
+</span>    Write-Output "Usage: pwsh -NoProfile -File .\greet.ps1 -Name NAME"
+    exit 1
+}
+<span class="cm"># 有名字时，用双引号把变量插入问候语
+</span>Write-Output "Hello, $Name!"
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>pwsh -NoProfile -File .\greet.ps1 -Name Ada</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>Hello, Ada!</code></pre>
+        </div>
+        <p>不带参数时输出 <code>Usage: pwsh -NoProfile -File .\greet.ps1 -Name NAME</code>，退出码为 1。</p>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="ps-ex2">
+    <p class="ex-kicker">练习 02</p>
+    <h3>用管道统计一列整数</h3>
+    <p>先在 PowerShell 练习目录建立 <code>numbers.txt</code>，每行一个整数，内容依次为 <code>2</code>、<code>3</code>、<code>5</code>、<code>8</code>。再写 <code>numbers.ps1</code>，用管道读出这些整数并输出个数、总和和平均值；三行分别应为 <code>count = 4</code>、<code>sum = 18</code>、<code>average = 4.5</code>。</p>
+    <p class="hint">提示：<code>Get-Content</code> 每行给出一个字符串，可以经过 <code>ForEach-Object { [int]$_ }</code> 转成整数；<code>Measure-Object -Sum -Average</code> 的结果对象有 <code>Count</code>、<code>Sum</code>、<code>Average</code> 属性。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <p>先用记事本或编辑器把下面四行保存为 <code>numbers.txt</code>：</p>
+        <pre class="output"><code>2
+3
+5
+8</code></pre>
+        <figure class="example" data-test="ps-numbers" data-file="numbers.ps1" data-lang="PowerShell">
+          <figcaption><span class="filename">numbers.ps1</span><span class="lang">PowerShell</span></figcaption>
+          <pre class="code" tabindex="0"><code><span class="cm"># 读取文件的所有行，把每一行转成整数，组成数组
+</span>$values = Get-Content .\numbers.txt | ForEach-Object { [int]$_ }
+<span class="cm"># 一次性统计个数、和与平均值
+</span>$stats = $values | Measure-Object -Sum -Average
+<span class="cm"># {0} 是一个占位符，-f 会把后面的值填进去
+</span>Write-Output ("count = {0}" -f $stats.Count)
+<span class="cm"># 同样把总和填到占位符里
+</span>Write-Output ("sum = {0}" -f $stats.Sum)
+<span class="cm"># 把平均值填到占位符里
+</span>Write-Output ("average = {0}" -f $stats.Average)
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>pwsh -NoProfile -File .\numbers.ps1</code></pre>
+          <p class="io-label">实际输出</p>
+          <pre class="output"><code>count = 4
+sum = 18
+average = 4.5</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="ps-ex3">
+    <p class="ex-kicker">练习 03</p>
+    <h3>找出最大的两个文本文件</h3>
+    <p>写 <code>largest.ps1</code>：用管道从当前目录的 <code>.txt</code> 文件里找出按 <code>Length</code> 最大的两个，每行输出 <code>Name: Length bytes</code> 的形式。在前面的 PowerShell 练习目录中（已经由 <code>pipeline.ps1</code> 建出 <code>a.txt</code>、<code>b.txt</code>、<code>c.txt</code>）运行，输出应为 <code>c.txt: 22 bytes</code> 和 <code>a.txt: 13 bytes</code>。</p>
+    <p class="hint">提示：<code>Get-ChildItem -Filter *.txt | Sort-Object Length -Descending | Select-Object -First 2</code>，最后用 <code>ForEach-Object</code> 拼出每行文字。目录里若有其它 <code>.txt</code> 文件，会改变结果。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="ps-largest" data-file="largest.ps1" data-lang="PowerShell">
+          <figcaption><span class="filename">largest.ps1</span><span class="lang">PowerShell</span></figcaption>
+          <pre class="code" tabindex="0"><code><span class="cm"># 取当前目录的 .txt 文件对象，按 Length 从大到小排，再取前两个
+</span>Get-ChildItem -Filter *.txt |
+    Sort-Object Length -Descending |
+    Select-Object -First 2 |
+    <span class="cm"># 只输出名字和字节数，方便在终端里阅读
+</span>    ForEach-Object { "$($_.Name): $($_.Length) bytes" }
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>pwsh -NoProfile -File .\largest.ps1</code></pre>
+          <p class="io-label">实际输出（目录中只有 a.txt、b.txt、c.txt 时）</p>
+          <pre class="output"><code>c.txt: 22 bytes
+a.txt: 13 bytes</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="ubuntu">
+  <h2><span class="sec-no">04</span>Ubuntu 与 Bash：文件和文本是主角</h2>
+  <p>Ubuntu 是基于 Linux 的操作系统。打开终端（terminal）后，负责读入你输入的命令的程序叫 shell（命令行解释器）；Ubuntu 默认交互使用的 shell 是 Bash（Bourne Again SHell）。本部分讲的是 Ubuntu 终端里的常用命令和 Bash 脚本，它们能用在大多数装了 Bash、GNU 用户态工具的 Linux 系统上。Windows 上的 PowerShell 无法直接执行这些语法，请到 Ubuntu 终端、虚拟机或 WSL 的 Ubuntu 环境中练。</p>
+  <div class="callout">
+    <p><strong>核对方式。</strong>Ubuntu 部分依照 Bash 手册和 GNU 工具文档编写，没有在 Ubuntu 实机运行；下面标为输出的内容是按命令行为写出的预期结果。Windows 上的命令可以互相复制脚本文件，但 Bash 脚本要使用 LF 换行。</p>
+  </div>
+  <p>在 Ubuntu 终端进入练习目录：<code>mkdir -p ~/shell-practice</code>，然后 <code>cd ~/shell-practice</code>。波浪号 <code>~</code> 是当前用户家目录的简写；以 <code>/</code> 开头的路径是绝对路径，例如 <code>/usr/bin</code>，不带开头斜杠的路径相对于当前目录。Ubuntu 的文件名区分大小写，命令名和参数之间用空格分隔；路径里有空格时要用引号包住，例如 <code>"my notes"</code>。</p>
+
+  <h3>4.1 路径与文件</h3>
+  <figure class="example" data-test="bash-files" data-file="终端示例" data-lang="Bash">
+    <figcaption><span class="filename">终端示例</span><span class="lang">Bash</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 建立 notes 目录；-p 让父目录不存在时一起建立，目录已存在也不报错
+</span>mkdir -p notes
+<span class="cm"># 把两行文字写入 notes/lines.txt；&gt; 会覆盖原文件
+</span>printf 'first line\nsecond line\n' &gt; notes/lines.txt
+<span class="cm"># 复制成 copy.txt，原文件保持不变
+</span>cp notes/lines.txt notes/copy.txt
+<span class="cm"># 只显示 copy.txt 的前 1 行
+</span>head -n 1 notes/copy.txt
+<span class="cm"># 一行只显示一个文件名，便于对照
+</span>ls -1 notes
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行（在练习目录中）</p>
+    <pre class="io-run"><code>bash 逐行运行上面的命令</code></pre>
+    <p class="io-label">预期输出</p>
+    <pre class="output"><code>first line
+copy.txt
+lines.txt</code></pre>
+  </div>
+  <p><code>pwd</code> 打印当前工作目录，<code>ls</code> 列出目录内容（<code>ls -l</code> 显示权限、大小和时间，<code>ls -a</code> 连同以点开头的隐藏文件）。<code>cd notes</code> 进入子目录，<code>cd ..</code> 回到上一级，<code>cd ~</code> 回家目录，单独输入 <code>cd</code> 也会回家目录。<code>mkdir -p</code> 可以一次建立多层目录；<code>cp 源 目标</code> 复制文件；<code>mv 源 目标</code> 用于移动或改名；<code>rm 文件</code> 删除文件，删除后不进回收站，<code>rm -r 目录</code> 会递归删除。<code>cat</code> 一次显示整个文件，<code>less</code> 分页查看（按 <code>q</code> 退出），<code>head -n 5</code> 和 <code>tail -n 5</code> 分别显示开头、结尾 5 行。</p>
+  <p>用 <code>ls -l</code> 查看文件时，一行会像这样：<code>-rw-r--r-- 1 ada ada 25 Sep 1 12:00 notes.txt</code>。最前面的 <code>-</code> 表示普通文件，<code>d</code> 表示目录；接下来的 9 个字符分成所有者的 <code>rw-</code>、所属组的 <code>r--</code>、其他人的 <code>r--</code> 三组，<code>r</code> 是可读、<code>w</code> 是可写、<code>x</code> 是可执行，<code>-</code> 表示没有该权限。<code>chmod +x script.sh</code> 给脚本加上执行权限；之后用 <code>./script.sh</code> 运行。没有执行权限，或者前面少了 <code>./</code>，都会得到“Permission denied”或“command not found”。</p>
+
+  <h3>4.2 重定向、管道与文本工具</h3>
+  <figure class="example" data-test="bash-text" data-file="终端示例" data-lang="Bash">
+    <figcaption><span class="filename">终端示例</span><span class="lang">Bash</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 把 4 个水果名写入 fruits.txt，每个名字占一行
+</span>printf 'apple\nbanana\napple\ncherry\n' &gt; fruits.txt
+<span class="cm"># sort 按字母顺序排序，uniq 去掉相邻重复行；两个命令用管道连接
+</span>sort fruits.txt | uniq
+<span class="cm"># -l 让 wc 统计行数
+</span>wc -l fruits.txt
+<span class="cm"># -n 让 grep 在每条匹配前打印行号
+</span>grep -n "apple" fruits.txt
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行（在练习目录中）</p>
+    <pre class="io-run"><code>bash 逐行运行上面的命令</code></pre>
+    <p class="io-label">预期输出</p>
+    <pre class="output"><code>apple
+banana
+cherry
+4 fruits.txt
+1:apple
+3:apple</code></pre>
+  </div>
+  <p>Bash 的 <code>&gt;</code> 把标准输出（standard output）写进文件并覆盖原内容，<code>&gt;&gt;</code> 追加，<code>|</code> 把左边命令的输出交给右边命令的输入。<code>grep "文字" 文件</code> 搜索包含该文字的行，<code>-n</code> 加上行号，<code>-c</code> 只输出匹配行数；<code>wc -l</code> 统计行数；<code>sort</code> 排序；<code>uniq</code> 去掉相邻的重复行，所以通常先 <code>sort</code> 再 <code>uniq</code>，要带次数就用 <code>uniq -c</code>。例如 <code>sort fruits.txt | uniq -c</code> 会在每个不同行前给出出现次数。通配符 <code>*.txt</code> 由 shell 先展开成匹配的文件名再交给命令；<code>find . -name "*.txt"</code> 则由 <code>find</code> 自己按模式查找，所以模式两边的引号别漏。</p>
+
+  <h3>4.3 变量、引号与参数</h3>
+  <figure class="example" data-test="bash-vars" data-file="终端示例" data-lang="Bash">
+    <figcaption><span class="filename">终端示例</span><span class="lang">Bash</span></figcaption>
+    <pre class="code" tabindex="0"><code><span class="cm"># 变量赋值：等号两边不能有空格；右边如果含空格或特殊字符，要加引号
+</span>name="Ada"
+<span class="cm"># 双引号内会展开变量，输出 Hello, Ada!
+</span>echo "Hello, $name!"
+<span class="cm"># 单引号内原样输出，不展开变量
+</span>echo 'Hello, $name!'
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>bash 逐行运行上面的命令</code></pre>
+    <p class="io-label">预期输出</p>
+    <pre class="output"><code>Hello, Ada!
+Hello, $name!</code></pre>
+  </div>
+  <p>Bash 的变化来自等号和空格：<code>name="Ada"</code> 是赋值，<code>name = "Ada"</code> 会被解析成“运行一个叫 <code>name</code> 的命令，参数是 <code>=</code> 和 <code>Ada</code>”，于是报错。读取变量写 <code>$name</code>；为了和后面的文字分开，也可以用 <code>${name}</code>。双引号里的变量会被替换，单引号里的内容保持原样；给变量加双引号可以防止带空格的值被拆开，也能避免空值导致参数丢失。</p>
+  <p>常用特殊变量：<code>$1</code> 是第一个位置参数，<code>$2</code> 是第二个，<code>$#</code> 是参数个数，<code>$0</code> 是脚本名，<code>"$@"</code> 表示所有参数（每个参数保持整体），<code>$?</code> 是上一条命令的退出状态码，0 通常表示成功。这些变量在没有对应值时会展开成空字符串，所以在条件里读取它们时要加双引号。整数运算用 <code>$((total + i))</code> 这样的算术展开；<code>total=$((total + i))</code> 会把结果写回变量。命令替换用 <code>$(命令)</code>，例如 <code>today=$(date +%F)</code> 把日期存进 <code>today</code>。</p>
+
+  <h3>4.4 条件、循环与函数</h3>
+  <p>条件用 <code>if ...; then ... elif ...; then ... else ... fi</code>。<code>[ ... ]</code> 是一个命令，<code>[</code> 和 <code>]</code> 两边必须有空格；整数比较用 <code>-eq</code>、<code>-ne</code>、<code>-lt</code>、<code>-le</code>、<code>-gt</code>、<code>-ge</code>，字符串相等用 <code>=</code> 和 <code>!=</code>，文件判断用 <code>-f 文件</code>（存在且是普通文件）、<code>-d 目录</code>、<code>-e 路径</code>（存在），空字符串用 <code>-z "$x"</code>。变量放进双引号：<code>if [ "$n" -gt 0 ]; then</code>。逻辑与、或写 <code>&amp;&amp;</code>、<code>||</code>，命令结果取反写 <code>!</code>。例如 <code>if [ -f fruits.txt ]; then echo exists; fi</code> 会检查文件存在。</p>
+  <figure class="example" data-test="bash-function" data-file="function.sh" data-lang="Bash">
+    <figcaption><span class="filename">function.sh</span><span class="lang">Bash</span></figcaption>
+    <pre class="code" tabindex="0"><code>#!/usr/bin/env bash
+<span class="cm"># 这一行是 shebang：让系统知道用 /usr/bin/env 找到的 bash 来执行本文件
+</span><span class="cm"># 定义函数 greet；函数用花括号包住，结尾的 } 前要有分号或换行
+</span>greet() {
+    <span class="cm"># local 表示 who 只在函数内部有效；$1 是这个函数的第一个参数
+</span>    local who="$1"
+    <span class="cm"># printf 把后面的参数填到 %s 的位置，\n 表示换行
+</span>    printf 'Hello, %s!\n' "$who"
+}
+<span class="cm"># 调用 greet，并把带空格的字符串当成一个参数传进去
+</span>greet "Ada Lovelace"
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>bash function.sh</code></pre>
+    <p class="io-label">预期输出</p>
+    <pre class="output"><code>Hello, Ada Lovelace!</code></pre>
+  </div>
+  <p>第一行的 <code>#!/usr/bin/env bash</code> 叫 shebang（脚本开头的解释器指引）。用 <code>./function.sh</code> 直接运行时，系统读取它来找到 <code>bash</code>；用 <code>bash function.sh</code> 运行时，这个解释器已经由你指定。页面顶部的“隐藏注释”按钮不会隐藏 shebang：它虽然以 <code>#</code> 开头，却决定了脚本由哪个程序执行，隐藏掉会让 <code>./function.sh</code> 无法运行。函数需要用 <code>bash function.sh</code> 或先 <code>chmod +x function.sh</code> 再 <code>./function.sh</code> 运行。</p>
+  <p>循环方面，<code>for i in 1 2 3; do echo "$i"; done</code> 会遍历列表，<code>while [ "$i" -le 3 ]; do ...; done</code> 在条件为真时继续，<code>for ((i = 1; i &lt;= n; i++)); do ...; done</code> 则是类似 C 语言的计数循环，下一节的求和脚本会用到它。循环体以 <code>do</code> 开始、<code>done</code> 结束，条件以 <code>then</code> 开始、<code>fi</code> 结束；要提前退出循环可以用 <code>break</code>，跳过本轮用 <code>continue</code>。脚本的第一行解释器指引和可执行权限决定它能不能用 <code>./脚本名</code> 启动。</p>
+
+  <h3>4.5 常用命令</h3>
+  <div class="table-wrap" tabindex="0">
+    <table>
+      <thead><tr><th>想做什么</th><th>写法</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>看当前位置、列文件</td><td><code>pwd</code>、<code>ls -l</code>、<code>ls -a</code></td><td><code>-l</code> 显示权限和大小，<code>-a</code> 连同隐藏文件一起列。</td></tr>
+        <tr><td>切换目录</td><td><code>cd notes</code>、<code>cd ..</code>、<code>cd ~</code></td><td>单独输入 <code>cd</code> 也会回到当前用户的家目录。</td></tr>
+        <tr><td>建立目录和文件</td><td><code>mkdir -p docs/images</code>、<code>touch notes.txt</code></td><td><code>touch</code> 建立空文件；文件已存在时只更新修改时间。</td></tr>
+        <tr><td>复制、移动、重命名</td><td><code>cp a.txt b.txt</code>、<code>mv old.txt new.txt</code></td><td>目标路径含空格时加引号；<code>mv</code> 也能把文件移动进目录。</td></tr>
+        <tr><td>删除文件或目录</td><td><code>rm old.txt</code>、<code>rm -r old-dir</code></td><td>不进回收站；<code>rm -r</code> 会递归删除，先用 <code>ls</code> 确认路径。</td></tr>
+        <tr><td>阅读文本</td><td><code>cat file.txt</code>、<code>less file.txt</code>、<code>head -n 5 file.txt</code>、<code>tail -n 5 file.txt</code></td><td><code>less</code> 里按 <code>q</code> 退出；<code>-n</code> 指定行数。</td></tr>
+        <tr><td>查找文件</td><td><code>find . -name "*.txt"</code></td><td>在当前目录下按名字查找；模式加引号，避免先被 shell 通配符展开。</td></tr>
+        <tr><td>搜索内容</td><td><code>grep -n "apple" fruits.txt</code>、<code>grep -c "apple" fruits.txt</code></td><td><code>-n</code> 带行号，<code>-c</code> 只数匹配行数。</td></tr>
+        <tr><td>统计和排序</td><td><code>wc -l file.txt</code>、<code>sort file.txt</code>、<code>sort file.txt | uniq -c</code></td><td><code>uniq</code> 只去掉相邻重复行，所以先排序。</td></tr>
+        <tr><td>权限和脚本</td><td><code>ls -l</code>、<code>chmod +x script.sh</code>、<code>./script.sh</code>、<code>bash -n script.sh</code></td><td><code>bash -n</code> 只检查语法、不执行脚本。</td></tr>
+        <tr><td>看帮助</td><td><code>ls --help</code>、<code>man ls</code></td><td>手册页用 <code>q</code> 退出，用空格或方向键翻页。</td></tr>
+        <tr><td>系统与软件包</td><td><code>uname -a</code>、<code>df -h</code>、<code>sudo apt update</code>、<code>sudo apt install 包名</code></td><td><code>apt</code> 是 Ubuntu 的软件包管理工具；安装软件需要管理员权限和网络。练习不需要执行这些 <code>sudo</code> 命令。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>sudo</code> 让命令以管理员（root）身份执行，软件包安装和修改系统目录会用到它，但本页的练习都不需要。不要为了让自己的练习文件“能写”就对家目录里的普通文件反复使用 <code>sudo</code>，那样创建出来的文件可能归 root 所有，反而给自己带来后续的权限问题。</p>
+
+  <h3>4.6 完整示例：用 Bash 求和</h3>
+  <p>题意不变：命令行给一个正整数 N，输出 1 到 N 的和。脚本先用 <code>$#</code> 检查参数个数，不合法时打印用法并退出；否则 <code>n="$1"</code> 保存上界，从 1 循环到 n，把每轮的 <code>i</code> 加进 <code>total</code>。N=10 时 <code>total</code> 依次变成 1、3、6、10、15、21、28、36、45、55。</p>
+  <figure class="example" data-test="bash-sum" data-file="sum_to.sh" data-lang="Bash">
+    <figcaption><span class="filename">sum_to.sh</span><span class="lang">Bash</span></figcaption>
+    <pre class="code" tabindex="0"><code>#!/usr/bin/env bash
+<span class="cm"># 这个脚本必须收到且只收到一个参数；$# 是位置参数的个数
+</span>if [ "$#" -ne 1 ]; then
+    <span class="cm"># 没有按用法传参时，打印提示并用状态码 1 退出
+</span>    echo "Usage: $0 N"
+    exit 1
+fi
+<span class="cm"># 把第一个参数（上界）保存到变量 n
+</span>n="$1"
+<span class="cm"># total 是累加结果，先设为 0
+</span>total=0
+<span class="cm"># C 语言风格的 for：i 从 1 到 n，每轮结束后加 1
+</span>for ((i = 1; i &lt;= n; i++)); do
+    <span class="cm"># 用算术展开计算旧值加 i，再赋回 total
+</span>    total=$((total + i))
+done
+<span class="cm"># printf 的 %d 用来输出整数，\n 表示末尾换行
+</span>printf 'sum = %d\n' "$total"
+</code></pre>
+  </figure>
+  <div class="io">
+    <p class="io-label">运行</p>
+    <pre class="io-run"><code>bash sum_to.sh 10</code></pre>
+    <p class="io-label">预期输出</p>
+    <pre class="output"><code>sum = 55</code></pre>
+  </div>
+  <p>也可以先执行 <code>chmod +x sum_to.sh</code>，再用 <code>./sum_to.sh 10</code> 直接运行；两种方式都使用第一行的 shebang 找到 Bash。如果脚本是从 Windows 传到 Ubuntu 的，要注意用 LF 换行：带 CRLF 的 shebang 会被读成 <code>bash\r</code>，经常出现类似 <code>/usr/bin/env: 'bash\r': No such file or directory</code> 的报错。</p>
+
+  <h3>4.7 常见错误</h3>
+  <ul>
+    <li><strong>在赋值等号两边加空格。</strong><code>name = "Ada"</code> 会被当成执行命令 <code>name</code>；应写 <code>name="Ada"</code>。</li>
+    <li><strong>方括号两边没留空格。</strong><code>["$n" -gt 0]</code> 不是一个完整的 <code>[</code> 命令；应写 <code>[ "$n" -gt 0 ]</code>。变量也要加双引号，避免空值时参数个数变化。</li>
+    <li><strong>把整数比较和字符串比较混用。</strong>数字用 <code>-eq -ne -lt -le -gt -ge</code>，字符串用 <code>= !=</code>，不要写成 <code>[ "$n" &gt; 10 ]</code> 来比较数值——那在 <code>[ ]</code> 里是重定向。</li>
+    <li><strong>直接输入 <code>script.sh</code> 却没有 <code>./</code>。</strong>当前目录通常不在 <code>PATH</code> 中，应该用 <code>./script.sh</code>，或用 <code>bash script.sh</code>。</li>
+    <li><strong>文件没有执行权限，或 shebang 缺失/被 CRLF 破坏。</strong>用 <code>chmod +x</code> 加权限；第一行应该是正确的 <code>#!/usr/bin/env bash</code>，换行用 LF。</li>
+    <li><strong>忘记 <code>fi</code>、<code>done</code> 或 <code>then</code>、<code>do</code>。</strong>用 <code>bash -n script.sh</code> 先检查语法；错误信息里的行号通常就是漏写的位置。</li>
+    <li><strong>给 <code>uniq</code> 一个没有排序的文件。</strong>它只删除相邻的重复行；先 <code>sort</code> 再通过管道交给 <code>uniq</code>。</li>
+    <li><strong>在练习里使用 <code>sudo</code> 或 <code>rm -r</code>。</strong>这两个命令都可能造成系统或文件损失；本页练习不需要它们。</li>
+  </ul>
+
+  <h3>4.8 练习</h3>
+  <article class="exercise" id="ubuntu-ex1">
+    <p class="ex-kicker">练习 01</p>
+    <h3>建立目录、复制并查看文件</h3>
+    <p>在 <code>~/shell-practice</code> 中建立 <code>docs</code> 目录；把两行 <code>line one</code>、<code>line two</code> 写入 <code>hello.txt</code>；把 <code>hello.txt</code> 复制为 <code>docs/hello-copy.txt</code>；最后只显示副本的第一行。</p>
+    <p class="hint">提示：用 <code>mkdir -p</code>、<code>printf</code> 加 <code>&gt;</code>、<code>cp</code> 和 <code>head -n 1</code>。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="bash-file-answer" data-file="终端示例" data-lang="Bash">
+          <figcaption><span class="filename">终端示例</span><span class="lang">Bash</span></figcaption>
+          <pre class="code" tabindex="0"><code><span class="cm"># 进入 Bash 的练习目录
+</span>cd ~/shell-practice
+<span class="cm"># 建立 docs 目录；-p 使已存在的目录不报错
+</span>mkdir -p docs
+<span class="cm"># 把两行文字写进 hello.txt；&gt; 会覆盖旧内容
+</span>printf 'line one\nline two\n' &gt; hello.txt
+<span class="cm"># 复制到 docs 里并改名为 hello-copy.txt
+</span>cp hello.txt docs/hello-copy.txt
+<span class="cm"># 只显示副本的第一行
+</span>head -n 1 docs/hello-copy.txt
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">预期输出</p>
+          <pre class="output"><code>line one</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="ubuntu-ex2">
+    <p class="ex-kicker">练习 02</p>
+    <h3>用一条管道统计匹配行数</h3>
+    <p>接着 4.2 的 <code>fruits.txt</code>，用一条包含管道的命令统计包含 <code>apple</code> 的行数。预期输出为 <code>3</code>；不要写临时脚本。</p>
+    <p class="hint">提示：<code>grep</code> 输出匹配的行，<code>wc -l</code> 统计行数。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="bash-grep-answer" data-file="一行命令" data-lang="Bash">
+          <figcaption><span class="filename">一行命令</span><span class="lang">Bash</span></figcaption>
+          <pre class="code" tabindex="0"><code><span class="cm"># grep 找出三个匹配行，wc -l 数出它们的行数
+</span>grep "apple" fruits.txt | wc -l
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">预期输出</p>
+          <pre class="output"><code>3</code></pre>
+        </div>
+        <p>另一种等价写法是 <code>grep -c "apple" fruits.txt</code>，它不通过管道，直接让 <code>grep</code> 报告匹配行数。</p>
+      </div>
+    </details>
+  </article>
+
+  <article class="exercise" id="ubuntu-ex3">
+    <p class="ex-kicker">练习 03</p>
+    <h3>写一个输出偶数的 Bash 脚本</h3>
+    <p>写可执行脚本 <code>even.sh</code>：不带参数时打印以 <code>Usage:</code> 开头的用法提示并以状态码 1 退出；带一个正整数 N 时，每行输出一个不超过 N 的正偶数。<code>./even.sh 6</code> 应依次输出 <code>2</code>、<code>4</code>、<code>6</code>。</p>
+    <p class="hint">提示：参数个数是 <code>$#</code>；用 <code>for ((i = 2; i &lt;= n; i += 2)); do ...; done</code>，第一行要写 shebang。</p>
+    <details class="answer">
+      <summary>查看参考答案与输出</summary>
+      <div class="answer-body">
+        <figure class="example" data-test="bash-even-answer" data-file="even.sh" data-lang="Bash">
+          <figcaption><span class="filename">even.sh</span><span class="lang">Bash</span></figcaption>
+          <pre class="code" tabindex="0"><code>#!/usr/bin/env bash
+<span class="cm"># 检查参数个数是否正好是 1；不是就打印用法并退出
+</span>if [ "$#" -ne 1 ]; then
+    <span class="cm"># 显示正确用法
+</span>    echo "Usage: $0 N"
+    <span class="cm"># 退出码 1 表示调用方式不对
+</span>    exit 1
+fi
+<span class="cm"># 把上界 N 保存到 n
+</span>n="$1"
+<span class="cm"># i 从 2 开始，每次加 2，直到不超过 n，因此只会取到偶数
+</span>for ((i = 2; i &lt;= n; i += 2)); do
+    <span class="cm"># 输出当前的偶数
+</span>    echo "$i"
+done
+</code></pre>
+        </figure>
+        <div class="io">
+          <p class="io-label">运行</p>
+          <pre class="io-run"><code>chmod +x even.sh
+./even.sh 6</code></pre>
+          <p class="io-label">预期输出</p>
+          <pre class="output"><code>2
+4
+6</code></pre>
+        </div>
+      </div>
+    </details>
+  </article>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="compare">
+  <h2><span class="sec-no">05</span>四种写法放在一起</h2>
+  <p>这张表只并排放最基本的写法，方便辨认差别。语法细节和例外仍以各节的讲解与文末资料为准；表中的 <code>...</code> 表示省略的代码，不是可以直接粘贴运行的完整程序。</p>
+  <div class="table-wrap" tabindex="0">
+    <table class="wide">
+      <thead>
+        <tr><th>项目</th><th>VBScript</th><th>CMD 批处理</th><th>PowerShell</th><th>Bash</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>注释</td>
+          <td><code>' 注释</code></td>
+          <td><code>REM 注释</code></td>
+          <td><code># 注释</code></td>
+          <td><code># 注释</code></td>
+        </tr>
+        <tr>
+          <td>变量赋值、读取</td>
+          <td><code>Dim x</code>；<code>x = 1</code>；读取 <code>x</code></td>
+          <td><code>set "x=1"</code>；读取 <code>%x%</code>（块内更新用 <code>!x!</code>）</td>
+          <td><code>$x = 1</code>；读取 <code>$x</code></td>
+          <td><code>x=1</code>；读取 <code>$x</code></td>
+        </tr>
+        <tr>
+          <td>判断</td>
+          <td><code>If x &gt;= 60 Then ... End If</code></td>
+          <td><code>if %x% geq 60 (...) else (...)</code></td>
+          <td><code>if ($x -ge 60) { ... } else { ... }</code></td>
+          <td><code>if [ "$x" -ge 60 ]; then ... else ... fi</code></td>
+        </tr>
+        <tr>
+          <td>计数循环</td>
+          <td><code>For i = 1 To 5 ... Next</code></td>
+          <td><code>for /L %%i in (1,1,5) do ...</code></td>
+          <td><code>for ($i=1; $i -le 5; $i++) { ... }</code></td>
+          <td><code>for ((i=1; i&lt;=5; i++)); do ... done</code></td>
+        </tr>
+        <tr>
+          <td>函数或子过程</td>
+          <td><code>Function Add(a, b) ... End Function</code></td>
+          <td>标签加 <code>call :Add 2 3</code>；<code>:Add</code> 后接 <code>exit /b</code></td>
+          <td><code>function Add { param($a,$b) ... }</code></td>
+          <td><code>add() { local a="$1"; ...; }</code></td>
+        </tr>
+        <tr>
+          <td>运行脚本文件</td>
+          <td><code>cscript //nologo x.vbs</code></td>
+          <td><code>x.bat</code></td>
+          <td><code>pwsh -NoProfile -File .\x.ps1</code></td>
+          <td><code>bash x.sh</code> 或 <code>./x.sh</code></td>
+        </tr>
+        <tr>
+          <td>管道传递什么</td>
+          <td>这页没有管道示例</td>
+          <td>命令的文字输出</td>
+          <td>对象（object）</td>
+          <td>字节流/文本</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>选择时先看任务在哪里执行：在 Windows 上维护已有批处理就学对应的 CMD 写法；需要处理对象属性、筛选文件或写较长自动化时用 PowerShell 7；只有在阅读或修改遗留脚本时才需要 VBScript。到了 Ubuntu 或其它 Linux 系统，终端默认使用 Bash，命令、路径和权限规则都是这一套。四门语言的注释、变量和比较符号不能混着抄，尤其是 <code>=</code>、<code>-eq</code>、<code>==</code> 和 <code>%name%</code>/<code>$name</code> 的差别，正是新手脚本出错的常见位置。</p>
+  <p class="to-top"><a href="#toc">回到目录</a></p>
+</section>
+
+<section id="check">
+  <h2><span class="sec-no">06</span>合上页面，再检查一次</h2>
+  <p>能用自己的话回答下面这些问题，并且能把四段求和示例凭记忆写出来，基础语法和命令就分得清了。</p>
+  <ol>
+    <li>VBScript 里给普通变量赋值、判断相等、判断不等分别用什么符号？给对象变量赋值又为什么要多一个关键字？</li>
+    <li>CMD 的 <code>%name%</code> 和 <code>!name!</code> 有什么区别？在什么情况下必须写后者？</li>
+    <li>PowerShell 的管道里，<code>$_</code> 代表什么？为什么 <code>Get-ChildItem | Where-Object { $_.Length -gt 12 }</code> 不需要先解析文本？</li>
+    <li>在 Ubuntu 的 Bash 里，<code>name = "Ada"</code> 为什么会报“command not found”？正确的赋值怎么写？</li>
+    <li>要怎样让 <code>./sum_to.sh</code> 直接运行？脚本第一行要写什么，为什么顶部按钮不会隐藏这一行？</li>
+    <li>在 CMD 里查看 <code>findstr</code> 的全部参数用什么命令？在 PowerShell 里查找一个命令的示例又用什么命令？</li>
+    <li><code>&gt; file</code> 和 <code>&gt;&gt; file</code> 都会把输出送到文件；两者有什么不同？什么时候会用到 <code>&gt;nul</code>？</li>
+    <li>如果脚本中的中文输出乱码，应该先检查哪两件事：文件或控制台的编码，还是循环和括号是否写对？</li>
+  </ol>
+
+  <h3 id="refs">参考资料</h3>
+  <ol class="refs">
+    <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cscript" target="_blank" rel="noreferrer">Microsoft Learn：cscript</a>。VBScript 的运行方式、Windows 上的可用性说明，以及迁移到 PowerShell 的建议。</li>
+    <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands" target="_blank" rel="noreferrer">Microsoft Learn：Windows commands</a>。CMD 内置命令与参数的总览，配合每个命令的 <code>/?</code> 使用。</li>
+    <li><a href="https://learn.microsoft.com/en-us/powershell/" target="_blank" rel="noreferrer">Microsoft Learn：PowerShell documentation</a>。PowerShell 的概念、教程和 cmdlet 参考。</li>
+    <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operators" target="_blank" rel="noreferrer">Microsoft Learn：about_Operators</a>。比较、逻辑、算术和管道运算符的参考。</li>
+    <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noreferrer">Microsoft Learn：about_Execution_Policies</a>。执行策略的作用域、取值和安全边界。</li>
+    <li><a href="https://ubuntu.com/tutorials/command-line-for-beginners" target="_blank" rel="noreferrer">Ubuntu 教程：The Linux command line for beginners</a>。终端、文件和目录操作的入门教程。</li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noreferrer">GNU Bash 手册</a>。Bash 语法、参数展开、条件与循环的权威参考。</li>
+    <li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html" target="_blank" rel="noreferrer">GNU Coreutils 手册</a>。本页用到的 <code>cp</code>、<code>mv</code>、<code>head</code>、<code>wc</code>、<code>sort</code>、<code>uniq</code> 等工具。</li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <p><strong>核对说明。</strong>Windows 示例：<code>cscript</code>（WSH）、<code>cmd.exe</code> 与 PowerShell 7.6.8 实际运行；“实际输出”来自这些运行。<code>wscript</code> 双击和 Windows PowerShell 5.1 未单独验证；1.9 里带 <code>shutdown</code> 参数的真实重启没有执行，只验证了不带该参数的完整流程。Ubuntu 示例：按照 Bash 和 GNU 工具的文档编写，未在 Ubuntu 实机运行。页面的目录、主题切换、注释隐藏和练习答案都有对应的页面内元素，不需要联网加载脚本或样式。</p>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeButton = document.getElementById("toggle-theme");
+    var commentButton = document.getElementById("toggle-comments");
+    var themeKey = "shell-lecture-theme";
+
+    function syncThemeButton() {
+      var isLight = root.dataset.theme === "light";
+      themeButton.textContent = isLight ? "深色模式" : "浅色模式";
+    }
+
+    function toggleTheme() {
+      var useLight = root.dataset.theme !== "light";
+      if (useLight) {
+        root.dataset.theme = "light";
+      } else {
+        delete root.dataset.theme;
+      }
+      try {
+        localStorage.setItem(themeKey, useLight ? "light" : "dark");
+      } catch (error) {
+        /* 存不下也没有关系，本次切换仍然有效。 */
+      }
+      syncThemeButton();
+    }
+
+    themeButton.addEventListener("click", toggleTheme);
+    syncThemeButton();
+
+    commentButton.addEventListener("click", function () {
+      var hidden = document.body.classList.toggle("no-comment");
+      commentButton.textContent = hidden ? "显示注释" : "隐藏注释";
+    });
+  })();
+</script>
+</body>
+</html>
