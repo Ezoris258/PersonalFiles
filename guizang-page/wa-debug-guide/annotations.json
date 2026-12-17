@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "先别急着改代码",
+    "author": "DeepSeek",
+    "date": "2026.12.17",
+    "reading_time": "约 6 分钟",
+    "tags": [
+      "算法竞赛",
+      "调试"
+    ],
+    "subtitle": "一次 WA 之后的排查手册",
+    "lang": null,
+    "theme": "indigo-porcelain"
+  },
+  "upgrades": [
+    {
+      "type": "highlight",
+      "line": 17,
+      "label": "排查的起点"
+    },
+    {
+      "type": "embed",
+      "line": 19,
+      "label": "ROUTE MAP / 排查路线",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 138\" width=\"100%\" style=\"max-width:760px\" role=\"img\" aria-label=\"WA 排查路线：核对题面、估一遍范围、找小反例、只改一处\">\n  <g>\n    <line x1=\"4\" y1=\"24\" x2=\"176\" y2=\"24\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\"/>\n    <circle cx=\"24\" cy=\"24\" r=\"18\" fill=\"var(--accent)\"/>\n    <text x=\"24\" y=\"29\" text-anchor=\"middle\" style=\"font-family:var(--font-mono);font-weight:600\" font-size=\"13\" fill=\"var(--accent-on)\">01</text>\n    <text x=\"4\" y=\"78\" style=\"font-family:var(--font-serif);font-weight:600\" font-size=\"24\" fill=\"currentColor\">核对题面</text>\n    <text x=\"4\" y=\"109\" style=\"font-family:var(--font-sans)\" font-size=\"14\" fill=\"currentColor\" fill-opacity=\".68\">有哪些隐含假设？</text>\n  </g>\n  <path d=\"M 44 24 H 177\" stroke=\"var(--accent)\" stroke-opacity=\".5\" stroke-width=\"1.5\"/>\n  <path d=\"M 175 19 L 183 24 L 175 29 Z\" fill=\"var(--accent)\" fill-opacity=\".7\"/>\n  <g>\n    <line x1=\"184\" y1=\"24\" x2=\"356\" y2=\"24\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\"/>\n    <circle cx=\"204\" cy=\"24\" r=\"18\" fill=\"var(--accent)\"/>\n    <text x=\"204\" y=\"29\" text-anchor=\"middle\" style=\"font-family:var(--font-mono);font-weight:600\" font-size=\"13\" fill=\"var(--accent-on)\">02</text>\n    <text x=\"184\" y=\"78\" style=\"font-family:var(--font-serif);font-weight:600\" font-size=\"24\" fill=\"currentColor\">估一遍范围</text>\n    <text x=\"184\" y=\"109\" style=\"font-family:var(--font-sans)\" font-size=\"14\" fill=\"currentColor\" fill-opacity=\".68\">最坏情况有多大？</text>\n  </g>\n  <path d=\"M 224 24 H 357\" stroke=\"var(--accent)\" stroke-opacity=\".5\" stroke-width=\"1.5\"/>\n  <path d=\"M 355 19 L 363 24 L 355 29 Z\" fill=\"var(--accent)\" fill-opacity=\".7\"/>\n  <g>\n    <line x1=\"364\" y1=\"24\" x2=\"536\" y2=\"24\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\"/>\n    <circle cx=\"384\" cy=\"24\" r=\"18\" fill=\"var(--accent)\"/>\n    <text x=\"384\" y=\"29\" text-anchor=\"middle\" style=\"font-family:var(--font-mono);font-weight:600\" font-size=\"13\" fill=\"var(--accent-on)\">03</text>\n    <text x=\"364\" y=\"78\" style=\"font-family:var(--font-serif);font-weight:600\" font-size=\"24\" fill=\"currentColor\">找小反例</text>\n    <text x=\"364\" y=\"109\" style=\"font-family:var(--font-sans)\" font-size=\"14\" fill=\"currentColor\" fill-opacity=\".68\">哪份输入会出错？</text>\n  </g>\n  <path d=\"M 404 24 H 537\" stroke=\"var(--accent)\" stroke-opacity=\".5\" stroke-width=\"1.5\"/>\n  <path d=\"M 535 19 L 543 24 L 535 29 Z\" fill=\"var(--accent)\" fill-opacity=\".7\"/>\n  <g>\n    <line x1=\"544\" y1=\"24\" x2=\"716\" y2=\"24\" stroke=\"currentColor\" stroke-opacity=\".16\" stroke-width=\"1\"/>\n    <circle cx=\"564\" cy=\"24\" r=\"18\" fill=\"var(--accent)\"/>\n    <text x=\"564\" y=\"29\" text-anchor=\"middle\" style=\"font-family:var(--font-mono);font-weight:600\" font-size=\"13\" fill=\"var(--accent-on)\">04</text>\n    <text x=\"544\" y=\"78\" style=\"font-family:var(--font-serif);font-weight:600\" font-size=\"24\" fill=\"currentColor\">只改一处</text>\n    <text x=\"544\" y=\"109\" style=\"font-family:var(--font-sans)\" font-size=\"14\" fill=\"currentColor\" fill-opacity=\".68\">这次验证了什么？</text>\n  </g>\n</svg>",
+      "caption": "四个问题，把“哪里错了”变成可以逐一验证的小问题。"
+    },
+    {
+      "type": "checklist",
+      "lines": [
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "type": "aside",
+      "line": 46,
+      "title": "动笔前，先代最大值",
+      "text": "把题目允许的最大 n 和最大 a[i] 代进去，算算这个变量最坏能到多少。常见实现里，int 最大约为 2.1×10⁹，long long 约为 9.2×10¹⁸。样例只是输入的一份样本，不是数据范围。"
+    },
+    {
+      "type": "def-card",
+      "lines": [
+        50
+      ]
+    },
+    {
+      "type": "process",
+      "lines": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "items": [
+        {
+          "title": "写一份慢解法",
+          "desc": "枚举所有可能，或者用最朴素的循环。先不管它会不会超时，只确认它在小输入上确实按题意计算。"
+        },
+        {
+          "title": "让两个程序对答案",
+          "desc": "写一个简单的数据生成器，从小规模开始反复调用两份程序。输出一旦不同，就保存这一份输入和两边的输出。"
+        },
+        {
+          "title": "把输入缩到最小",
+          "desc": "试着删掉一个元素，或把某个数改小。只要分歧还在，就保留新输入，继续缩到几行就能手算的规模。"
+        },
+        {
+          "title": "对着反例手算",
+          "desc": "按题意一步步写下正确答案，再记录程序的关键变量。比较两边从哪一步开始不一样，你就找到了要查的那段代码。"
+        }
+      ]
+    },
+    {
+      "type": "checklist",
+      "lines": [
+        67,
+        68,
+        69,
+        70
+      ]
+    },
+    {
+      "type": "summary-card",
+      "line": 72,
+      "label": "下次 WA，照着做",
+      "items": [
+        {
+          "title": "核对题面",
+          "desc": "输入、输出、范围和隐含假设，逐项与题意对照。"
+        },
+        {
+          "title": "估一遍范围",
+          "desc": "代入最大数据，检查变量类型和中间表达式是否装得下。"
+        },
+        {
+          "title": "找最小反例",
+          "desc": "用暴力和小规模数据，把分歧缩到能手算。"
+        },
+        {
+          "title": "一次改一处",
+          "desc": "验证一个假设，改完重跑样例、反例和随机数据。"
+        }
+      ]
+    }
+  ]
+}
