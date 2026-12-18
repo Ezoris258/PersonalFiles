@@ -2,30 +2,31 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python 入门讲义</title>
 <style>
   :root {
-    --bg: #ffffff;
-    --fg: #1f2328;
-    --muted: #5b6470;
-    --line: #d8dee4;
-    --code-bg: #f6f8fa;
-    --accent: #0b5cad;
-    --accent-soft: #eef5fc;
-    --warn: #8a4b00;
-    --warn-soft: #fff8e6;
+    --bg: var(--surface);
+    --fg: var(--fg);
+    --muted: var(--muted);
+    --line: var(--line);
+    --code-bg: var(--accent-soft);
+    --accent: var(--accent);
+    --accent-soft: var(--accent-soft);
+    --warn: var(--warn);
+    --warn-soft: var(--warn-soft);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16181c;
-      --fg: #e6e6e6;
-      --muted: #a2abb5;
-      --line: #30363d;
-      --code-bg: #1f242b;
-      --accent: #79b8ff;
-      --accent-soft: #182432;
-      --warn: #e2b86b;
-      --warn-soft: #2a2316;
+      --bg: var(--code-bg);
+      --fg: var(--fg);
+      --muted: var(--muted);
+      --line: var(--line);
+      --code-bg: var(--code-bg);
+      --accent: var(--accent);
+      --accent-soft: var(--accent-soft);
+      --warn: var(--warn);
+      --warn-soft: var(--warn-soft);
     }
   }
   * { box-sizing: border-box; }
@@ -157,8 +158,101 @@
   .math { white-space: nowrap; }
   .katex { font-size: 1em; }
 </style>
+<meta name="color-scheme" content="dark light">
+<!-- OI-UNIFY: skin -->
+
+<style id="oi-unify-skin">
+/* ===== OI 讲解页统一主题（后注入，覆盖旧样式） ===== */
+:root{
+  color-scheme:dark;
+  --bg:#121315; --fg:#e2e0da; --muted:#9aa1a8; --line:#2c3035; --line-strong:#444b53;
+  --code-bg:#181b1f; --accent:#8ab8d6; --accent-soft:rgba(138,184,214,.08);
+  --warm:#d3b07a; --warn-soft:rgba(211,176,122,.06);
+  --warn:var(--warm); --good:#8fae99; --good-soft:rgba(143,174,153,.10);
+  --red:#c9918b; --red-soft:rgba(201,145,139,.10);
+  --surface:#17191c; --surface-2:#1d2024;
+  /* 旧变量名别名，保持旧页面组件可用 */
+  --ink:var(--fg); --text:var(--fg); --paper:var(--bg); --soft:var(--accent-soft);
+  --code:var(--code-bg); --panel:var(--surface); --thm-bg:var(--accent-soft); --warn-bg:var(--warn-soft);
+  --pf-bg:var(--accent-soft); --pf-line:var(--accent); --warn-line:var(--warn); --box:var(--surface);
+  --accent-dark:var(--accent); --accent-2:var(--warn); --line-soft:var(--line);
+  --bg-color:var(--bg); --text-color:var(--fg); --blockquote-color:var(--muted); --blockquote-border:var(--line);
+  --code-border:var(--line); --cyan:var(--accent); --gold:var(--warn); --green:var(--good); --green-soft:var(--good-soft);
+  --shadow:none;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fcfcf9; --fg:#202327; --muted:#5f666d; --line:#e3e2dd; --line-strong:#c6c4bb;
+  --code-bg:#f5f4ef; --accent:#255f7c; --accent-soft:rgba(37,95,124,.07);
+  --warm:#8a5a13; --warn-soft:rgba(138,90,19,.06);
+  --warn:var(--warm); --good:#2f6a4c; --good-soft:rgba(47,106,76,.08);
+  --red:#96433f; --red-soft:rgba(150,67,63,.08);
+  --surface:#f5f4ef; --surface-2:#efeee8;
+  /* 旧变量名别名，保持旧页面组件可用 */
+  --ink:var(--fg); --text:var(--fg); --paper:var(--bg); --soft:var(--accent-soft);
+  --code:var(--code-bg); --panel:var(--surface); --thm-bg:var(--accent-soft); --warn-bg:var(--warn-soft);
+  --pf-bg:var(--accent-soft); --pf-line:var(--accent); --warn-line:var(--warn); --box:var(--surface);
+  --accent-dark:var(--accent); --accent-2:var(--warn); --line-soft:var(--line);
+  --bg-color:var(--bg); --text-color:var(--fg); --blockquote-color:var(--muted); --blockquote-border:var(--line);
+  --code-border:var(--line); --cyan:var(--accent); --gold:var(--warn); --green:var(--good); --green-soft:var(--good-soft);
+  --shadow:none;
+}
+html{background:var(--bg)!important;color-scheme:dark;scroll-behavior:smooth}
+html[data-theme="light"]{color-scheme:light}
+body{margin:0 auto!important;max-width:860px!important;width:auto!important;min-height:0!important;
+  padding:32px 20px 64px!important;background:var(--bg)!important;color:var(--fg)!important;
+  font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif!important;font-size:16px!important;line-height:1.75!important;
+  text-align:left!important;display:block!important}
+body > .wrap, body > .container, body > main, body > .page, body > .card{max-width:100%!important;width:auto!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+body .wrap, body .container, body .page{max-width:100%!important;width:auto!important}
+h1,h2,h3,h4{color:var(--fg)!important;font-family:inherit!important;line-height:1.35!important;text-align:left!important}
+h1{font-size:1.6rem!important;margin:.2em 0 .6em!important;border-bottom:1px solid var(--line)!important;padding-bottom:.3em!important;background:none!important}
+h2{font-size:1.3rem!important;margin:2.2em 0 .8em!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:0 0 .3em!important;background:none!important}
+h3{font-size:1.1rem!important;margin:1.8em 0 .6em!important;border:0!important;padding:0!important;background:none!important}
+h4{font-size:1rem!important;margin:1.4em 0 .5em!important}
+p{margin:.7em 0!important}
+a{color:var(--accent)!important}
+.toc a.active{color:var(--bg)!important}
+.skip-link{color:var(--bg)!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+strong,b{color:var(--fg)}
+pre{background:var(--code-bg)!important;color:var(--fg)!important;border:1px solid var(--line)!important;border-radius:6px!important;
+  padding:12px 14px!important;overflow-x:auto!important;font-size:.92rem!important;line-height:1.6!important;
+  font-family:"Cascadia Mono",Consolas,"Courier New",monospace!important;max-width:100%!important}
+pre code{background:none!important;color:inherit!important;padding:0!important;font-size:inherit!important;border:0!important}
+code,pre,kbd,samp{font-family:"Cascadia Mono",Consolas,"Courier New",monospace!important}
+:not(pre) > code{background:var(--code-bg)!important;color:var(--fg)!important;padding:.1em .3em!important;border-radius:4px!important;font-size:.92em!important}
+.cm,.cmt,.comment{color:var(--muted)!important}
+body.no-comment .cm, body.no-comment .cmt, body.no-comment .comment,
+pre.oi-no-comment .cm, pre.oi-no-comment .cmt, pre.oi-no-comment .comment{display:none!important}
+.oi-code-actions{display:flex;justify-content:flex-end;margin:.6em 0 .25em}
+.oi-comment-toggle{font:inherit;font-size:.82rem!important;line-height:1.5;padding:1px 8px;white-space:nowrap;cursor:pointer;background:transparent!important;color:var(--muted)!important;border:1px solid var(--line)!important;border-radius:4px!important}
+.oi-comment-toggle:hover{border-color:var(--line-strong)!important;color:var(--fg)!important}
+.oi-comment-toggle[aria-pressed="true"]{border-color:var(--line-strong)!important;color:var(--fg)!important}
+.table-wrap{overflow-x:auto!important;max-width:100%!important}
+table{background:transparent!important;color:var(--fg)!important;border-collapse:collapse!important;font-size:.92rem!important;line-height:1.6!important;max-width:100%!important}
+th,td{border:1px solid var(--line)!important;padding:6px 10px!important;background:transparent!important;color:var(--fg)!important}
+thead th,th{background:var(--code-bg)!important}
+img,svg,canvas,video{max-width:100%!important;height:auto!important}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.katex{font-size:1.05em}
+.oi-math .katex-display{margin:.8em 0}
+.oi-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.4em;padding:0;align-items:center}
+.oi-toolbar button{font:inherit;font-size:.9rem!important;line-height:1.6;padding:4px 12px;cursor:pointer;background:var(--code-bg)!important;color:var(--fg)!important;border:1px solid var(--line-strong)!important;border-radius:6px}
+.oi-toolbar button:hover{border-color:var(--accent)!important}
+.oi-toolbar button[aria-pressed="true"]{border-color:var(--accent)!important}
+button{font-family:inherit}
+@media (max-width:640px){
+  body{padding:20px 14px 48px!important}
+  .oi-toolbar{gap:6px}
+  table{min-width:0}
+}
+</style>
+
+<script id="oi-theme-init">(function(){try{if(localStorage.getItem("oi-page-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
 </head>
 <body>
+<div class="oi-toolbar" role="group" aria-label="页面设置"><button id="oi-theme-toggle" type="button">浅色模式</button><button id="oi-comment-toggle" type="button">隐藏注释</button></div>
 
 <h1>Python 入门讲义</h1>
 <p class="subtitle"></p>
@@ -198,8 +292,8 @@
   <h3>1.1 第一个程序</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="hello">print("Hello, Python!")  # 输出一行英文
-print("我开始学 Python 了")  # 输出一行中文
+<pre><code data-code-id="hello">print("Hello, Python!")  <span class="cm"># 输出一行英文</span>
+print("我开始学 Python 了")  <span class="cm"># 输出一行中文</span>
 </code></pre>
 
   <p class="code-label">运行结果（Windows 命令行）</p>
@@ -298,12 +392,12 @@ Hello, Python!
   <p>Python 常用的基础类型有整数 <code>int</code>、浮点数 <code>float</code>、字符串 <code>str</code> 和布尔值 <code>bool</code>。变量不需要提前声明类型，赋什么值，它就是什么类型；这一点和 C++ 很不一样。</p>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="io">name = input()  # 读入一行文字，返回字符串
-age = int(input())  # 读入一行，转成整数
-print(f"姓名：{name}")  # f-string：把变量放进字符串
-print(f"明年年龄：{age + 1}")  # 先算 age + 1，再放进字符串
-a, b = map(int, input().split())  # 一行两个整数，切开后分别转成 int
-print(a + b)  # 输出两个整数的和
+<pre><code data-code-id="io">name = input()  <span class="cm"># 读入一行文字，返回字符串</span>
+age = int(input())  <span class="cm"># 读入一行，转成整数</span>
+print(f"姓名：{name}")  <span class="cm"># f-string：把变量放进字符串</span>
+print(f"明年年龄：{age + 1}")  <span class="cm"># 先算 age + 1，再放进字符串</span>
+a, b = map(int, input().split())  <span class="cm"># 一行两个整数，切开后分别转成 int</span>
+print(a + b)  <span class="cm"># 输出两个整数的和</span>
 </code></pre>
 
   <p class="code-label">样例输入</p>
@@ -329,13 +423,13 @@ print(a + b)  # 输出两个整数的和
   <h3>3.1 算术与逻辑运算</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="ops">a = 7  # 第一个整数
-b = 2  # 第二个整数
-print(a + b, a - b, a * b)  # 加、减、乘：9 5 14
-print(a / b, a // b, a % b)  # 除法 3.5，整除 3，余数 1
-print(a ** b)  # 乘方：7 的 2 次方，49
-print(1 &lt; a &lt; 10)  # 连续比较：1 小于 7 小于 10，True
-print(True and False, True or False, not True)  # 逻辑运算：False True False
+<pre><code data-code-id="ops">a = 7  <span class="cm"># 第一个整数</span>
+b = 2  <span class="cm"># 第二个整数</span>
+print(a + b, a - b, a * b)  <span class="cm"># 加、减、乘：9 5 14</span>
+print(a / b, a // b, a % b)  <span class="cm"># 除法 3.5，整除 3，余数 1</span>
+print(a ** b)  <span class="cm"># 乘方：7 的 2 次方，49</span>
+print(1 &lt; a &lt; 10)  <span class="cm"># 连续比较：1 小于 7 小于 10，True</span>
+print(True and False, True or False, not True)  <span class="cm"># 逻辑运算：False True False</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -352,13 +446,13 @@ False True False</pre>
   <h3>3.2 if、elif、else</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="if-grade">score = int(input())  # 读入成绩，转成整数
-if score &gt;= 90:  # 先判断最高的一档
-    print("优秀")  # 90 分及以上
-elif score &gt;= 60:  # 再判断及格档
-    print("及格")  # 60 到 89 分
-else:  # 剩下的情况
-    print("不及格")  # 低于 60 分
+<pre><code data-code-id="if-grade">score = int(input())  <span class="cm"># 读入成绩，转成整数</span>
+if score &gt;= 90:  <span class="cm"># 先判断最高的一档</span>
+    print("优秀")  <span class="cm"># 90 分及以上</span>
+elif score &gt;= 60:  <span class="cm"># 再判断及格档</span>
+    print("及格")  <span class="cm"># 60 到 89 分</span>
+else:  <span class="cm"># 剩下的情况</span>
+    print("不及格")  <span class="cm"># 低于 60 分</span>
 </code></pre>
 
   <p class="code-label">样例输入</p>
@@ -380,11 +474,11 @@ else:  # 剩下的情况
   <h3>4.1 for 循环与 range</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="for-sum">n = int(input())  # 读入 n
-total = 0  # 累加器，初值为 0
-for i in range(1, n + 1):  # i 依次取 1 到 n
-    total += i  # 把当前的 i 加到 total
-print(total)  # 输出 1 + 2 + ... + n 的结果
+<pre><code data-code-id="for-sum">n = int(input())  <span class="cm"># 读入 n</span>
+total = 0  <span class="cm"># 累加器，初值为 0</span>
+for i in range(1, n + 1):  <span class="cm"># i 依次取 1 到 n</span>
+    total += i  <span class="cm"># 把当前的 i 加到 total</span>
+print(total)  <span class="cm"># 输出 1 + 2 + ... + n 的结果</span>
 </code></pre>
 
   <p class="code-label">样例输入</p>
@@ -398,10 +492,10 @@ print(total)  # 输出 1 + 2 + ... + n 的结果
   <h3>4.2 while 循环</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="while-countdown">n = int(input())  # 读入倒计时的起点
-while n &gt; 0:  # 只要 n 还大于 0 就继续
-    print(n)  # 输出当前的 n
-    n -= 1  # 让 n 减 1，循环才能结束
+<pre><code data-code-id="while-countdown">n = int(input())  <span class="cm"># 读入倒计时的起点</span>
+while n &gt; 0:  <span class="cm"># 只要 n 还大于 0 就继续</span>
+    print(n)  <span class="cm"># 输出当前的 n</span>
+    n -= 1  <span class="cm"># 让 n 减 1，循环才能结束</span>
 </code></pre>
 
   <p class="code-label">样例输入</p>
@@ -429,16 +523,16 @@ while n &gt; 0:  # 只要 n 还大于 0 就继续
   <h3>5.1 列表</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="list-basics">scores = [85, 59, 72, 90]  # 用方括号创建列表
-print(scores[0], scores[-1])  # 下标 0 是第一个，-1 是最后一个
-print(scores[1:3])  # 切片：从下标 1 到 2，右端不包含
-scores.append(100)  # 在列表末尾追加 100
-print(scores)  # 输出追加后的整个列表
-print(len(scores), sum(scores), max(scores))  # 长度、总和、最大值
-total = 0  # 累加器
-for x in scores:  # 逐个取出列表中的元素
-    total += x  # 累加
-print(total)  # 输出总和
+<pre><code data-code-id="list-basics">scores = [85, 59, 72, 90]  <span class="cm"># 用方括号创建列表</span>
+print(scores[0], scores[-1])  <span class="cm"># 下标 0 是第一个，-1 是最后一个</span>
+print(scores[1:3])  <span class="cm"># 切片：从下标 1 到 2，右端不包含</span>
+scores.append(100)  <span class="cm"># 在列表末尾追加 100</span>
+print(scores)  <span class="cm"># 输出追加后的整个列表</span>
+print(len(scores), sum(scores), max(scores))  <span class="cm"># 长度、总和、最大值</span>
+total = 0  <span class="cm"># 累加器</span>
+for x in scores:  <span class="cm"># 逐个取出列表中的元素</span>
+    total += x  <span class="cm"># 累加</span>
+print(total)  <span class="cm"># 输出总和</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -453,12 +547,12 @@ print(total)  # 输出总和
   <h3>5.2 字符串</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="string-basics">s = "Python学考"  # 字符串用引号括起来
-print(len(s))  # 字符个数：8
-print(s[0], s[-1])  # 第一个字符和最后一个字符
-print(s[0:6])  # 切片：下标 0 到 5，得到 Python
-print("学考" in s)  # 判断子串是否存在，True
-print(s.replace("Python", "Py"))  # 替换后返回新字符串
+<pre><code data-code-id="string-basics">s = "Python学考"  <span class="cm"># 字符串用引号括起来</span>
+print(len(s))  <span class="cm"># 字符个数：8</span>
+print(s[0], s[-1])  <span class="cm"># 第一个字符和最后一个字符</span>
+print(s[0:6])  <span class="cm"># 切片：下标 0 到 5，得到 Python</span>
+print("学考" in s)  <span class="cm"># 判断子串是否存在，True</span>
+print(s.replace("Python", "Py"))  <span class="cm"># 替换后返回新字符串</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -481,14 +575,14 @@ Py学考</pre>
   <p>函数把一段会重复使用的代码打包起来，起一个名字，需要时调用。它和 C++ 的函数作用相同，只是 Python 不写返回类型和参数类型。</p>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="function-average">def average(scores):  # 定义函数，参数 scores 是列表
-    total = 0  # 局部变量：总分
-    for x in scores:  # 遍历列表中的每个成绩
-        total += x  # 累加
-    return total / len(scores)  # 返回平均分（浮点数）
+<pre><code data-code-id="function-average">def average(scores):  <span class="cm"># 定义函数，参数 scores 是列表</span>
+    total = 0  <span class="cm"># 局部变量：总分</span>
+    for x in scores:  <span class="cm"># 遍历列表中的每个成绩</span>
+        total += x  <span class="cm"># 累加</span>
+    return total / len(scores)  <span class="cm"># 返回平均分（浮点数）</span>
 
-scores = [80, 90, 70]  # 准备一个成绩列表
-print(average(scores))  # 调用函数并输出结果
+scores = [80, 90, 70]  <span class="cm"># 准备一个成绩列表</span>
+print(average(scores))  <span class="cm"># 调用函数并输出结果</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -507,13 +601,13 @@ print(average(scores))  # 调用函数并输出结果
   <p>字典保存“键到值”的对应关系，类似 C++ 的 <code>map</code>。键通常是字符串或数字，值可以是数字、字符串、列表等。下面用字典统计每个单词出现的次数。</p>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="dict-count">words = ["banana", "apple", "banana"]  # 待统计的单词列表
-count = {}  # 空字典：键是单词，值是出现次数
-for w in words:  # 逐个单词
-    count[w] = count.get(w, 0) + 1  # 没有这个键时取 0，再加 1
-print(count)  # 输出字典：单词 -> 次数
-for word, times in count.items():  # 同时取出键和值
-    print(word, times)  # 每行输出一个单词和它的次数
+<pre><code data-code-id="dict-count">words = ["banana", "apple", "banana"]  <span class="cm"># 待统计的单词列表</span>
+count = {}  <span class="cm"># 空字典：键是单词，值是出现次数</span>
+for w in words:  <span class="cm"># 逐个单词</span>
+    count[w] = count.get(w, 0) + 1  <span class="cm"># 没有这个键时取 0，再加 1</span>
+print(count)  <span class="cm"># 输出字典：单词 -> 次数</span>
+for word, times in count.items():  <span class="cm"># 同时取出键和值</span>
+    print(word, times)  <span class="cm"># 每行输出一个单词和它的次数</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -534,12 +628,12 @@ apple 1</pre>
   <p>递归就是函数在内部调用自己。写递归必须有两部分：终止条件，以及把问题变小的递归调用。用阶乘表示就是 <span class="math">n! = n \times (n-1)!</span>，边界是 <span class="math">0! = 1</span>。</p>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="recursion-fact-py">def fact(n):  # 定义递归函数，计算 n 的阶乘
-    if n &lt;= 1:  # 终止条件：0! 和 1! 都等于 1
-        return 1  # 直接返回，不再往下递归
-    return n * fact(n - 1)  # 递归调用：n! = n * (n-1)!
+<pre><code data-code-id="recursion-fact-py">def fact(n):  <span class="cm"># 定义递归函数，计算 n 的阶乘</span>
+    if n &lt;= 1:  <span class="cm"># 终止条件：0! 和 1! 都等于 1</span>
+        return 1  <span class="cm"># 直接返回，不再往下递归</span>
+    return n * fact(n - 1)  <span class="cm"># 递归调用：n! = n * (n-1)!</span>
 
-print(fact(5))  # 计算 5!，输出 120
+print(fact(5))  <span class="cm"># 计算 5!，输出 120</span>
 </code></pre>
 
   <p class="code-label">运行结果</p>
@@ -557,7 +651,7 @@ print(fact(5))  # 计算 5!，输出 120
   <p>如果没有终止条件，递归会一直调用下去，最后报 <code>RecursionError</code>。Python 对递归深度有限制，日常学考程序不会用到很深的递归；读懂简单递归、写对终止条件就够了。</p>
 
   <p class="code-label">C++14 对照写法</p>
-<pre><code data-code-id="recursion-fact-cpp">#include &lt;bits/stdc++.h&gt;  // 万能头：引入常用标准库
+<pre><code data-code-id="recursion-fact-cpp"><span class="cm">#include &lt;bits/stdc++.h&gt;  // 万能头：引入常用标准库</span>
 using namespace std;  // 展开 std 名字空间
 
 long long fact(int n) {  // 定义递归函数，返回 long long
@@ -594,7 +688,7 @@ int main() {  // 主函数
   <h3>9.1 输出结果题</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="choice-output">print(7 // 2, 7 % 2, 7 / 2)  # 整除、取余、普通除法
+<pre><code data-code-id="choice-output">print(7 // 2, 7 % 2, 7 / 2)  <span class="cm"># 整除、取余、普通除法</span>
 </code></pre>
 
   <p class="code-label">输出</p>
@@ -605,11 +699,11 @@ int main() {  // 主函数
   <h3>9.2 程序阅读题</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="reading-loop">s = 0  # 累加器清零
-for i in range(1, 6):  # i 依次取 1、2、3、4、5
-    if i % 2 == 0:  # 只处理偶数
-        s += i  # 把偶数加到 s
-print(s)  # 输出累加结果
+<pre><code data-code-id="reading-loop">s = 0  <span class="cm"># 累加器清零</span>
+for i in range(1, 6):  <span class="cm"># i 依次取 1、2、3、4、5</span>
+    if i % 2 == 0:  <span class="cm"># 只处理偶数</span>
+        s += i  <span class="cm"># 把偶数加到 s</span>
+print(s)  <span class="cm"># 输出累加结果</span>
 </code></pre>
 
   <p class="code-label">输出</p>
@@ -637,12 +731,12 @@ print(s)  # 输出累加结果
   <h3>9.3 程序填空题</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="fill-even">n = int(input())  # 读入 n
-count = 0  # 偶数个数清零
-for i in range(1, n + 1):  # 填空 1：右端写 n + 1，才能取到 n
-    if i % 2 == 0:  # 填空 2：判断 i 是不是偶数
-        count += 1  # 是偶数，计数器加一
-print(count)  # 输出 1 到 n 中偶数的个数
+<pre><code data-code-id="fill-even">n = int(input())  <span class="cm"># 读入 n</span>
+count = 0  <span class="cm"># 偶数个数清零</span>
+for i in range(1, n + 1):  <span class="cm"># 填空 1：右端写 n + 1，才能取到 n</span>
+    if i % 2 == 0:  <span class="cm"># 填空 2：判断 i 是不是偶数</span>
+        count += 1  <span class="cm"># 是偶数，计数器加一</span>
+print(count)  <span class="cm"># 输出 1 到 n 中偶数的个数</span>
 </code></pre>
 
   <p class="code-label">样例输入</p>
@@ -739,20 +833,20 @@ print(count)  # 输出 1 到 n 中偶数的个数
   <h3>10.2 代码</h3>
 
   <p class="code-label">Python 3</p>
-<pre><code data-code-id="score-program">def average(scores):  # 定义函数：求平均分
-    total = 0  # 总分清零
-    for x in scores:  # 逐个成绩
-        total += x  # 累加
-    return total / len(scores)  # 返回平均分
+<pre><code data-code-id="score-program">def average(scores):  <span class="cm"># 定义函数：求平均分</span>
+    total = 0  <span class="cm"># 总分清零</span>
+    for x in scores:  <span class="cm"># 逐个成绩</span>
+        total += x  <span class="cm"># 累加</span>
+    return total / len(scores)  <span class="cm"># 返回平均分</span>
 
-n = int(input())  # 读入学生人数
-scores = list(map(int, input().split()))  # 读入一行成绩，转成整数列表
-pass_count = 0  # 及格人数清零
-for score in scores:  # 逐个成绩判断
-    if score &gt;= 60:  # 达到 60 分
-        pass_count += 1  # 及格人数加一
-print(pass_count)  # 输出及格人数
-print(f"{average(scores):.1f}")  # 输出平均分，保留一位小数
+n = int(input())  <span class="cm"># 读入学生人数</span>
+scores = list(map(int, input().split()))  <span class="cm"># 读入一行成绩，转成整数列表</span>
+pass_count = 0  <span class="cm"># 及格人数清零</span>
+for score in scores:  <span class="cm"># 逐个成绩判断</span>
+    if score &gt;= 60:  <span class="cm"># 达到 60 分</span>
+        pass_count += 1  <span class="cm"># 及格人数加一</span>
+print(pass_count)  <span class="cm"># 输出及格人数</span>
+print(f"{average(scores):.1f}")  <span class="cm"># 输出平均分，保留一位小数</span>
 </code></pre>
 
   <h3>10.3 手动推演</h3>
@@ -900,5 +994,126 @@ print(f"{average(scores):.1f}")  # 输出平均分，保留一位小数
   }
 })();
 </script>
+
+<script id="oi-unify-js">
+(function () {
+  var KEY = 'oi-page-theme';
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('oi-theme-toggle');
+  var commentBtn = document.getElementById('oi-comment-toggle');
+  // 主题按钮：默认深色，点一下切浅色；刷新后读取 localStorage 恢复
+  if (themeBtn) {
+    var syncTheme = function () {
+      var light = root.getAttribute('data-theme') === 'light';
+      themeBtn.textContent = light ? '深色模式' : '浅色模式';
+    };
+    syncTheme();
+    themeBtn.addEventListener('click', function () {
+      var toLight = root.getAttribute('data-theme') !== 'light';
+      if (toLight) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+      try { localStorage.setItem(KEY, toLight ? 'light' : 'dark'); } catch (e) {}
+      syncTheme();
+    });
+  }
+  // 每个带注释的代码块都配一个只控制本块的注释按钮：按钮插在 pre 前面，用 pre 上的 oi-no-comment 类隐藏本块注释
+  var commentBlocks = [];
+  var preNodes = document.querySelectorAll('pre');
+  function blockHidden(pre) {
+    return document.body.classList.contains('no-comment') || pre.classList.contains('oi-no-comment');
+  }
+  function allBlocksHidden() {
+    if (!commentBlocks.length) return document.body.classList.contains('no-comment');
+    return commentBlocks.every(function (item) { return blockHidden(item.pre); });
+  }
+  function syncCommentButtons() {
+    commentBlocks.forEach(function (item) {
+      var hidden = blockHidden(item.pre);
+      item.btn.textContent = hidden ? '显示注释' : '隐藏注释';
+      item.btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      item.btn.setAttribute('aria-label', hidden ? '显示此代码块的注释' : '隐藏此代码块的注释');
+    });
+    if (!commentBtn) return;
+    var allHidden = allBlocksHidden();
+    commentBtn.textContent = allHidden ? '显示全部注释' : '隐藏全部注释';
+    commentBtn.setAttribute('aria-pressed', allHidden ? 'true' : 'false');
+  }
+  for (var pi = 0; pi < preNodes.length; pi++) {
+    (function (pre) {
+      if (!pre.querySelector || !pre.querySelector('.cm, .cmt, .comment')) return;
+      var bar = document.createElement('div');
+      bar.className = 'oi-code-actions';
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'oi-comment-toggle';
+      button.textContent = '隐藏注释';
+      bar.appendChild(button);
+      pre.parentNode.insertBefore(bar, pre);
+      commentBlocks.push({ pre: pre, btn: button });
+      button.addEventListener('click', function () {
+        // 如果全页正处于“全部隐藏”，先恢复其它块，再只保留当前块的注释不隐藏
+        if (document.body.classList.contains('no-comment')) {
+          document.body.classList.remove('no-comment');
+          commentBlocks.forEach(function (item) {
+            item.pre.classList.toggle('oi-no-comment', item.pre !== pre);
+          });
+        } else {
+          pre.classList.toggle('oi-no-comment');
+        }
+        syncCommentButtons();
+      });
+    })(preNodes[pi]);
+  }
+  if (commentBtn) {
+    commentBtn.addEventListener('click', function () {
+      if (allBlocksHidden()) {
+        document.body.classList.remove('no-comment');
+        commentBlocks.forEach(function (item) { item.pre.classList.remove('oi-no-comment'); });
+      } else {
+        document.body.classList.add('no-comment');
+        commentBlocks.forEach(function (item) { item.pre.classList.add('oi-no-comment'); });
+      }
+      syncCommentButtons();
+    });
+  }
+  syncCommentButtons();
+  // 内嵌 KaTeX 自动渲染：只扫描正文文本节点，跳过 pre/code 与已有的 KaTeX 输出
+  function renderDelimiters() {
+    if (typeof katex === 'undefined' || !document.body) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var re = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)/g;
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var p = node.parentElement;
+      if (!p || !node.nodeValue || node.nodeValue.search(/\$|\\\(|\\\[/) < 0) continue;
+      if (p.closest('script,style,pre,code,textarea,kbd,samp,svg,math,.katex,.t,.td,.math')) continue;
+      var text = node.nodeValue;
+      var frag = document.createDocumentFragment();
+      var last = 0, found = false, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        found = true;
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var tex = m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : m[4]));
+        var display = m[1] !== undefined || m[2] !== undefined;
+        var span = document.createElement('span');
+        span.className = 'oi-math';
+        try {
+          span.innerHTML = katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: 'ignore' });
+        } catch (err) { span.textContent = m[0]; }
+        frag.appendChild(span);
+        last = re.lastIndex;
+      }
+      if (!found) continue;
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderDelimiters);
+  else renderDelimiters();
+})();
+</script>
+
 </body>
 </html>
