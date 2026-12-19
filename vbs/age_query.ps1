@@ -4,12 +4,14 @@
     - 不带参数：打开 WPF 原生弹窗（Win7 Aero 风格 + 礼炮特效）。
     - -Payload ：写入开机自启动、隐藏启动守护进程，然后无限弹出“关不掉吧”。
     - -Guard   ：每 0.1 秒结束一次任务管理器（由 -Payload 隐藏启动）。
+    - -Stop    ：强制结束 -Payload 和 -Guard 进程，并删除 VbsGuard 自启动项。
     - -Uninstall：删除 VbsGuard 自启动项。
     - -TestMode ：只测试弹窗，不真正启动 -Payload（自动化测试用）。
 #>
 param(
     [switch]$Payload,
     [switch]$Guard,
+    [switch]$Stop,
     [switch]$Uninstall,
     [switch]$TestMode
 )
@@ -29,6 +31,40 @@ function Get-CurrentPowerShellPath {
 function ConvertTo-CommandArgument {
     param([string]$ArgumentText)
     return '"' + $ArgumentText + '"'
+}
+
+# 判断一条进程命令行是不是本脚本的 -Payload 或 -Guard 工作进程。
+function Test-AgeQueryWorkerCommandLine {
+    param([string]$CommandLine)
+    if ([string]::IsNullOrWhiteSpace($CommandLine)) { return $false }
+    if ($CommandLine -notmatch 'age_query\.ps1(?="|''|\s|$)') { return $false }
+    return [bool]($CommandLine -match '(?i)\s-(Payload|Guard)(\s|$)')
+}
+
+# 只结束带 -Payload 或 -Guard 的本脚本工作进程，不会波及其他 pwsh 或 powershell 窗口。
+function Stop-AgeQueryWorkers {
+    $workerIds = @()
+    $wmiWorkers = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe' OR Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProcessId -ne $PID -and (Test-AgeQueryWorkerCommandLine $_.CommandLine) })
+    foreach ($worker in $wmiWorkers) { $workerIds += [int]$worker.ProcessId }
+
+    # CIM 不可用时改用 Get-Process 暴露的 CommandLine 属性再查一遍。
+    if ($workerIds.Count -eq 0) {
+        $processWorkers = @(Get-Process -Name 'pwsh', 'powershell' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Id -ne $PID -and $_.CommandLine -and (Test-AgeQueryWorkerCommandLine $_.CommandLine) })
+        foreach ($worker in $processWorkers) { $workerIds += [int]$worker.Id }
+    }
+
+    foreach ($workerId in ($workerIds | Select-Object -Unique)) {
+        Stop-Process -Id $workerId -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# ===== 强制结束弹窗工作进程和守护进程，并删除自启动项 =====
+if ($Stop) {
+    Stop-AgeQueryWorkers
+    Remove-ItemProperty -Path $script:RunKey -Name $script:RunName -ErrorAction SilentlyContinue
+    exit 0
 }
 
 # ===== 原来的 /uninstall：删除开机自启动项并退出 =====
