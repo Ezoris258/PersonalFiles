@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
     年龄查询 V+ · 独立的明文开发版本
     - 不带参数：打开 Vista 风格查询窗口，成功后启动 V+ Payload 并传入实际查询年龄。
@@ -23,6 +23,8 @@ $script:ScriptPath = $PSCommandPath
 if (-not $script:ScriptPath) { $script:ScriptPath = $MyInvocation.MyCommand.Path }
 if (-not $script:ScriptPath) { $script:ScriptPath = $env:AQ_SELF }
 $script:IsWrapped = [bool]($script:ScriptPath -and ([IO.Path]::GetExtension($script:ScriptPath) -match '^\.(cmd|bat)$'))
+# 混淆版会在动态脚本块中执行本文件；把 TestMode 同步到脚本作用域，确保界面事件处理器也能看到这个开关。
+$script:TestMode = [bool]$TestMode
 $script:RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $script:RunName = 'VbsGuardVPlus'
 $script:WorkerMarker = 'AQ_WORKER_VPLUS_5E7C9D1A'
