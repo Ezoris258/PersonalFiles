@@ -2,4 +2,5 @@
 .vscode/
 build/
 .dsh-cache/
+.acl-recovery/
 .tmp/
